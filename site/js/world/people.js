@@ -5,7 +5,7 @@
 // halls, or stand waiting; their number follows the hour (E32).
 import { Painted } from './painted.js';
 import * as THREE from 'three';
-import { JOURNEYS, LOOPS, STANDS, CLERKS, along, pathLength } from './people-paths.js';
+import { JOURNEYS, LOOPS, PLAY, samples as peopleSamples, STANDS, CLERKS, along, pathLength } from './people-paths.js';
 import { rng, crowdDensity } from '../audio/acoustics.js';
 
 const FT = 0.3048;
@@ -14,6 +14,28 @@ const DRESSES = [0x2c3a2f, 0x4a2a2c, 0x3a3f4a, 0x5a4d3e, 0x26262e, 0x6b5f50, 0x3
 const HATS = [0x1a1714, 0x2a241e, 0x3a3128, 0x121212];
 const WOMEN_HATS = [0x2a241e, 0x4a3f33, 0x1a1a1f, 0x6b5a48, 0x3d2b2b];
 const SKIN = [0xe0bfa0, 0xd2a888, 0xb8876a, 0x8d5f45, 0xeac9ad, 0x6b4634];
+const JACKETS = [0x983e2a, 0x2a5372, 0x456345, 0x996125, 0x63304a, 0x355f61];
+
+export function hipHeight(cycle, run) {
+  const wave = Math.sin(cycle * 2*Math.PI);
+  return 0.837 + (0.06 - 0.115 * run) * wave*wave;
+}
+
+// In body coordinates, +z is forward. Move the planted foot back at the
+// speed of the body. In flight the heel lifts, then swings through.
+export function legPose(phase, run, hip, standing) {
+  const contact = 0.5 - 0.15 * run;
+  const reach = 0.34;
+  const swing = Math.max(0, (phase - contact) / (1 - contact));
+  const z = standing ? 0 : phase < contact ? reach * (1 - 2 * phase / contact)
+    : -reach * Math.cos(Math.PI * swing);
+  const y = 0.075 + (standing ? 0 : (0.13 + 0.15 * run) * Math.sin(Math.PI * swing) ** 2);
+  // Two equal segments. Bend the knee toward the front of the trousers.
+  const axis = Math.atan2(-z, hip-y);
+  const bend = Math.acos(Math.min(1, Math.hypot(z, hip-y) / 0.84));
+  const thigh = axis - bend;
+  return { thigh, shin:axis + bend, kneeZ:-0.42*Math.sin(thigh), kneeY:hip-0.42*Math.cos(thigh), z, y };
+}
 
 // Lathe a profile of [radius, height] pairs (meters) into a geometry.
 const lathe = (profile, segs = 10) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y)), segs);
@@ -21,17 +43,21 @@ const lathe = (profile, segs = 10) => new THREE.LatheGeometry(profile.map(([r, y
 function geometries() {
   const coat = lathe([[0.0, 0.5], [0.2, 0.5], [0.21, 0.75], [0.19, 1.05], [0.2, 1.3], [0.22, 1.42], [0.12, 1.47], [0.06, 1.5]], 10);
   coat.scale(1, 1, 0.72);
-  const sleeve = lathe([[0.042,-0.65],[0.048,-0.51],[0.066,-0.49],[0.061,-0.30],[0.074,-0.07],[0.049,0.036],[0,0.055]], 7);
+  const sleeve = lathe([[0.05,-0.335],[0.065,-0.29],[0.074,-0.07],[0.049,0.036],[0,0.055]], 7);
   const man = coat;
   const dress = mergeAll([
     lathe([[0.0, 0.02], [0.33, 0.02], [0.28, 0.4], [0.2, 0.85], [0.15, 0.98], [0.17, 1.15], [0.18, 1.3], [0.11, 1.36], [0.05, 1.39]], 12).scale(1, 1, 0.8),
   ]);
-  const head = new THREE.SphereGeometry(0.1, 8, 6).scale(1, 1.15, 1);
+  // Heads and hands share an ellipsoid batch, upper and lower arms a sleeve.
+  const skin = new THREE.SphereGeometry(1, 8, 5);
   const derby = mergeAll([new THREE.CylinderGeometry(0.15, 0.15, 0.015, 12), new THREE.SphereGeometry(0.1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.1, 1)]);
   const wide = mergeAll([new THREE.CylinderGeometry(0.24, 0.24, 0.02, 14), new THREE.CylinderGeometry(0.09, 0.11, 0.1, 10).translate(0, 0.05, 0)]);
-  const leg = new THREE.CylinderGeometry(0.055, 0.05, 0.85, 6).translate(0, -0.425, 0);
-  const shoe = new THREE.BoxGeometry(0.09, 0.07, 0.22).translate(0, -0.85, 0.05);
-  return { man, dress, sleeve, head, derby, wide, leg: mergeAll([leg, shoe]) };
+  const leg = lathe([[0,-0.45],[0.059,-0.441],[0.069,-0.39],[0.077,0.016]], 7);
+  const shoe = mergeAll([
+    new THREE.BoxGeometry(0.108,0.025,0.26).translate(0,-0.0625,0.055),
+    lathe([[0.055,-0.055],[0.052,0.005],[0.044,0.046],[0,0.046]],8).scale(1,1,2.24).translate(0,0,0.05),
+  ]);
+  return { man, dress, sleeve, skin, derby, wide, leg, shoe };
 }
 
 function mergeAll(list) {
@@ -90,12 +116,29 @@ export class People {
       }
       this.agents.push(a);
     }
+    // Reserve places within the crowd budget, leaving the clerks in place.
+    const pairs = count < 100 ? 2 : 3;
+    const runners = this.agents.filter(a => a.kind === 'walk').slice(-2*pairs);
+    runners.forEach((a, i) => {
+      const path = PLAY[i % pairs];
+      a.child = true;
+      a.playmate = i;
+      a.loop = true;
+      a.points = [...path,path[0]];
+      a.length = pathLength(a.points);
+      a.d = a.length * (i < pairs ? 0.12 : 0.19);
+      a.offset = i < pairs ? -0.35 : 0.35;
+      a.height = 0.63 + (i % 4)*0.04;
+      a.woman = false;
+    });
     const men = this.agents.filter((a) => !a.woman), women = this.agents.filter((a) => a.woman);
     this.mesh = {
       man: inst(g.man, men.length, mat()), dress: inst(g.dress, women.length, mat()),
-      head: inst(g.head, count, mat(0.7)), derby: inst(g.derby, men.length, mat(0.6)), wide: inst(g.wide, women.length, mat(0.8)),
-      leg: inst(g.leg, men.length * 2, mat(0.8)),
+      skin: inst(g.skin, 3*count, mat(0.7)), derby: inst(g.derby, men.length, mat(0.6)), wide: inst(g.wide, women.length, mat(0.8)),
+      leg: inst(g.leg, men.length * 4, mat(0.8)),
+      shoe: inst(g.shoe, count * 2, mat(0.48)),
     };
+    this.mesh.shoe.castShadow = false;
     // Small costume details travel with the body. Keep these out of the
     // shadow pass, where only the silhouette of the coat and hat matters.
     const accessory = (name, p, n = count) => {
@@ -108,16 +151,22 @@ export class People {
     const detail = new Painted();
     detail.round(0xf3ddbb,[0,-0.109,0],0.097,0.068);
     detail.box(0xe3d3b5,[0,-0.16,0.089],[0.091,0.106,0.068]);
-    detail.box(0x9b4a36,[0,-0.196,0.125],[0.055,0.153,0.035]);
-    detail.box(0xd1a252,[0,-0.295,0.149],[0.023,0.023,0.015]);
+    detail.box(0x9b4a36,[0,-0.219,0.153],[0.042,0.142,0.027]);
+    detail.box(0xd1a252,[0,-0.259,0.169],[0.019,0.013,0.009]);
     detail.round(0x513328,[0,0.035,-0.044],0.094,0.128);
     detail.round(0xa27744,[0,0.117,0],0.104,0.031);
-    detail.box(0xb98562,[0,-0.01,0.1],[0.028,0.044,0.027]);
+    detail.box(0xb98562,[0,-0.01,0.1],[0.026,0.034,0.027]);
+    detail.box(0x733f34,[0,-0.043,0.09],[0.043,0.008,0.009]);
     for(const d of [-1,1]) {
       detail.box(0x30221b,[d*0.042,0.019,0.092],[0.021,0.013,0.012]);
-      detail.limb(0xeadabc,[d*0.087,-0.12,0.066],[0,-0.183,0.135],0.018);
+      detail.limb(0xeadabc,[d*0.087,-0.12,0.066],[0,-0.183,0.153],0.018);
     }
     accessory('collars',detail);
+    const cap = new Painted();
+    cap.oval(0x63412d,[0,0.005,0],[0.142,0.074,0.148]);
+    cap.oval(0x35261e,[0,-0.021,0.105],[0.128,0.011,0.089]);
+    cap.round(0x34261c,[0,0.079,0],0.015,0.009);
+    accessory('caps',cap,runners.length);
     const bag = new Painted();
     bag.box(0x8e522b,[0,-0.235,0],[0.175,0.31,0.48]);
     for (const d of [-1,1]) {
@@ -132,7 +181,7 @@ export class People {
     paper.box(0x4c4136,[0,0.12,0.443],[0.39,0.025,0.004]);
     for (let i=0;i<7;i++) paper.box(0x988c74,[0,0.08-i*0.031,0.443],[0.39,0.009,0.004]);
     accessory('newspapers',paper,nStand);
-    this.mesh.sleeve = inst(g.sleeve, count*2, mat());
+    this.mesh.sleeve = inst(g.sleeve, count*4, mat());
     this.mesh.sleeve.castShadow=false;
     const col = new THREE.Color();
     men.forEach(a => {
@@ -144,6 +193,7 @@ export class People {
       a.hat = WOMEN_HATS[Math.floor(this.r() * WOMEN_HATS.length)];
     });
     for (const a of this.agents) a.skin = SKIN[Math.floor(this.r()*SKIN.length)];
+    for (const a of runners) a.coat = JACKETS[a.playmate];
     this.color = col;
     for (const a of this.agents) this._place(a);
     this._m = new THREE.Matrix4();
@@ -151,6 +201,9 @@ export class People {
     this._e = new THREE.Euler();
     this._v = new THREE.Vector3();
     this._s = new THREE.Vector3();
+    this.view = new THREE.Frustum();
+    // Leave room for outstretched limbs and shadows cast into the frame.
+    this.bounds = new THREE.Sphere(new THREE.Vector3(), 12);
   }
 
   _assign(a, weights, anywhere) {
@@ -169,16 +222,30 @@ export class People {
   _place(a) {
     let x, z, levels;
     if (a.kind === 'stand') {
+      a.heading = a.facing;
       x = (a.spot.x + a.jx) * FT; z = (a.spot.z + a.jz) * FT; levels = [a.spot.level, a.spot.level];
     } else {
       const p = along(a.points, a.d);
+      a.heading = Math.atan2(p.dx,p.dz);
       x = (p.x - p.dz * p.w * a.offset) * FT; z = (p.z + p.dx * p.w * a.offset) * FT; levels = p.levels;
     }
     const top = Math.max(this.levels[levels[0]], this.levels[levels[1]]) + 0.6;
     const f = this.walk.highestFloorAt(x, z, top);
     a.x = x; a.z = z; a.y = f ? f.y : this.levels[levels[0]];
-    a.heading = a.facing ?? 0;
-    a.stride = 0;
+    a.cycle = a.phase / (2*Math.PI);
+    a.run = 0;
+  }
+
+  // Every sampled point of every journey, loop and standing place must have
+  // floor beneath it at its level; returns the ones that do not.
+  checkRoutes() {
+    const bad = [];
+    for (const s of peopleSamples(4)) {
+      const lo = Math.min(this.levels[s.levels[0]], this.levels[s.levels[1]]), hi = Math.max(this.levels[s.levels[0]], this.levels[s.levels[1]]);
+      const f = this.walk.highestFloorAt(s.x * 0.3048, s.z * 0.3048, hi + 0.6);
+      if (!f || f.y < lo - 0.3) bad.push({ name: s.name, x: Math.round(s.x), z: Math.round(s.z), y: f ? f.y : null });
+    }
+    return bad;
   }
 
   setEnabled(on) {
@@ -189,13 +256,22 @@ export class People {
   // Advance everyone by dt seconds and update the instances. `visitor` is
   // the visitor's floor position; `showTracks` whether the track level is
   // drawn; `hour` the station time of day.
-  update(dt, visitor, hour, showTracks) {
+  update(dt, visitor, hour, showTracks, camera) {
     if (!this.enabled) return;
-    const active = Math.round(this.agents.length * (0.15 + 0.85 * crowdDensity(hour)));
+    const density = crowdDensity(hour);
+    const active = Math.round(this.agents.length * (0.15 + 0.85 * density));
+    const children = hour < 7 || hour >= 20 ? 0 : density > 0.75 ? 2 : JACKETS.length;
     const weights = [...Object.entries(JOURNEYS), ...Object.entries(LOOPS)];
     for (const a of this.agents) {
-      a.hidden = a.rank * this.agents.length >= active;
+      a.hidden = a.child ? a.playmate >= children : a.rank * this.agents.length >= active;
       if (a.hidden || a.kind === 'stand') continue;
+      if (a.child) {
+        // Chase on the straights, slow at each turn.
+        const progress = a.d / a.length;
+        const rush = Math.cos(progress * 4*Math.PI + (a.points[0].level === 'arcade' ? Math.PI : 0));
+        a.run = THREE.MathUtils.smoothstep(rush, -0.9, 0.6);
+        a.speed = 1.05 + a.run * 1.65;
+      }
       a.d += a.speed / FT * dt;
       if (a.d >= a.length) {
         if (a.loop) a.d -= a.length;
@@ -209,11 +285,14 @@ export class People {
       const moved = this.walk.move({ x: a.x, y: a.y, z: a.z }, tx - a.x, tz - a.z);
       const step = Math.hypot(moved.x - a.x, moved.z - a.z);
       if (step > 1e-4) a.heading = Math.atan2(moved.x - a.x, moved.z - a.z);
-      a.stride += step;
+      a.cycle = (a.cycle + step * (0.5 - 0.15*a.run) / (0.68*a.height)) % 1;
       // Lost the path (blocked by something): rejoin it.
       if (Math.hypot(tx - moved.x, tz - moved.z) > 3) { a.x = tx; a.z = tz; this._place(a); continue; }
       a.x = moved.x; a.y = moved.y; a.z = moved.z;
     }
+    // All routes keep advancing, including those behind the viewer.
+    camera.updateMatrixWorld();
+    this.view.setFromProjectionMatrix(this._m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     this._draw(showTracks);
   }
 
@@ -224,30 +303,52 @@ export class People {
     for (const mesh of Object.values(this.mesh)) mesh.count = 0;
     for (const a of this.agents) {
       if (a.hidden || (!showTracks && a.y < this.levels.concourse - 2)) continue;
+      this.bounds.center.set(a.x,a.y+0.9,a.z);
+      if (!this.view.intersectsSphere(this.bounds)) continue;
       const h = a.height;
       const standing = a.kind === 'stand';
-      const swing = standing ? 0 : Math.sin(a.stride * 4.4 + a.phase) * 0.42;
-      const bob = standing ? 0 : Math.abs(Math.cos(a.stride * 4.4 + a.phase)) * 0.025;
-      const put = (name, dy, color, side = 0, angle = 0) => {
+      const hip = standing ? 0.9 : hipHeight(a.cycle, a.run);
+      const bob = hip - 0.9;
+      const sin = Math.sin(a.heading), cos = Math.cos(a.heading);
+      const put = (name, dy, color, side = 0, angle = 0, forward = 0, width = 1, length = width, depth = width) => {
         const mesh = this.mesh[name];
         q.setFromEuler(e.set(angle, a.heading, 0, 'YXZ'));
-        v.set(a.x + side*h*Math.cos(a.heading), a.y + dy*h + bob, a.z - side*h*Math.sin(a.heading));
-        m.compose(v, q, s.set(h,h,h));
+        v.set(a.x + h*(side*cos + forward*sin), a.y + dy*h, a.z + h*(forward*cos - side*sin));
+        m.compose(v, q, s.set(h*width,h*length,h*depth));
         if (color !== null) mesh.setColorAt(mesh.count, this.color.setHex(color));
         mesh.setMatrixAt(mesh.count++, m);
       };
-      const head = a.woman ? 1.47 : 1.58;
-      put(a.woman ? 'dress' : 'man',0,a.coat);
-      put(a.woman ? 'wide' : 'derby',head+0.099,a.hat);
-      put('head',head,a.skin);
-      put('collars',head,null);
+      const head = (a.woman ? 1.47 : 1.58) + bob;
+      const size = a.child ? 1.14 : 1;
+      if (a.child) {
+        put('man',0.45+bob,a.coat,0,0,0,1,0.7);
+        put('caps',head+0.115,null,0,0,0,size);
+      } else {
+        put(a.woman ? 'dress' : 'man',a.woman ? 0 : bob,a.coat);
+        put(a.woman ? 'wide' : 'derby',head+0.099,a.hat);
+      }
+      put('skin',head,a.skin,0,0,0,0.1*size,0.115*size);
+      put('collars',head,null,0,0,0,size);
       const reading = standing && a.i % 2 === 0;
-      const carrying = !standing && a.i % 3 === 1;
+      const carrying = !standing && !a.child && a.i % 3 === 1;
       const shoulder = head-0.19;
       for (const d of [-1,1]) {
+        const phase = (a.cycle + (d === 1 ? 0 : 0.5)) % 1;
+        const pose = legPose(phase, a.run, hip, standing);
+        if (!a.woman) {
+          put('leg',hip,0x282322,d*0.09,pose.thigh,0,a.child ? 1.26 : 1,1);
+          put('leg',pose.kneeY,a.child ? 0x937956 : 0x282322,d*0.09,pose.shin,pose.kneeZ,a.child ? 0.72 : 0.94,1);
+        }
+        put('shoe',pose.y,0x211714,d*0.09,0,a.woman ? pose.z*0.8 : pose.z);
         const loaded = carrying && d === 1;
-        if (!a.woman) put('leg',0.88,0x1b1a19,d*0.09,d*swing);
-        put('sleeve',shoulder,a.coat,d*(a.woman ? 0.205 : 0.234),reading ? -0.83 : loaded ? 0 : -d*swing*0.81);
+        const side = d*(a.woman ? 0.205 : 0.234);
+        const swing = standing || loaded ? 0 : pose.z * (0.95 + a.run*0.85);
+        const arm = reading ? -0.54 : swing + (loaded ? 0 : 0.11 + a.run*0.32);
+        const elbow = reading ? -1.08 : loaded ? 0 : arm - 0.23 - a.run*0.85;
+        put('sleeve',shoulder,a.coat,side,arm);
+        const y = shoulder-0.31*Math.cos(arm), z = -0.31*Math.sin(arm);
+        put('sleeve',y,a.coat,side,elbow,z,0.92,0.73);
+        put('skin',y-0.288*Math.cos(elbow),a.skin,side,elbow,z-0.288*Math.sin(elbow),0.042,0.076,0.052);
       }
       if (carrying) put('valises',shoulder-0.63,null,0.278);
       if (reading) put('newspapers',shoulder-0.39,null);

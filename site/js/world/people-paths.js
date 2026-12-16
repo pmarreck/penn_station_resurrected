@@ -67,6 +67,20 @@ export const LOOPS = Object.freeze({
   arcade: { points: [P(60, 0, 28, 'arcade'), P(270, 0, 28, 'arcade')], weight: 1 },
 });
 
+// Short circuits in the open spaces, away from the platform wells,
+// the rows of benches and the souvenir counter.
+function circuit(level, x, z, rx, rz) {
+  return Array.from({length: 48}, (_, i) => {
+    const angle = i * Math.PI / 24;
+    return P(x + rx * Math.cos(angle), z + rz * Math.sin(angle), 3, level);
+  });
+}
+export const PLAY = [
+  circuit('waitingRoom', 410, -4, 18, 27),
+  circuit('concourse', 602, 0, 19, 30),
+  circuit('arcade', 148, 0, 28, 8),
+];
+
 export const CLERKS = [
   [346.8, -90, 1], [346.8, 83.8, 1], [467.8, -104.8, -1], [346.8, -71.3, 1],
 ].map(([x, z, face]) => ({ ...P(x, z, 0, 'waitingRoom'), facing: face * Math.PI / 2 }));
@@ -110,6 +124,7 @@ export function pathLength(points) {
 export function samples(step = 4) {
   const out = [];
   const all = { ...JOURNEYS, ...LOOPS };
+  PLAY.forEach((points,i) => { all['play'+i] = {points:[...points,points[0]]}; });
   for (const [name, { points }] of Object.entries(all)) {
     const pts = LOOPS[name] ? [...points, points[0]] : points;
     const L = pathLength(pts);

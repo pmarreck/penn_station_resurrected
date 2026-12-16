@@ -6,7 +6,7 @@ import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs
 // subpath: the page loads without errors or missing files, renders every
 // viewpoint, and a visitor can walk the whole first route with the keyboard,
 // look with the mouse, and walk and look with touch.
-import { liveTime, sightlines, threshold, glazedRoof, services } from './visitor.mjs';
+import { liveTime, sightlines, threshold, glazedRoof, youngPassengers, services } from './visitor.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -399,6 +399,20 @@ async function main() {
       await mapBookmark(page, chrome);
     });
 
+    await check("children run in daylight, with fewer at rush hour", () => youngPassengers(page, FIXED_TIME));
+    await check('rush hour stays within the drawing budget at the street stairs', async () => {
+      const limits = BUDGETS[process.env.PENN_QUALITY || 'medium'];
+      try {
+        const stats = await page.eval(`(() => {
+          __penn.setTime('2026-06-21T13:30:00Z');
+          __penn.view('streetStairs');
+          return __penn.frameStats();
+        })()`);
+        assert.ok(stats.triangles <= limits.triangles && stats.calls <= limits.calls, JSON.stringify(stats));
+      } finally {
+        await page.eval(`__penn.setTime('${FIXED_TIME}')`);
+      }
+    });
     await check('people: every route stays on floor, people walk on the floor, and the switch hides them', async () => {
       const bad = await page.eval('window.__penn.peopleCheck()');
       assert.deepEqual(bad.slice(0, 12), [], `${bad.length} route samples without floor`);

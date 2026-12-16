@@ -10,7 +10,6 @@ import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { People } from './world/people.js';
 import { Traffic } from './world/traffic.js';
-import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel, StoryFinder } from './ui/placards.js';
@@ -238,7 +237,7 @@ function step(dt, render = true) {
   const zone = zoneForFloor(player.floorName) ?? 'street';
   const showTracks = visibleLevels(station,camera.position);
   const stationTime = stationClock(now);
-  people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks);
+  people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks, camera);
   const passing = traffic.update(stationTime.secondsOfDay, player, prefs.people && !reducedMotion);
   station.shine.occupants.visible = prefs.people;
   if (station.readers) station.readers.visible = prefs.people;
@@ -438,19 +437,9 @@ Object.assign(api, {
     step(0, render);
     return api.state();
   },
-  // Every sampled point of every journey, loop and standing place must have
-  // floor beneath it at its level; returns the ones that do not.
-  peopleCheck() {
-    const bad = [];
-    for (const s of peopleSamples(4)) {
-      const lo = Math.min(LEVEL[s.levels[0]], LEVEL[s.levels[1]]), hi = Math.max(LEVEL[s.levels[0]], LEVEL[s.levels[1]]);
-      const f = station.walk.highestFloorAt(s.x * 0.3048, s.z * 0.3048, hi + 0.6);
-      if (!f || f.y < lo - 0.3) bad.push({ name: s.name, x: Math.round(s.x), z: Math.round(s.z), y: f ? f.y : null });
-    }
-    return bad;
-  },
+  peopleCheck: () => people.checkRoutes(),
   floorUnder: (x, y, z) => { const f = station.walk.highestFloorAt(x, z, y + 0.5); return f ? f.y : null; },
-  peopleState: () => people.agents.map((a) => ({ x: a.x, y: a.y, z: a.z, hidden: a.hidden, kind: a.kind, visible: people.group.visible })),
+  peopleState: () => people.agents.map((a) => ({ x: a.x, y: a.y, z: a.z, hidden: a.hidden, kind: a.kind, child: !!a.child, heading: a.heading, woman: a.woman, visible: people.group.visible })),
   // Triangles per mesh, largest first, and whether each casts shadows.
   meshStats() {
     const out = [];

@@ -202,3 +202,31 @@ export async function glazedRoof(page, original) {
     await page.eval(`__penn.setWeather('clear'); __penn.setPeople(true); __penn.setTime('${original}')`);
   }
 }
+
+export async function youngPassengers(page, original) {
+  try {
+    const {night,rush,day,fastest} = await page.eval(`(() => {
+      __penn.view('street');
+      const visible = () => __penn.peopleState().filter(a => a.child && !a.hidden);
+      const count = t => { __penn.setTime('2026-06-21T'+t+'Z'); return visible().length; };
+      const night = count('06:00:00'), rush = count('13:30:00'), day = count('18:00:00');
+      let last = visible(), fastest = last.map(() => 0);
+      for (let frame = 0; frame < 48; frame++) {
+        __penn.advance(0.25,5,false);
+        const now = visible();
+        now.forEach(({x,y,z},i) => {
+          const speed = 4*Math.hypot(x-last[i].x,z-last[i].z);
+          if (Math.abs(__penn.floorUnder(x,y,z)-y) > 0.05) throw Error('runner off floor');
+          fastest[i] = Math.max(fastest[i],speed);
+        });
+        last = now;
+      }
+      return {night,rush,day,fastest};
+    })()`);
+    assert.equal(night,0);
+    assert.ok(rush > 0 && day > rush && day <= 6, JSON.stringify({rush,day}));
+    assert.ok(fastest.every(v => v > 2 && v < 3.5), JSON.stringify(fastest));
+  } finally {
+    await page.eval(`__penn.setTime('${original}')`);
+  }
+}

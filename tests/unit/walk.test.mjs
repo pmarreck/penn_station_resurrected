@@ -99,3 +99,26 @@ test('a fast move cannot tunnel through a thin wall', () => {
   const p = w.move({ x: -1, y: 0, z: 0 }, 40, 0);
   assert.ok(p.x < 0, `x=${p.x}`);
 });
+
+const { hipHeight, legPose } = await siteModule('js/world/people.js');
+
+test('walking and running knees bend forward, meet the ankle and plant each sole', () => {
+  for (const run of [0, 0.25, 0.5, 0.75, 1]) {
+    const contact = 0.5 - 0.15*run;
+    let lift = 0, flex = 0;
+    for (let i = 0; i <= 200; i++) {
+      const phase = i/200, hip = hipHeight(phase,run);
+      const p = legPose(phase,run,hip,false);
+      const gap = Math.hypot(p.kneeZ-0.42*Math.sin(p.shin)-p.z, p.kneeY-0.42*Math.cos(p.shin)-p.y);
+      assert.ok(gap < 1e-6, JSON.stringify({phase,run,gap}));
+      assert.ok(p.shin >= p.thigh && p.y >= 0.075);
+      if (phase <= contact) {
+        assert.equal(p.y, 0.075);
+        assert.ok(Math.abs(p.z + phase*0.68/contact - 0.34) < 1e-6);
+      }
+      lift = Math.max(lift,p.y-0.075);
+      flex = Math.max(flex,p.shin-p.thigh);
+    }
+    assert.ok(lift > 0.12 + 0.14*run && flex > 0.8);
+  }
+});
