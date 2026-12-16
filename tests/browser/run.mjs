@@ -171,6 +171,29 @@ async function main() {
       await page.screenshot(path.join(OUT, 'route-end.png'));
     });
 
+    await check('route: up the steps at each end of the concourse to the landing', async () => {
+      const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
+      for (const side of [1, -1]) {
+        const route = [ft(640, side * 100), ft(597, side * 130), ft(597, side * 150), ft(597, side * 157.5)];
+        await page.eval("window.__penn.visit(640, " + side * 100 + ", 'concourse')");
+        let s = await page.eval('window.__penn.state()');
+        for (const wp of route) {
+          for (let i = 0; i < 300; i++) {
+            const dx = wp.x - s.x, dz = wp.z - s.z;
+            if (Math.hypot(dx, dz) < 0.5) break;
+            await page.eval(`window.__penn.look(${Math.atan2(-dx, -dz)}, 0, false)`);
+            await page.key('keyDown', ...KEY.w);
+            s = await page.eval('window.__penn.advance(0.25, 4, false)');
+            if (i === 299) throw new Error(`stuck near (${(s.x / 0.3048).toFixed(0)}, ${(s.z / 0.3048).toFixed(0)}) ft on "${s.floor}"`);
+          }
+        }
+        await page.key('keyUp', ...KEY.w);
+        const concourse = await page.eval(`window.__penn.floorUnder(${ft(640, 0).x}, 0, ${ft(640, 0).z})`);
+        assert.ok(s.floor.includes('landing'), `ended on ${s.floor}`);
+        assert.ok(Math.abs(s.y - concourse - 10 * 0.3048) < 0.1, `landing ${(s.y - concourse).toFixed(2)} m above the concourse floor`);
+      }
+    });
+
     await check('mouse drag turns the view', async () => {
       await page.eval('window.__penn.view("concourse")');
       const a = await page.eval('window.__penn.state()');

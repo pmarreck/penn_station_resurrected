@@ -94,18 +94,64 @@ export function buildConcourse(kit, quality) {
     kit.box('granite', m(x0) - 0.2, yf(C.headLine + 9), m(za), m(x0) + 0.28, yf(C.headLine + 10), m(zb), { collide: false });
   }
 
-  // End walls (north and south) and the west wall: granite, enclosing the
-  // lower-roofed bands.
+  // End walls (north and south): granite, closing the lower-roofed bands.
+  // F2 shows the north end: two flights of steps between stone parapets
+  // rise 10 ft to a landing and glazed doors under an arch, toward the
+  // street entrance (Gibbs Fig. 2); arched windows over rectangular ones on
+  // either side; a doorway marked CARRIAGES AND TAXICABS to the east; a
+  // broad low opening to the west. The south end is assumed to mirror it
+  // (E33).
+  const SC = (C.endWallX[0] + C.endWallX[1]) / 2;      // ft, the middle bay
+  const RISE = 10, LAND = 4, RUN = 16.4;
   for (const s of [-1, 1]) {
     const at = s > 0 ? m(ze) : m(-ze - 4);
+    const zs = (v) => m(s * v);
+    const span = (a, b) => [Math.min(zs(a), zs(b)), Math.max(zs(a), zs(b))];
     wallWithOpenings(kit, 'granite', {
       axis: 'z', at, u0: m(x0 - 4), u1: m(x1 + 4), y0: y, y1: yf(C.lowerRoofTop + 4), thickness: m(4),
-      openings: [{ u0: m(G.XE / 0.3048 + 5), u1: m(G.XW / 0.3048 - 5), y0: y, y1: yf(30), arch: true }],
+      openings: [
+        { u0: m(SC - 8), u1: m(SC + 8), y0: yf(RISE), y1: yf(RISE + 24), arch: true },
+        ...[SC - 35, SC + 35].map((u) => ({ u0: m(u - 5), u1: m(u + 5), y0: yf(17), y1: yf(33), arch: true })),
+        ...[SC - 35, SC + 35].map((u) => ({ u0: m(u - 5), u1: m(u + 5), y0: yf(5), y1: yf(13), arch: false })),
+        { u0: m(536), u1: m(552), y0: y, y1: yf(12), arch: false },
+        { u0: m(662), u1: m(690), y0: y, y1: yf(10), arch: false },
+      ],
       name: 'concourse end wall',
     });
-    // Beyond the arch: the stairs up to the street entrances (Gibbs Fig. 2),
-    // shown as a closed lit vestibule in this version (E21).
-    kit.box('travertineDark', m(G.XE / 0.3048 + 5), y, s > 0 ? m(ze + 4) : m(-ze - 10), m(G.XW / 0.3048 - 5), yf(30), s > 0 ? m(ze + 10) : m(-ze - 4), { name: 'street stair vestibule' });
+    // What lies beyond the openings, closed in this version: the stair
+    // vestibule behind glazed doors, the cab stand and the west passage.
+    const [d0, d1] = span(ze + 4, ze + 12);
+    kit.box('shopInterior', m(SC - 8), yf(RISE), d0, m(SC + 8), yf(RISE + 24), d1, { name: 'street stair vestibule' });
+    kit.box('tunnelDark', m(536), y, d0, m(552), yf(12), d1, { name: 'cab stand' });
+    kit.box('tunnelDark', m(662), y, d0, m(690), yf(10), d1, { name: 'west passage' });
+    // Window glass and a mullion, set within the wall's thickness.
+    const [w0, w1] = span(ze + 1.5, ze + 1.6), [i0, i1] = span(ze + 1.3, ze + 1.5);
+    for (const u of [SC - 35, SC + 35]) {
+      kit.box('facadeGlass', m(u - 5), yf(5), w0, m(u + 5), yf(33), w1, { collide: false, shadow: false });
+      kit.box('iron', m(u) - 0.05, yf(5), i0, m(u) + 0.05, yf(33), i1, { collide: false });
+    }
+    // Glazed doors at the landing: bronze frames, four leaves and a fanlight.
+    const [g0, g1] = span(ze + 1.4, ze + 1.55);
+    kit.box('windowGlass', m(SC - 8), yf(RISE), g0, m(SC + 8), yf(RISE + 24), g1, { collide: false, shadow: false });
+    for (const u of [-6, -2, 2, 6]) kit.box('bronze', m(SC + u) - 0.05, yf(RISE), g0 - 0.06, m(SC + u) + 0.05, yf(RISE + 10), g1 + 0.06, { collide: false });
+    kit.box('bronze', m(SC - 8), yf(RISE + 10) - 0.06, g0 - 0.06, m(SC + 8), yf(RISE + 10) + 0.06, g1 + 0.06, { collide: false });
+    // The two flights and the landing (stone treads; sides as parapets).
+    const [l0, l1] = span(ze - LAND, ze);
+    kit.slab('travertine', m(SC - 14), l0, m(SC + 14), l1, yf(RISE), m(RISE), { name: 'concourse, landing toward the street', walk: true });
+    for (const [c0, c1] of [[SC - 14, SC - 2], [SC + 2, SC + 14]]) {
+      kit.stairs('travertine', 'z', zs(ze - LAND - RUN), zs(ze - LAND), y, yf(RISE), m(c0), m(c1), 17, { name: 'concourse, steps toward the street', sideKey: 'granite' });
+    }
+    // The pier between the flights, and its lamp.
+    const [p0, p1] = span(ze - LAND - RUN, ze - LAND);
+    kit.box('granite', m(SC - 2), y, p0, m(SC + 2), yf(RISE + 3.5), p1, { name: 'stair pier' });
+    // Lettering over the cab-stand doorway on the north side (F2).
+    if (s > 0) {
+      const sign = letteredBand('CARRIAGES AND TAXICABS', 1024, 96);
+      const sg = new THREE.PlaneGeometry(m(15), m(1.4));
+      sg.rotateY(Math.PI);
+      sg.translate(m(544), yf(13), m(ze) - 0.01);
+      kit.object(new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: sign, transparent: true, roughness: 0.8 })));
+    }
   }
   kit.box('granite', m(x1), y, m(-ze - 4), m(x1 + 4), yf(C.lowerRoofTop + 4), m(ze + 4), { name: 'concourse west wall' });
 
@@ -136,10 +182,17 @@ export function buildConcourse(kit, quality) {
   // the top of the lower roof up to the vault: these include the great
   // glazed tympana at the ends of the cross barrel (Plate LXX, Section MM)
   // and of the east-west barrels (Plate LXIX, Section S-S).
-  for (const zLine of [G.MAIN_Z[0], G.MAIN_Z[3]]) {
-    glazedCurtain(kit, (t) => ({ x: G.XWALL + (G.XW - G.XWALL) * t, z: zLine }), lowTop, yf(C.fTier), quality);
+  // Below the strut, a frieze of pale panels braced with X diagonals runs
+  // above the small arches (F2 shows it on the north side); the glazing
+  // starts at the strut.
+  const lines = [
+    ...[G.MAIN_Z[0], G.MAIN_Z[3]].map((zLine) => (t) => ({ x: G.XWALL + (G.XW - G.XWALL) * t, z: zLine })),
+    (t) => ({ x: G.XW, z: G.MAIN_Z[0] + (G.MAIN_Z[3] - G.MAIN_Z[0]) * t }),
+  ];
+  for (const along of lines) {
+    xFrieze(kit, along, lowTop, yf(C.fTier) - m(2.5));
+    glazedCurtain(kit, along, yf(C.fTier) - m(2.5), yf(C.fTier), quality);
   }
-  glazedCurtain(kit, (t) => ({ x: G.XW, z: G.MAIN_Z[0] + (G.MAIN_Z[3] - G.MAIN_Z[0]) * t }), lowTop, yf(C.fTier), quality);
   // East wall tympana: the barrels end against the granite wall.
   const tymp = [];
   for (let i = 0; i <= 160; i++) {
@@ -341,4 +394,25 @@ function archRing(kit, x, z, y, r0, r1) {
     kit.bar('travertineDark', { x: x + 0.125, y: y + Math.sin(t) * r0, z: z + Math.cos(t) * r0 }, { x: x + 0.125, y: y + Math.sin(t) * r1, z: z + Math.cos(t) * r1 }, 0.015, 0.01);
   }
   kit.box('granite', x, y + r0 - 0.15, z - 0.55, x + 0.3, y + r1 + 0.25, z + 0.55, { collide: false });
+}
+
+// A frieze of pale panels, each braced by an X of iron, between y0 and y1
+// along a line given by along(t) for t in 0..1; panels about 13 ft wide.
+function xFrieze(kit, along, y0, y1) {
+  const a = along(0), b = along(1);
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  const n = Math.max(1, Math.round(len / m(13.5)));
+  const ux = (b.x - a.x) / len, uz = (b.z - a.z) / len;
+  // The panel surface, set a little behind the iron.
+  const back = 0.1;
+  const nx = -uz * back, nz = ux * back;
+  kit.box('plaster', Math.min(a.x, b.x) + nx - 0.02, y0, Math.min(a.z, b.z) + nz - 0.02, Math.max(a.x, b.x) + nx + 0.02, y1, Math.max(a.z, b.z) + nz + 0.02, { collide: false });
+  kit.bar('iron', { x: a.x, y: y0, z: a.z }, { x: b.x, y: y0, z: b.z }, 0.14, 0.14);
+  kit.bar('iron', { x: a.x, y: y1, z: a.z }, { x: b.x, y: y1, z: b.z }, 0.14, 0.14);
+  for (let i = 0; i < n; i++) {
+    const p = along(i / n), q = along((i + 1) / n);
+    kit.bar('iron', { x: p.x, y: y0, z: p.z }, { x: p.x, y: y1, z: p.z }, 0.1, 0.1);
+    kit.bar('iron', { x: p.x, y: y0, z: p.z }, { x: q.x, y: y1, z: q.z }, 0.07, 0.05);
+    kit.bar('iron', { x: p.x, y: y1, z: p.z }, { x: q.x, y: y0, z: q.z }, 0.07, 0.05);
+  }
 }
