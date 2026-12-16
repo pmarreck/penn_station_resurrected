@@ -98,3 +98,33 @@ test('platform calls use local voices only, once per call, and stop on pause', a
     delete globalThis.SpeechSynthesisUtterance;
   }
 });
+
+test('a completed call is neither canceled nor repeated by fractional clock drift', async () => {
+  const { TrainCalls } = await siteModule('js/ui/train-calls.js');
+  const { useClips } = await siteModule('js/audio/platform-call.js');
+  assert.ok(useClips('Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15) Gecko Firefox/159.0'));
+  assert.ok(!useClips('Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15) Version/26 Safari/605.1'));
+  const spoken = [];
+  const view = Object.create(TrainCalls.prototype);
+  view.caption = {};
+  view.toggle = {checked:true};
+  view.speech = {
+    getVoices: () => [{lang:'en-US',localService:true}],
+    speak: call => spoken.push(call),
+    cancel: () => assert.fail('already finished'),
+  };
+  const say = seconds => view.update([{...serviceAt(SERVICES[1],seconds),z:4}],{z:1},'platform',{},{sound:true,people:true},true);
+  try {
+    globalThis.document={hidden:false};
+    globalThis.SpeechSynthesisUtterance=class { constructor(text) { this.text=text; } };
+    say(881);
+    spoken[0].onend();
+    for(let i=882000;i<888000;i++) say(i/1000);
+    say(889);
+    assert.equal(spoken.length,1);
+    assert.equal(view.caption.hidden,true);
+  } finally {
+    delete globalThis.document;
+    delete globalThis.SpeechSynthesisUtterance;
+  }
+});

@@ -1,18 +1,22 @@
-// One caption and, when the device has a local English voice, one call.
 // Never send text out for speech. The words and delivery are interpretive.
+import { useClips, recording, playCall } from '../audio/platform-call.js';
+
 export class TrainCalls {
-  constructor() {
+  constructor(agent = navigator.userAgent) {
     this.caption = document.getElementById('train-call');
     this.toggle = document.getElementById('calls-toggle');
-    this.speech = window.speechSynthesis;
+    this.clips = useClips(agent);
+    if (!this.clips) this.speech = window.speechSynthesis;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.stop();
     });
   }
 
   stop() {
-    if (this.spoken) this.speech.cancel();
+    const active = this.active;
+    this.active = null;
     this.spoken = null;
+    active?.cancel?.();
   }
 
   update(runs, player, zone, hud, prefs, audio) {
@@ -29,15 +33,33 @@ export class TrainCalls {
       this.stop();
       return;
     }
-    const key = run.platform + '-' + run.departure;
+    // Fractional simulation seconds can round either way at a departure.
+    const key = run.platform + '-' + Math.round(run.departure);
     if (key === this.spoken) return;
     this.stop();
+    if (this.clips) {
+      const active = {};
+      this.spoken = key;
+      this.active = active;
+      return recording(audio.ctx,run.platform).then(buffer => {
+        if (this.active === active) active.cancel = playCall(audio,buffer,zone);
+      }).catch(error => {
+        // Keep the caption if offline. Never fall through to system speech.
+        console.warn('Continuing with the train caption only',error);
+      });
+      return;
+    }
     const voice = this.speech?.getVoices().find(v => v.localService && /^en[-_]/i.test(v.lang));
     if (!voice) return;
     const call = new SpeechSynthesisUtterance(run.call);
     call.voice = voice;
     call.volume = zone === 'platform' ? 0.59 : 0.34;
     call.rate = 0.92;
+    const active = { cancel: () => this.speech.cancel() };
+    this.active = active;
+    call.onend = call.onerror = () => {
+      if (this.active === active) this.active = null;
+    };
     this.spoken = key;
     this.speech.speak(call);
   }

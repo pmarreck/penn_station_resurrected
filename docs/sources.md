@@ -106,3 +106,10 @@ Association Bulletin, March 2015, p. 2](https://erausa.org/pdf/bulletin/2010s/20
 describes Long Island's early electric service into the station. These
 references inform the choice of train types. E47 describes the imagined
 timetable and the calls. No historic voice recording is used.
+
+The short “All aboard” calls for platforms 5, 6 and 7 were synthesized for
+this walk with Piper 1.8 and the [Joe voice](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD)
+(CC0 training data). The clips are filtered to 130–4,600 Hz, faded at both
+ends and served locally, with no speech service or synthesis model needed
+at playback. Firefox on macOS uses them to avoid the [reported noise at
+the end of system speech](https://bugzilla.mozilla.org/show_bug.cgi?id=2073831).

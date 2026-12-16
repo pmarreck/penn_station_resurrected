@@ -24,7 +24,7 @@ stairway. The model uses geometry and procedural materials throughout.</p>
 <p>The sun and sky follow the real time over Seventh Avenue. The station's
 clocks keep Eastern Standard Time, as New York did all year in 1910. The
 train indicators show an imagined timetable. Watch a train arrive or leave
-platform 6 from the time menu. A caption and an optional local device voice
+platform 6 from the time menu. A caption and an optional local voice
 suggest an employee calling the destination. The words and timing are invented.
 The weather is yours to choose in the menu.</p>
 <p>Footsteps, voices, street sounds and trains echo differently in each room.

@@ -1,3 +1,4 @@
+import { calls } from "./calls.mjs";
 import { navigation, walkingLink, mapBookmark, card } from "./links.mjs";
 import { incoming, photographed } from './period.mjs';
 import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs';
@@ -143,6 +144,7 @@ async function main() {
       console.log(`       rms: waiting room ${base.rms.toFixed(4)}, concourse alone ${alone.rms.toFixed(4)}, with people ${crowd.rms.toFixed(4)}, rain ${rain.rms.toFixed(4)}`);
     });
 
+    await check('Mac Firefox plays all three local calls with bounded peaks and silent endings', () => calls(page));
     await check('every viewpoint renders a non-blank image', async () => {
       const names = await page.eval('window.__penn.viewpoints()');
       for (const name of names) {
