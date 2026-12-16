@@ -1,3 +1,4 @@
+import { buildOffices, serviceArches } from './offices.js';
 // The general waiting room, the two sub-waiting rooms and the passage to the
 // concourse. Sources: R1 p. 12; F&O'B p. 194; Gibbs pp. 249-255; photographs
 // F1 (2016811184) and 2016811186. The vault is a coffered barrel penetrated
@@ -71,7 +72,7 @@ export function buildWaitingRoom(kit) {
     axis: 'x', at: m(x0 - wallT), u0: m(-hl - wallT), u1: m(hl + wallT), y0: y, y1: top, thickness: m(wallT),
     openings: [
       { u0: m(-GRAND_STAIR.halfWidth - 3), u1: m(GRAND_STAIR.halfWidth + 3), y0: y, y1: yf(W.pedestal + W.columnHeight), arch: true },
-      ...[-90.6, 90.6].map((zc) => ({ u0: m(zc - 9), u1: m(zc + 9), y0: y, y1: yf(24), arch: true })),
+      ...serviceArches,
     ],
     name: 'waiting room east wall',
   });
@@ -80,8 +81,7 @@ export function buildWaitingRoom(kit) {
     axis: 'x', at: m(x1), u0: m(-hl - wallT), u1: m(hl + wallT), y0: y, y1: top, thickness: m(wallT),
     openings: [
       { u0: m(-PASSAGE.halfWidth), u1: m(PASSAGE.halfWidth), y0: y, y1: yf(PASSAGE.height - 2), arch: true },
-      { u0: m(-101), u1: m(-61), y0: y, y1: yf(40), arch: true },
-      { u0: m(61), u1: m(101), y0: y, y1: yf(40), arch: true },
+      ...serviceArches,
     ],
     name: 'waiting room west wall',
   });
@@ -198,19 +198,7 @@ export function buildWaitingRoom(kit) {
     lampStandard(kit, m(xc), m(zc), y);
   }
 
-  // Ticket offices along the east wall between the columns (R1 p. 12; F1
-  // shows low counters marked TICKETS; size estimated, E26).
-  for (const s of [-1, 1]) {
-    const za = s * 56, zb = s * 125;
-    const z0 = Math.min(za, zb), z1 = Math.max(za, zb);
-    kit.box('travertine', m(x0), y, m(z0), m(x0 + 9), yf(11), m(z1), { name: 'ticket office' });
-    kit.box('travertine', m(x0), yf(11), m(z0 - 0.5), m(x0 + 9.6), yf(12.2), m(z1 + 0.5), { collide: false });
-    for (let zw = z0 + 4; zw < z1 - 4; zw += 7) {
-      kit.box('darkWood', m(x0 + 9), yf(3.2), m(zw), m(x0 + 9.08), yf(8.6), m(zw + 3.6), { collide: false });
-      kit.box('brass', m(x0 + 9), yf(3.2), m(zw), m(x0 + 9.5), yf(3.45), m(zw + 3.6), { collide: false });
-    }
-  }
-
+  buildOffices(kit, x0, x1);
   buildSubRooms(kit, y, yf, x1, wallT);
 }
 

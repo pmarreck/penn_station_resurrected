@@ -15,7 +15,7 @@ stand under the glass and steel of the concourse.
 - The Seventh and Eighth Avenue entrances, side streets, bridges, carriage drives and cab stands.
 - The vestibule, furnished arcade windows, [shoe stand](https://pmarreck.github.io/penn_station_resurrected/?view=shoeshine), loggia and grand stairway. Shop names and merchandise are imagined.
 - The general waiting room with its Corinthian columns, coffered vault and
-  lunette windows, the two sub-waiting rooms and the passage west.
+  lunette windows, ticket counters, parcel racks, telephone booths, two smaller waiting rooms and the passage west.
 - The concourse: the three east–west glass barrels crossed by the north–south
   barrel, the double-latticed columns branching into cantilever arch trusses,
   the groin trusses, the east screen, lower roofs and glazed end walls, the platform stairs

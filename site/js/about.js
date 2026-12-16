@@ -33,6 +33,9 @@ Avenue, tap the clock cue or press <kbd>C</kbd> to see the dial up close.</p>
 <p>Museum placards appear near what they describe, each with its sources and,
 where the sources disagree, both figures. Turn them off and on with
 <kbd>P</kbd> or in the menu.</p>
+<p>The plan shows four groups of fittings in the waiting room. We read them as
+two ticket offices, parcel racks and telephone booths. The assignments and
+individual fittings are estimates.</p>
 <p>The shop names, displays and shoe stand imagine the arcade in use. A period
 photograph shows a window still carrying a rented sign. The shops remain closed
 to visitors. The surrounding blocks and ornament are simplified and only three

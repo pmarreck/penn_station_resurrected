@@ -66,6 +66,10 @@ export const LOOPS = Object.freeze({
   arcade: { points: [P(60, 0, 28, 'arcade'), P(270, 0, 28, 'arcade')], weight: 1 },
 });
 
+export const CLERKS = [
+  [346.8, -90, 1], [346.8, 83.8, 1], [467.8, -104.8, -1], [346.8, -71.3, 1],
+].map(([x, z, face]) => ({ ...P(x, z, 0, 'waitingRoom'), facing: face * Math.PI / 2 }));
+
 export const STANDS = Object.freeze([
   P(400, -70, 30, 'waitingRoom'), P(410, 70, 30, 'waitingRoom'), P(440, -110, 12, 'waitingRoom'),
   P(620, -30, 26, 'concourse'), P(625, 50, 24, 'concourse'), P(585, -60, 10, 'concourse'),
@@ -115,7 +119,7 @@ export function samples(step = 4) {
       }
     }
   }
-  for (const [i, s] of STANDS.entries()) {
+  for (const [i, s] of [...STANDS, ...CLERKS].entries()) {
     for (const [kx, kz] of [[0, 0], [-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]]) {
       out.push({ name: `stand ${i}`, d: 0, x: s.x + kx * s.w, z: s.z + kz * s.w, levels: [s.level, s.level] });
     }

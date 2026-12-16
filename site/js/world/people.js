@@ -5,7 +5,7 @@
 // halls, or stand waiting; their number follows the hour (E32).
 import { Painted } from './painted.js';
 import * as THREE from 'three';
-import { JOURNEYS, LOOPS, STANDS, along, pathLength } from './people-paths.js';
+import { JOURNEYS, LOOPS, STANDS, CLERKS, along, pathLength } from './people-paths.js';
 import { rng, crowdDensity } from '../audio/acoustics.js';
 
 const FT = 0.3048;
@@ -79,10 +79,11 @@ export class People {
       const a = { i, woman, height: woman ? 0.95 + this.r() * 0.06 : 1 + this.r() * 0.08, speed: (1.15 + this.r() * 0.35), phase: this.r() * 6.28, offset: this.r() - 0.5, rank: this.r() };
       if (i < nStand) {
         a.kind = 'stand';
-        a.spot = STANDS[i % STANDS.length];
+        a.spot = CLERKS[i] ?? STANDS[(i - CLERKS.length) % STANDS.length];
         a.jx = (this.r() - 0.5) * a.spot.w * 0.8;
         a.jz = (this.r() - 0.5) * a.spot.w * 0.8;
         a.facing = this.r() * Math.PI * 2;
+        if (a.spot.facing !== undefined) { a.facing = a.spot.facing; a.rank = 0; }
       } else {
         a.kind = 'walk';
         this._assign(a, weights, true);

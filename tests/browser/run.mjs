@@ -1,3 +1,4 @@
+import { serviceBays } from './routes.mjs';
 // Browser checks against the built site, served at the GitHub Pages project
 // subpath: the page loads without errors or missing files, renders every
 // viewpoint, and a visitor can walk the whole first route with the keyboard,
@@ -209,6 +210,8 @@ async function main() {
       await page.eval('window.__penn.render()');
       await page.screenshot(path.join(OUT, 'route-end.png'));
     });
+
+    await check('route: walk through both service bays and stop at the counters', () => serviceBays(page, walkRoute));
 
     await check('route: up the steps at each end of the concourse to the landing', async () => {
       const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });

@@ -1,3 +1,4 @@
+import { hangNotices } from './notices.js';
 // Assembles the whole station and its walking model, and names the places a
 // visitor can go: destinations for the menu and the matched-photograph
 // viewpoints used to compare the model with the archive.
@@ -22,6 +23,9 @@ export const VIEWPOINTS = {
   shoeshine: { label: "Shoe shine", x: 87, z: -8, eye: 5.3, heading: 270, pitch: -8, level: "arcade" },
   loggia: { label: 'Head of the grand stairway', x: 312, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
   waitingRoom: { label: 'General waiting room', x: 432, z: -96, eye: 5.3, heading: 92, pitch: 14, level: 'waitingRoom' },
+  tickets: { label: 'Ticket windows', x: 388, z: -95, eye: 5.3, heading: 171, pitch: 8, level: 'waitingRoom' },
+  parcels: { label: 'Parcel room', x: 375, z: 84, eye: 5.3, heading: 167, pitch: 5, level: 'waitingRoom' },
+  telephones: { label: 'Telephones', x: 433, z: 89, eye: 5.3, heading: 8, pitch: 6, level: 'waitingRoom' },
   stairView: { label: 'Waiting room, toward the stair', x: 455, z: 0, eye: 5.3, heading: 180, pitch: 10, level: 'waitingRoom' },
   concourse: { label: 'Concourse', x: 646, z: -107.4, eye: 5.3, heading: 124, pitch: 17, level: 'concourse' },
   concourseNorth: { label: 'Concourse, toward 33rd Street', x: 600, z: -110, eye: 5.3, heading: 95, pitch: 16, level: 'concourse' },
@@ -78,6 +82,7 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
     onProgress(label);
     fn();
   }
+  hangNotices(kit);
   const group = kit.build();
   group.add(kit.clocks.build());
   group.add(kit.indicators.build());
