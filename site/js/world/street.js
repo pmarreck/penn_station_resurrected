@@ -45,6 +45,7 @@ export function buildStreet(kit) {
   buildColonnade(kit);
   buildFrontWall(kit);
   buildPavilions(kit);
+  buildSideFacades(kit);
   buildStreetLamps(kit);
 }
 
@@ -233,4 +234,32 @@ function balustrade(kit, x0, x1, za, zb, y) {
   }
   // Pedestals every 13 ft 4 in, over the columns.
   for (let z = za; z <= zb; z += m(FRONT.columnSpacing)) kit.box('granite', x0 - 0.05, y, z - 0.3, x1 + 0.05, y + h, z + 0.3, { collide: false });
+}
+
+// The side-street fronts along 31st and 33rd Streets, from behind the end
+// pavilions to Eighth Avenue: granite walls with pilasters on the front's
+// 13 ft 4 in rhythm, tall windows in alternate bays, smaller windows above,
+// and a cornice, with the waiting room's mass rising behind. Their design
+// is simplified and their window rhythm estimated (E37).
+export function buildSideFacades(kit) {
+  const xa = 70, xb = BUILDING.x1, H = 60, bay = FRONT.columnSpacing;
+  for (const s of [-1, 1]) {
+    const face = s * BUILDING.halfWidth;
+    const openings = [];
+    for (let x = xa + bay; x + bay / 2 < xb; x += 2 * bay) {
+      openings.push({ u0: m(x - 4), u1: m(x + 4), y0: m(8), y1: m(32), arch: false });
+      openings.push({ u0: m(x - 3), u1: m(x + 3), y0: m(40), y1: m(50), arch: false });
+    }
+    wallWithOpenings(kit, 'granite', {
+      axis: 'z', at: s > 0 ? m(face) : m(face - 3), u0: m(xa), u1: m(xb), y0: 0, y1: m(H), thickness: m(3),
+      openings, name: s > 0 ? '33rd Street front' : '31st Street front',
+    });
+    const out = (d) => m(face + s * d);
+    for (const o of openings) kit.box('facadeGlass', o.u0, o.y0, Math.min(out(-1.5), out(-1.6)), o.u1, o.y1, Math.max(out(-1.5), out(-1.6)), { collide: false, shadow: false });
+    // Pilasters between the bays, a base course and the cornice.
+    for (let x = xa; x <= xb; x += bay) kit.box('granite', m(x - 1.6), 0, Math.min(out(0), out(1.1)), m(x + 1.6), m(H - 6), Math.max(out(0), out(1.1)), { collide: false });
+    kit.box('granite', m(xa), 0, Math.min(out(0), out(1.4)), m(xb), m(3), Math.max(out(0), out(1.4)), { collide: false });
+    kit.box('granite', m(xa), m(H - 6), Math.min(out(0), out(2.2)), m(xb), m(H - 3.5), Math.max(out(0), out(2.2)), { collide: false });
+    kit.box('granite', m(xa), m(H - 3.5), Math.min(out(-0.5), out(1.2)), m(xb), m(H), Math.max(out(-0.5), out(1.2)), { collide: false });
+  }
 }
