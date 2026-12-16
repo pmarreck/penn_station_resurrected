@@ -82,6 +82,20 @@ export function buildArcade(kit) {
       // Lunette windows above the cornice (clerestory onto the skylit courts).
       lunetteWindow(kit, s, m(xc), m(zw), yf(SPRING), m(LUNETTE_R));
     }
+    // Bracket lamps on the piers, a cluster of globes on a bronze arm
+    // (2016815387; form estimated, E29).
+    for (let i = 0; i <= bays; i++) {
+      const xp = m(ARCADE.x0 + i * ARCADE.bay);
+      const zl = face - s * 0.75, yl = yf(15);
+      kit.bar('bronze', { x: xp, y: yl, z: face - s * 0.3 }, { x: xp, y: yl, z: zl }, 0.05, 0.05);
+      for (const dx of [-0.18, 0.18]) {
+        const g = new THREE.SphereGeometry(0.13, 12, 10);
+        g.translate(xp + dx, yl - 0.12, zl);
+        kit.add('lampGlobe', g, { shadow: false });
+      }
+      kit.lamps = kit.lamps || [];
+      if (i % 2 === 0) kit.lamps.push({ x: xp, y: yl, z: zl, dim: true });
+    }
     // Cornice along the arcade.
     kit.box('travertine', m(ARCADE.x0), yf(SPRING - 2.5), face - (s > 0 ? 0.9 : 0), m(ARCADE.x1), yf(SPRING), face + (s > 0 ? 0 : 0.9), { collide: false });
     // Wall above the shops to the cornice, set back, between piers.

@@ -3,6 +3,7 @@
 // viewpoints used to compare the model with the archive.
 import { WalkWorld } from '../core/walk.js';
 import { Kit } from './kit.js';
+import { Clocks } from './clocks.js';
 import { makeMaterials } from './materials.js';
 import { buildStreet } from './street.js';
 import { buildArcade } from './arcade.js';
@@ -18,7 +19,7 @@ export const VIEWPOINTS = {
   entrance: { label: 'Main entrance', x: 6, z: 0, eye: 5.3, heading: 0, pitch: 4, level: 'arcade' },
   arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
   loggia: { label: 'Head of the grand stairway', x: 312, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
-  waitingRoom: { label: 'General waiting room', x: 400, z: -120, eye: 5.3, heading: 90, pitch: 14, level: 'waitingRoom' },
+  waitingRoom: { label: 'General waiting room', x: 432, z: -96, eye: 5.3, heading: 92, pitch: 14, level: 'waitingRoom' },
   stairView: { label: 'Waiting room, toward the stair', x: 455, z: 0, eye: 5.3, heading: 180, pitch: 10, level: 'waitingRoom' },
   concourse: { label: 'Concourse', x: 640, z: -70, eye: 5.3, heading: 125, pitch: 22, level: 'concourse' },
   concourseNorth: { label: 'Concourse, toward 33rd Street', x: 600, z: -110, eye: 5.3, heading: 95, pitch: 16, level: 'concourse' },
@@ -47,6 +48,7 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
   const walk = new WalkWorld(4);
   const materials = makeMaterials(quality);
   const kit = new Kit(walk, materials);
+  kit.clocks = new Clocks();
   const steps = [
     ['Seventh Avenue', () => buildStreet(kit)],
     ['The arcade', () => buildArcade(kit)],
@@ -59,7 +61,8 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
     fn();
   }
   const group = kit.build();
-  return { group, walk, materials, lamps: kit.lamps || [], stats: kit.stats };
+  group.add(kit.clocks.build());
+  return { group, walk, materials, clocks: kit.clocks, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.

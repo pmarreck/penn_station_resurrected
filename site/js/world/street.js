@@ -2,6 +2,7 @@
 // colonnade, the main entrance and the end pavilions (R1 pp. 8-11; P1 street
 // plan). Opposite buildings are deliberately plain massing: the block across
 // the avenue in 1910 is not yet documented here (E19).
+import * as THREE from 'three';
 import { m, FRONT, BUILDING, ARCADE, LEVEL } from './plan.js';
 import { wallWithOpenings, lathe } from './shapes.js';
 
@@ -32,6 +33,7 @@ export function buildStreet(kit) {
   buildColonnade(kit);
   buildFrontWall(kit);
   buildPavilions(kit);
+  buildStreetLamps(kit);
 }
 
 function buildOppositeBlock(kit) {
@@ -110,6 +112,15 @@ function buildColonnade(kit) {
   kit.box('granite', m(0.5), m(FRONT.atticTop) - 0.6, z0, m(FRONT.depth + 6), m(FRONT.atticTop), z1, { collide: false });
   const ch = m(FRONT.entranceHalfWidth);
   kit.box('granite', m(1.0), m(FRONT.atticTop), -ch, m(FRONT.depth + 6), m(FRONT.pavilionTop), ch, { collide: false });
+  // The Seventh Avenue clock: dial 7 ft across (R1 p. 10; Gibbs p. 267 gives
+  // 6 ft for the four exterior clocks), center 61 ft above the sidewalk on
+  // the axis of 32nd Street, in a granite surround (E28).
+  const cr = m(FRONT.clockDial) / 2;
+  const disk = new THREE.CylinderGeometry(cr + 0.45, cr + 0.45, 0.5, 40);
+  disk.rotateZ(Math.PI / 2);
+  disk.translate(m(0.6) - 0.25, m(FRONT.clockCenter), 0);
+  kit.add('granite', disk);
+  kit.clocks.add({ x: m(0.6) - 0.52, y: m(FRONT.clockCenter), z: 0 }, { x: -1, z: 0 }, cr, { kind: 'time' });
 }
 
 function buildFrontWall(kit) {
@@ -150,5 +161,22 @@ function buildPavilions(kit) {
     // Dark carriage-drive mouth.
     const mid = (za + zb) / 2;
     kit.box('tunnelDark', m(-2.05), 0, m(mid - 12), m(-1.9), m(30), m(mid + 12), { collide: false });
+  }
+}
+
+// Street lamps along both curbs of Seventh Avenue: cast-iron posts with a
+// glass globe, as in photograph 2016812426 (spacing and form estimated, E29).
+export function buildStreetLamps(kit) {
+  for (const xc of [CURB + 2, FAR_CURB - 2]) {
+    for (let z = -STREET_Z + 30; z < STREET_Z; z += 80) {
+      const x = m(xc), zz = m(z);
+      kit.cylinder('iron', x, zz, LEVEL.sidewalk, LEVEL.sidewalk + 0.5, 0.22, 0.2, { segments: 12, name: 'lamp post' });
+      kit.cylinder('iron', x, zz, LEVEL.sidewalk + 0.5, LEVEL.sidewalk + 3.9, 0.09, 0.06, { segments: 10, collide: false });
+      const g = new THREE.SphereGeometry(0.26, 16, 12);
+      g.translate(x, LEVEL.sidewalk + 4.2, zz);
+      kit.add('lampGlobe', g, { shadow: false });
+      kit.lamps = kit.lamps || [];
+      kit.lamps.push({ x, y: LEVEL.sidewalk + 4.2, z: zz, street: true });
+    }
   }
 }

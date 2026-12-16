@@ -11,7 +11,7 @@ const v = (x, y, z) => ({ x, y, z });
 export function buildConcourseSteel(kit, quality) {
   const fine = quality !== 'low';
   const steel = new BarSet(kit.mat('iron'), 'concourse steel');
-  const grid = new BarSet(kit.mat('iron'), 'roof grid');
+  const grid = new BarSet(kit.mat('ironLight'), 'roof grid');
   const y = LEVEL.concourse;
   const cap = y + m(C.headLine);
   const spring = G.SPRING;
@@ -64,32 +64,32 @@ export function buildConcourseSteel(kit, quality) {
   // Curved rafters across each east-west barrel, every ~10 ft along it.
   glazingGrid(grid, {
     x0: G.XWALL + m(10), x1: G.XW - m(2), z0: G.MAIN_Z[0], z1: G.MAIN_Z[3], heightAt: G.roofHeight,
-    along: 'z', every: m(10.4), step: sampling, owns: ownsBarrel, w: 0.16, d: 0.3, drop: 0.2,
+    along: 'z', every: m(7), step: sampling, owns: ownsBarrel, w: 0.13, d: 0.26, drop: 0.18,
   });
   // Straight purlins along each barrel at equal angles of its arch.
   for (const b of G.BARRELS) {
-    for (let k = 1; k < 14; k++) {
-      const t = (k / 14) * Math.PI;
+    for (let k = 1; k < 22; k++) {
+      const t = (k / 22) * Math.PI;
       const z = b.zc + Math.cos(t) * b.half * G.WIDEN;
       if (Math.abs(z - b.zc) > b.half) continue;
       glazingGrid(grid, {
         x0: G.XWALL, x1: G.XW, z0: z, z1: z, heightAt: G.roofHeight, along: 'x', every: 1,
-        step: sampling, owns: ownsBarrel, w: 0.14, d: 0.3, drop: 0.2,
+        step: sampling, owns: ownsBarrel, w: 0.1, d: 0.24, drop: 0.16,
       });
     }
   }
   // The same for the cross barrel.
   glazingGrid(grid, {
     x0: G.XE, x1: G.XW, z0: G.MAIN_Z[0] + m(5), z1: G.MAIN_Z[3] - m(5), heightAt: G.roofHeight,
-    along: 'x', every: m(10.4), step: sampling, owns: ownsCross, w: 0.16, d: 0.3, drop: 0.2,
+    along: 'x', every: m(7), step: sampling, owns: ownsCross, w: 0.13, d: 0.26, drop: 0.18,
   });
-  for (let k = 1; k < 14; k++) {
-    const t = (k / 14) * Math.PI;
+  for (let k = 1; k < 22; k++) {
+    const t = (k / 22) * Math.PI;
     const x = G.XC + Math.cos(t) * G.CROSS_HALF * G.WIDEN;
     if (Math.abs(x - G.XC) > G.CROSS_HALF) continue;
     glazingGrid(grid, {
       x0: x, x1: x, z0: G.MAIN_Z[0], z1: G.MAIN_Z[3], heightAt: G.roofHeight, along: 'z', every: 1,
-      step: sampling, owns: ownsCross, w: 0.14, d: 0.3, drop: 0.2,
+      step: sampling, owns: ownsCross, w: 0.1, d: 0.24, drop: 0.16,
     });
   }
 

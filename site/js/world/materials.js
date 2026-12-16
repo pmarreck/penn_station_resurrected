@@ -24,6 +24,7 @@ export function makeMaterials(quality = 'medium') {
   const gDrum = T.graniteDrums(size);
   const tDrum = T.travertineDrums(size);
   const flute = T.flutes(size);
+  const sash = T.sashGlass(Math.max(128, size / 2));
 
   const mats = {
     // Roman travertine walls of the arcade and waiting room (R1 p. 13-14).
@@ -41,7 +42,7 @@ export function makeMaterials(quality = 'medium') {
     coffers: std({ map: coff.map, normalMap: coff.normalMap, roughness: 0.9, color: 0xffffff }, 3.05),
     plaster: std({ color: 0xe4d6b8, roughness: 0.92 }, 2),
     // Concourse floor of vault lights in concrete (F2, F3; F&O'B p. 199).
-    vaultFloor: std({ map: vault.map, normalMap: vault.normalMap, roughness: 0.55, color: 0xffffff }, 1.83),
+    vaultFloor: std({ map: vault.map, normalMap: vault.normalMap, roughness: 0.6, color: 0xffffff }, 1.22),
     concrete: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.9, color: 0xffffff }, 2),
     platform: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.8, color: 0xc9c4ba }, 2),
     ballast: std({ map: ball.map, normalMap: ball.normalMap, roughness: 1, color: 0xffffff }, 0.8),
@@ -56,7 +57,8 @@ export function makeMaterials(quality = 'medium') {
     // Wire glass skylights: diffusing, faintly green (F&O'B "skylight"; wire
     // glass per the contractors' list in HABS).
     roofGlass: new THREE.MeshStandardMaterial({
-      color: 0xeef0ea, roughness: 0.6, metalness: 0, transparent: true, opacity: 0.9,
+      map: sash.map, emissiveMap: sash.emissiveMap, alphaMap: sash.alphaMap,
+      color: 0xffffff, roughness: 0.6, metalness: 0, transparent: true, opacity: 1,
       side: THREE.DoubleSide, depthWrite: false, emissive: 0x000000,
     }),
     windowGlass: new THREE.MeshStandardMaterial({
@@ -75,7 +77,7 @@ export function makeMaterials(quality = 'medium') {
     // Exterior windows with a dim interior behind: dark, faintly reflective.
     facadeGlass: std({ color: 0x1c1f22, roughness: 0.12, metalness: 0.6 }, 1),
     shopGlass: new THREE.MeshStandardMaterial({ color: 0x9fb0b0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false }),
-    shopInterior: std({ color: 0x6b5a44, roughness: 0.9, emissive: 0x1a120a, emissiveIntensity: 0.6 }, 1),
+    shopInterior: std({ color: 0x6b5a44, roughness: 0.9, emissive: 0x5a3a1c, emissiveIntensity: 0.4 }, 1),
     brick: std({ color: 0x7a4a3a, roughness: 0.95 }, 1),
     tunnelDark: std({ color: 0x0b0a09, roughness: 1 }, 1),
     lampGlobe: new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.4 }),
@@ -83,7 +85,7 @@ export function makeMaterials(quality = 'medium') {
     signBoard: std({ color: 0x1d1b18, roughness: 0.7 }, 1),
     sky: new THREE.MeshBasicMaterial({ color: 0x000000 }),
   };
-  mats.roofGlass.userData.repeat = 1;
+  mats.roofGlass.userData.repeat = 0.6;
   mats.windowGlass.userData.repeat = 1;
   mats.shopGlass.userData.repeat = 1;
   mats.lampGlobe.userData.repeat = 1;

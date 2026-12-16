@@ -30,31 +30,49 @@ export function buildConcourse(kit, quality) {
   // ---- Court walls -----------------------------------------------------
   const wallTop = yf(C.springing + 25);
   // East wall: the west face of the waiting-room block, granite (Richardson),
-  // with the arch from the passage, the sub-waiting rooms' windows and doors.
+  // as seen in F2 and F3: the arch from the passage; for each sub-waiting
+  // room a great arched window with two smaller arched windows above the
+  // doors; a row of doors at the floor under a lettered band (E27).
+  const big = [-81, 81], small = [-140, -122, 122, 140];
+  const doors = [-110, -100, -62, -52, 52, 62, 100, 110, -150, 150];
   wallWithOpenings(kit, 'granite', {
     axis: 'x', at: m(x0 - 4), u0: m(-ze), u1: m(ze), y0: y, y1: wallTop, thickness: m(4),
     openings: [
       { u0: m(-PASSAGE.halfWidth), u1: m(PASSAGE.halfWidth), y0: y, y1: yf(PASSAGE.height - 2), arch: true },
-      { u0: m(-110), u1: m(-52), y0: yf(14), y1: yf(48), arch: true },
-      { u0: m(52), u1: m(110), y0: yf(14), y1: yf(48), arch: true },
-      { u0: m(-145), u1: m(-133), y0: y, y1: yf(14), arch: false },
-      { u0: m(133), u1: m(145), y0: y, y1: yf(14), arch: false },
+      ...big.map((z) => ({ u0: m(z - 12), u1: m(z + 12), y0: yf(16), y1: yf(44), arch: true })),
+      ...small.map((z) => ({ u0: m(z - 4), u1: m(z + 4), y0: yf(19), y1: yf(33), arch: true })),
+      ...doors.map((z) => ({ u0: m(z - 3.5), u1: m(z + 3.5), y0: y, y1: yf(11), arch: false })),
     ],
     name: 'concourse east wall',
   });
-  for (const s of [-1, 1]) {
-    // Windows of the sub-waiting rooms seen from the concourse (F2, F3).
-    kit.box('shopInterior', m(x0) - 3, y, s * m(52), m(x0) - 2.9, yf(48), s * m(110), { collide: false });
-    for (let i = 1; i < 6; i++) {
-      const zz = s * m(52 + (58 * i) / 6);
-      kit.box('iron', m(x0) - 1.25, yf(14), zz - 0.07, m(x0) - 1.1, yf(48) - (i === 3 ? 0 : 0.5), zz + 0.07, { collide: false });
-    }
-    for (const h of [24, 34]) kit.box('iron', m(x0) - 1.25, yf(h) - 0.07, s * m(52), m(x0) - 1.1, yf(h) + 0.07, s * m(110), { collide: false });
-    kit.box('windowGlass', m(x0) - 1.2, yf(14), Math.min(s * m(52), s * m(110)), m(x0) - 1.15, yf(48), Math.max(s * m(52), s * m(110)), { collide: false, shadow: false });
+  const face = m(x0) - 1.2;
+  for (const zc of big) {
+    // Great window: dark room beyond, iron mullions and transoms.
+    kit.box('shopInterior', m(x0) - 3, yf(16), m(zc - 12), m(x0) - 2.9, yf(44), m(zc + 12), { collide: false });
+    for (let i = 1; i < 4; i++) kit.box('iron', face - 0.05, yf(16), m(zc - 12 + 6 * i) - 0.07, face + 0.1, yf(44) - 0.3, m(zc - 12 + 6 * i) + 0.07, { collide: false });
+    for (const h of [24, 32]) kit.box('iron', face - 0.05, yf(h) - 0.07, m(zc - 12), face + 0.1, yf(h) + 0.07, m(zc + 12), { collide: false });
+    kit.box('facadeGlass', face, yf(16), m(zc - 12), face + 0.04, yf(44), m(zc + 12), { collide: false, shadow: false });
   }
-  // Cornice on the east wall at the line of the small arches.
-  kit.box('granite', m(x0) - 0.2, yf(C.headLine - 3), m(-ze), m(x0) + 0.9, yf(C.headLine), m(ze), { collide: false });
-  kit.box('granite', m(x0) - 0.2, yf(C.headLine + 12), m(-ze), m(x0) + 0.5, yf(C.headLine + 14), m(ze), { collide: false });
+  for (const zc of small) {
+    kit.box('facadeGlass', face, yf(19), m(zc - 4), face + 0.04, yf(33), m(zc + 4), { collide: false, shadow: false });
+    kit.box('iron', face - 0.05, yf(19), m(zc) - 0.06, face + 0.1, yf(33) - 0.2, m(zc) + 0.06, { collide: false });
+  }
+  for (const zc of doors) {
+    kit.box('darkWood', m(x0) - 2.5, y, m(zc - 3.5), m(x0) - 2.3, yf(11), m(zc + 3.5), { collide: false });
+    kit.box('brass', m(x0) - 2.32, yf(3.3), m(zc) - 0.05, m(x0) - 2.2, yf(3.5), m(zc) + 0.05, { collide: false });
+  }
+  // Lettered band over the doors on the north side (F2: TICKET OFFICES,
+  // BAGGAGE AND PARCEL ROOMS); the south side's band is left plain (E27).
+  const sign = letteredBand('TICKET OFFICES — BAGGAGE AND PARCEL ROOMS', 2048, 96);
+  const sg = new THREE.PlaneGeometry(m(60), m(2.2));
+  sg.rotateY(Math.PI / 2);
+  sg.translate(m(x0) - 0.01, yf(12.6), m(81));
+  const signMesh = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: sign, transparent: true, roughness: 0.8 }));
+  kit.object(signMesh);
+  // Cornices: a string course over the doors and the main cornice.
+  kit.box('granite', m(x0) - 0.4, yf(13.8), m(-ze), m(x0) + 0.2, yf(14.6), m(ze), { collide: false });
+  kit.box('granite', m(x0) - 0.2, yf(C.headLine + 6), m(-ze), m(x0) + 1.2, yf(C.headLine + 9), m(ze), { collide: false });
+  kit.box('granite', m(x0) - 0.2, yf(C.headLine + 9), m(-ze), m(x0) + 0.6, yf(C.headLine + 10), m(ze), { collide: false });
 
   // End walls (north and south) and the west wall: granite, enclosing the
   // lower-roofed bands.
@@ -122,6 +140,18 @@ export function buildConcourse(kit, quality) {
 
   // Lamp standards near the east wall (F2 shows several).
   for (const zc of [-75, -36, 36, 75]) lampStandard(kit, m(x0 + 40), m(zc), y);
+  // Pendant arc lamps hung from the column heads for the evening (the
+  // station used about 500 arc lamps, R1 p. 18; placement interpretive, E29).
+  for (const x of [G.XE, G.XW]) for (const z of G.MAIN_Z) {
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const px = x + dx * 1.6, pz = z + dz * 1.6, py = y + m(C.headLine) - 3.2;
+      kit.bar('iron', { x: px, y: y + m(C.headLine) - 0.2, z: pz }, { x: px, y: py + 0.4, z: pz }, 0.03, 0.03);
+      const g = new THREE.SphereGeometry(0.32, 16, 12);
+      g.translate(px, py, pz);
+      kit.add('lampGlobe', g, { shadow: false });
+      kit.lamps.push({ x: px, y: py, z: pz });
+    }
+  }
 
   buildConcourseSteel(kit, quality);
 }
@@ -196,12 +226,17 @@ function stairOpening(kit, zc, y, oA, oB) {
   for (const zz of [z0, z1]) {
     kit.box('iron', xb - 0.08, y, zz - 0.08, xb + 0.08, y + 1.6, zz + 0.08, { collide: false });
   }
-  // Indicators: tall iron posts with a board on top.
+  // Train indicators (F2, F3; R1 caption "Train Gates and Indicators"):
+  // tall dark cast-iron posts with a dial head facing the concourse, whose
+  // hands show the next departure from that gate (E22, E28).
   for (const zz of [z0 - 0.9, z1 + 0.9]) {
-    kit.box('iron', xb + 0.4, y, zz - 0.18, xb + 0.76, y + 4.2, zz + 0.18, { name: 'indicator post' });
-    kit.box('signBoard', xb + 0.25, y + 4.2, zz - 0.75, xb + 0.9, y + 5.6, zz + 0.75, { collide: false });
-    kit.box('clockFace', xb + 0.9, y + 4.4, zz - 0.55, xb + 0.92, y + 5.35, zz + 0.55, { collide: false });
-    kit.box('iron', xb + 0.2, y + 5.6, zz - 0.85, xb + 0.95, y + 5.8, zz + 0.85, { collide: false });
+    const px = xb + 0.6;
+    kit.box('iron', px - 0.32, y, zz - 0.32, px + 0.32, y + 0.5, zz + 0.32, { name: 'indicator post' });
+    kit.cylinder('iron', px, zz, y + 0.5, y + 3.7, 0.14, 0.11, { segments: 12, collide: false });
+    kit.box('iron', px - 0.36, y + 3.7, zz - 0.5, px + 0.36, y + 4.75, zz + 0.5, { collide: false });
+    kit.box('iron', px - 0.42, y + 4.75, zz - 0.56, px + 0.42, y + 4.9, zz + 0.56, { collide: false });
+    kit.cylinder('iron', px, zz, y + 4.9, y + 5.25, 0.08, 0.02, { segments: 8, collide: false });
+    kit.clocks.add({ x: px + 0.37, y: y + 4.22, z: zz }, { x: 1, z: 0 }, 0.4, { kind: 'indicator', gate: Math.round(zc / 37.5) + 5 });
   }
   kit.stairWells = kit.stairWells || [];
   kit.stairWells.push(zc);
@@ -250,4 +285,23 @@ function sheathing(kit) {
     ribbon(kit, { x: G.XE, z: b.z0 }, { x: G.XW, z: b.z1 }, G.GROIN_HALF, 120);
     ribbon(kit, { x: G.XE, z: b.z1 }, { x: G.XW, z: b.z0 }, G.GROIN_HALF, 120);
   }
+}
+
+// Painted lettering on a transparent band, in a period serif.
+function letteredBand(text, w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(0,0,0,0)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#2b2620';
+  ctx.font = `${Math.round(h * 0.62)}px "Times New Roman", Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${Math.round(h * 0.12)}px`;
+  ctx.fillText(text, w / 2, h / 2 + h * 0.04);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
 }

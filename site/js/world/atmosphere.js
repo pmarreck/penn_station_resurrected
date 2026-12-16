@@ -139,7 +139,7 @@ export class Atmosphere {
     const night = 1 - day;
     const lampsOn = night > 0.35 || overcast > 0.8 && day < 0.6;
     const lampLevel = Math.max(0, Math.min(1, (night - 0.2) / 0.5));
-    this.lampFill.intensity = lampLevel * (1 - this.zoneBlend.sky) * 0.9 + lampLevel * 0.15;
+    this.lampFill.intensity = lampLevel * (0.5 + 0.6 * (1 - this.zoneBlend.sky));
 
     // Exposure: interior adaptation, brighter at night so lamplit rooms read.
     const nightBoost = 1 + night * 1.2;
@@ -162,8 +162,8 @@ export class Atmosphere {
         const s = sorted[i];
         if (!s) { light.intensity = 0; return; }
         light.position.set(s.l.x, s.l.y, s.l.z);
-        light.intensity = (s.l.dim ? 25 : 60) * lampLevel;
-        light.distance = s.l.dim ? 18 : 32;
+        light.intensity = (s.l.dim ? 25 : s.l.street ? 90 : 60) * lampLevel;
+        light.distance = s.l.dim ? 18 : s.l.street ? 40 : 32;
       });
     } else {
       for (const l of this.lampLights) l.intensity = 0;

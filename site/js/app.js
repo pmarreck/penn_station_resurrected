@@ -1,7 +1,7 @@
 // Entry point: builds the station, then walks a visitor through it.
 import * as THREE from 'three';
 import { WALKER } from './core/walk.js';
-import { SimClock } from './core/nytime.js';
+import { SimClock, stationClock } from './core/nytime.js';
 import { Controls, intentToWorld } from './ui/controls.js';
 import { Hud } from './ui/hud.js';
 import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
@@ -102,7 +102,10 @@ function step(dt, render = true) {
   camera.rotation.set(controls.pitch, controls.yaw, 0);
 
   const zone = zoneForFloor(player.floorName);
-  atmosphere.update(clock.instant(), camera.position, zone, dt, station.materials);
+  const now = clock.instant();
+  const sky = atmosphere.update(now, camera.position, zone, dt, station.materials);
+  station.clocks.update(stationClock(now));
+  station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
   hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
   if (render) {
     renderer.render(scene, camera);

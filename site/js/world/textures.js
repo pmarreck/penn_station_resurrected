@@ -129,7 +129,7 @@ export function travertine(size = 512) {
 
 export function granite(size = 512) {
   // Milford pink granite (R1 p. 19), speckled.
-  const tex = ashlar({ size, courses: 2, blocksPerCourse: 1, joint: 0.004, base: [172, 152, 145], vary: 0.06, grain: 1, pits: 0, seed: 23 });
+  const tex = ashlar({ size, courses: 2, blocksPerCourse: 1, joint: 0.004, base: [180, 170, 160], vary: 0.06, grain: 1, pits: 0, seed: 23 });
   const speck = rng(5);
   const ctx = tex.map.image.getContext('2d');
   for (let i = 0; i < size * size * 0.08; i++) {
@@ -173,22 +173,22 @@ export function asphalt(size = 512) {
 export function vaultLightFloor(size = 512) {
   const n = fbm(4, 8, 61);
   const height = new Float32Array(size * size);
-  const lensPerSide = 5;
+  const lensU = 4, lensV = 6;
   const map = canvasTexture(size, (d) => {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const u = x / size, v = y / size;
-      const inPanel = u > 0.12 && u < 0.88 && v > 0.12 && v < 0.88;
-      let k = 0.86 + (n(u, v) - 0.5) * 0.12;
-      let r = 196, g = 192, b = 184, hh = 0.5;
+      const inPanel = u > 0.16 && u < 0.84 && v > 0.08 && v < 0.92;
+      let k = 0.9 + (n(u, v) - 0.5) * 0.1;
+      let r = 184, g = 180, b = 172, hh = 0.5;
       if (inPanel) {
-        const pu = (u - 0.12) / 0.76 * lensPerSide, pv = (v - 0.12) / 0.76 * lensPerSide;
+        const pu = (u - 0.16) / 0.68 * lensU, pv = (v - 0.08) / 0.84 * lensV;
         const fu = pu - Math.floor(pu), fv = pv - Math.floor(pv);
         const lens = fu > 0.16 && fu < 0.84 && fv > 0.16 && fv < 0.84;
         if (lens) {
           const c = 1 - Math.hypot(fu - 0.5, fv - 0.5) * 1.2;
-          r = 168 + c * 40; g = 180 + c * 40; b = 178 + c * 38; hh = 0.3 + c * 0.2;
+          r = 138 + c * 30; g = 142 + c * 30; b = 140 + c * 28; hh = 0.3 + c * 0.2;
         } else {
-          r = 150; g = 148; b = 142; hh = 0.45;
+          r = 168; g = 165; b = 158; hh = 0.45;
         }
       }
       height[y * size + x] = hh;
@@ -258,7 +258,7 @@ export function ballast(size = 256) {
 // Column drums: horizontal joints only, every 4 ft (granite) or 3 ft 4 in
 // (travertine), as built up from stacked drums (E18).
 export function graniteDrums(size = 512) {
-  return ashlar({ size, courses: 1, blocksPerCourse: 1, joint: 0.004, base: [172, 152, 145], vary: 0.05, grain: 1, pits: 0, seed: 29, vertical: false });
+  return ashlar({ size, courses: 1, blocksPerCourse: 1, joint: 0.004, base: [180, 170, 160], vary: 0.05, grain: 1, pits: 0, seed: 29, vertical: false });
 }
 
 export function travertineDrums(size = 512) {
@@ -284,4 +284,41 @@ export function flutes(size = 512, count = 24) {
     }
   });
   return { map, normalMap: normalFromHeight(height, size, 7) };
+}
+
+// Glazing between the purlins: sash bars (T-bars) running up the slope, one
+// per u-repeat, with faint wire-glass mesh between (F2; F&O'B describes
+// skylight frames of bent T-sections; HABS lists wire glass). Returns color,
+// glow and opacity maps so the bars stay dark while the glass glows.
+export function sashGlass(size = 256) {
+  const n = fbm(3, 4, 99);
+  const color = canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      const bar = u < 0.05 || u > 0.97;
+      const mesh = (Math.abs(((u * 24) % 1) - 0.5) < 0.04 || Math.abs(((v * 24) % 1) - 0.5) < 0.04) ? 0.92 : 1;
+      const k = bar ? 0.16 : (0.93 + (n(u, v) - 0.5) * 0.1) * mesh;
+      const i = (y * size + x) * 4;
+      d[i] = 236 * k; d[i + 1] = 240 * k; d[i + 2] = 232 * k; d[i + 3] = 255;
+    }
+  });
+  const glow = canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const bar = u < 0.05 || u > 0.97;
+      const i = (y * size + x) * 4;
+      const k = bar ? 0 : 255;
+      d[i] = d[i + 1] = d[i + 2] = k; d[i + 3] = 255;
+    }
+  });
+  const alpha = canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const bar = u < 0.05 || u > 0.97;
+      const i = (y * size + x) * 4;
+      const k = bar ? 255 : 228;
+      d[i] = d[i + 1] = d[i + 2] = k; d[i + 3] = 255;
+    }
+  }, { srgb: false });
+  return { map: color, emissiveMap: glow, alphaMap: alpha };
 }
