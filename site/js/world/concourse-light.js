@@ -35,8 +35,20 @@ export function concourseLight(mats, sun) {
     vec2 edge = min(uv, 1.0 - uv);
     float clean = smoothstep(0., 0.16, min(edge.x, edge.y * 3.));
     float transmittance = (0.51 + 0.53 * tint) * (0.68 + 0.32 * clean);
-    outgoingLight *= transmittance * (0.62 + 0.55 * height + 1.8 * sunward);
+    outgoingLight *= transmittance * (0.62 + 0.55 * height + 0.3 * sunward);
     outgoingLight *= mix(vec3(0.66,0.82,1.1),vec3(1.,0.99,0.94),sunward);
+    // The sash stays opaque. Look through the clearer centers of the
+    // wire glass toward the actual sky, with a little flare in the glass.
+    float pane = texture2D(emissiveMap, vEmissiveMapUv).r;
+    float clear = smoothstep(0.3, 1., directSky) * daylight * pane;
+    vec3 delta = ray - lightDirection;
+    float angle2 = dot(delta, delta);
+    float disc = 1. - smoothstep(0.004, 0.008, sqrt(angle2));
+    float flare = exp(-angle2 * 940.) + 0.24 * exp(-angle2 * 58.);
+    outgoingLight *= 1. - 0.86 * clear;
+    outgoingLight += clear * (vec3(18.,16.,11.) * disc + vec3(1.6,0.94,0.36) * flare);
+    diffuseColor.a = mix(diffuseColor.a, 0.49 - 0.21 * clean + 0.14 * tint, clear);
+    diffuseColor.a += (1. - diffuseColor.a) * clear * min(1., disc + flare * 0.52);
     if (rain > 0.) {
       float line = uv.x * 15. + sin(uv.y * 7. + tint * 23.) * 0.24;
       float track = fract(floor(line) * 0.3819 + tint);
@@ -46,8 +58,11 @@ export function concourseLight(mats, sun) {
     }
     if (snow > 0.) {
       float bank = 1. - smoothstep(0.02, 0.35, uv.y + tint * 0.15);
-      outgoingLight = mix(outgoingLight, vec3(0.89,0.94,1.) * (daylight + 0.035), bank * 0.75);
-      diffuseColor.a = mix(diffuseColor.a, 1., bank);
+      float slope = abs(inverseTransformDirection(normal, viewMatrix).y);
+      float cover = pane * smoothstep(0.04, 0.42, slope);
+      vec3 diffuseSnow = vec3(0.81,0.9,1.) * (0.02 + daylight * (0.93 - 0.36 * bank + 0.2 * tint));
+      outgoingLight = mix(outgoingLight, diffuseSnow, cover * 0.88);
+      diffuseColor.a = mix(diffuseColor.a, 1., cover);
     }
   `);
   // A faint moving reflection on the plate glass. Sight through it is

@@ -112,3 +112,24 @@ test('the sloped railing has a brass grip, a crossed center and daylight through
   assert.ok(probe(0.5,0.485).includes('ironLight'));
   assert.deepEqual(probe(0.2,0.485),[]);
 });
+
+const { lampField } = await siteModule('js/world/atmosphere.js');
+
+test('the chandelier over the ticket offices stays lit and light swaps are continuous', () => {
+  const chandelier = kit.lamps.find(l => Math.abs(l.x - 165.4556) < 0.01 && l.z === 0);
+  assert.ok(chandelier);
+  for (const count of [4,8]) {
+    let prior;
+    // Follow the reported sight line in 2.5 cm increments, continuing past
+    // both bookmarks to include swaps at both quality settings.
+    for (let i = -160; i <= 200; i++) {
+      const eye = {x:179.77637 - 0.98508*i/40, y:LEVEL.concourse+1.6, z:-1.87133 + 0.09901*i/40};
+      const field = new Map(lampField(kit.lamps, eye, count).map(({l,weight}) => [l,weight]));
+      if (i >= 0 && i <= 40) assert.ok(field.get(chandelier) > 0.5, 'dark chandelier at '+eye.x);
+      if (prior) for (const l of new Set([...prior.keys(),...field.keys()])) {
+        assert.ok(Math.abs((field.get(l) ?? 0) - (prior.get(l) ?? 0)) < 0.02, 'lamp pop at '+eye.x);
+      }
+      prior = field;
+    }
+  }
+});

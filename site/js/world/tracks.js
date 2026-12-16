@@ -103,7 +103,7 @@ export function buildTracks(kit, quality) {
       kit.lamps = kit.lamps || [];
       const globe = new THREE.SphereGeometry(0.18,quality==='low' ? 6 : 9,quality==='low' ? 4 : 6);
       kit.add('lampGlobe',globe.translate(m(x),ceiling-0.583,m(zc)),{shadow:false});
-      if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });
+      if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true, platform: true });
     }
     for (const row of PS.rows) if (stairPlatforms(row).includes(zc)) platformStair(kit, row, departureZ(zc), k, yC, yP, idx + 1);
   });

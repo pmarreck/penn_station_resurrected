@@ -67,7 +67,7 @@ export class Soundscape {
     };
     // The outdoors, muffled by walls and doors as the visitor goes in.
     this.outdoorFilter = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 14000, Q: 0.5 });
-    this.outdoor = new GainNode(ctx, { gain: 1 });
+    this.outdoor = new GainNode(ctx, { gain: 0 });
     this.outdoorFilter.connect(this.outdoor);
     this.outdoor.connect(this.dry);
     this.outdoor.connect(this.wet);
@@ -101,9 +101,9 @@ export class Soundscape {
 
     // Footsteps: four variants per surface so no two steps sound alike.
     this.steps = Object.fromEntries(SURFACE_NAMES.map((s) => [s, [1, 2, 3, 4].map((k) => buffer(ctx, [footstepSamples(sr, s, k * 13)]))]));
-    this.stepBus = new GainNode(ctx, { gain: 0.5 });
+    this.stepBus = new GainNode(ctx, { gain: 0.16 });
     this.stepBus.connect(this.dry);
-    const stepSend = new GainNode(ctx, { gain: 1.2 });
+    const stepSend = new GainNode(ctx, { gain: 0.75 });
     this.stepBus.connect(stepSend).connect(this.wet);
     this.hooves = [1, 2, 3].map((k) => buffer(ctx, [hoofSamples(sr, k * 31)]));
     this.passing = new Map();
@@ -140,7 +140,8 @@ export class Soundscape {
 
   setEnabled(on) {
     this.enabled = on;
-    this.master.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, 0.08);
+    // The audio context can start well before the first frame knows the room.
+    if (this.zone) this.master.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, on ? 0.52 : 0.04);
   }
 
   setPeople(on) { this.people = on; }
@@ -154,6 +155,7 @@ export class Soundscape {
   // Move into a zone: swap the room's reverberation and its beds.
   _enterZone(zone, t) {
     if (zone === this.zone) return;
+    const first = this.zone === null;
     this.zone = zone;
     const a = ACOUSTICS[zone];
     const next = this.reverbs[1 - this.active], cur = this.reverbs[this.active];
@@ -163,8 +165,14 @@ export class Soundscape {
     this.active = 1 - this.active;
     this.wet.gain.setTargetAtTime(a.wet, t, 0.4);
     const [level, cutoff] = OUTDOORS[zone];
-    this.outdoor.gain.setTargetAtTime(level, t, 0.5);
-    this.outdoorFilter.frequency.setTargetAtTime(cutoff, t, 0.5);
+    if (first) {
+      this.outdoor.gain.setValueAtTime(level, t);
+      this.outdoorFilter.frequency.setValueAtTime(cutoff, t);
+      this.setEnabled(this.enabled);
+    } else {
+      this.outdoor.gain.setTargetAtTime(level, t, 0.5);
+      this.outdoorFilter.frequency.setTargetAtTime(cutoff, t, 0.5);
+    }
     this.surface = SURFACE_FOR_ZONE[zone];
   }
 

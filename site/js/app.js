@@ -468,7 +468,8 @@ Object.assign(api, {
     memory: { ...renderer.info.memory },
   }),
   // The lighting blend now, and the target for each zone.
-  lighting: () => ({ ...atmosphere.zoneBlend, zones: ZONES, skyMix: atmosphere.skyMix }),
+  lighting: () => ({ ...atmosphere.zoneBlend, zones: ZONES, skyMix: atmosphere.skyMix,
+    points: atmosphere.lampLights.map(l => [...l.position.toArray(), l.intensity]) }),
   audio: () => (audio ? { state: audio.ctx.state, zone: audio.zone, ...prefs, recorded: !!audio.crowd.buffer } : null),
   setSound, setPeople, setMusic,
   trimExposure: (f) => { atmosphere.trim = f; },

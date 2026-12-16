@@ -32,3 +32,33 @@ export async function calls(page) {
     console.log('       platform '+platform+' call peak '+peak.toFixed(3)+', tail '+tail);
   }
 }
+
+// A constant input separates the fade from the changing crowd and traffic.
+// Suspend before placing the visitor to simulate a slow first frame.
+export async function entranceSound(page) {
+  const levels = await page.eval(`(async () => {
+    const {Soundscape} = await import('./js/audio/soundscape.js');
+    const ctx = new OfflineAudioContext(1, 24000*3, 24000);
+    const s = new Soundscape(ctx, {voices:1});
+    s.setEnabled(true);
+    s.setPeople(false);
+    s.dry.disconnect();
+    s.wet.disconnect();
+    const source = ctx.createConstantSource();
+    source.offset.value = 0.05;
+    source.connect(s.master);
+    source.start();
+    const placing = ctx.suspend(0.5);
+    const rendering = ctx.startRendering();
+    await placing;
+    s.update({zone:'concourse', x:0,y:0,z:0,yaw:0,pitch:0,hour:10});
+    await ctx.resume();
+    const out = (await rendering).getChannelData(0);
+    return [out[10000], out[14400], out[24000], out[66000], s.stepBus.gain.value];
+  })()`);
+  const [before, early, middle, full, steps] = levels;
+  console.log('       entrance levels '+levels.map(v => v.toFixed(4)).join(', '));
+  assert.equal(before, 0);
+  assert.ok(early > 0 && early < full * 0.25 && middle > early && middle < full && full > 0.04);
+  assert.ok(steps > 0 && steps < 0.2);
+}

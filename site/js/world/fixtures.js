@@ -54,7 +54,7 @@ export function ringChandelier(kit, x, z, y, hangTo, { radius = 1.4, count = 14 
     globe(kit, x + Math.cos(a) * radius, y - 0.16, z + Math.sin(a) * radius, 0.13);
   }
   globe(kit, x, y - 0.5, z, 0.2);
-  (kit.lamps ||= []).push({ x, y: y - 0.3, z });
+  (kit.lamps ||= []).push({ x, y: y - 0.3, z, radius });
 }
 
 // A street lantern: a cast-iron post 16 ft high to the lantern's top, with

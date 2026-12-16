@@ -173,3 +173,32 @@ export async function services(page, out, original) {
     await page.eval(`__penn.setTime('${original}')`);
   }
 }
+
+// The June sun at 18 UTC is centered inside a pane at this spot, between
+// ribs. Check the actual pixels. The sun should disappear under snow even
+// though daylight still comes through.
+export async function glazedRoof(page, original) {
+  try {
+    const [clear,snow] = await page.eval(`(() => {
+      __penn.setPeople(false);
+      __penn.setTime('2026-06-21T18:00:00Z');
+      __penn.visit(608,-26,'concourse');
+      __penn.look(-0.2236291653,1.19249873);
+      const stage = document.querySelector('#stage canvas');
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 4;
+      const g = canvas.getContext('2d', {willReadFrequently:true});
+      return ['clear','snow'].map(kind => {
+        __penn.setWeather(kind);
+        g.drawImage(stage,stage.width/2-2,stage.height/2-2,4,4,0,0,4,4);
+        const pixels = g.getImageData(0,0,4,4).data;
+        let red = 0;
+        for (let i=0;i<pixels.length;i+=4) red = Math.max(red,pixels[i]);
+        return red;
+      });
+    })()`);
+    assert.ok(clear >= 250 && snow > 160 && snow < clear - 12, JSON.stringify({clear,snow}));
+  } finally {
+    await page.eval(`__penn.setWeather('clear'); __penn.setPeople(true); __penn.setTime('${original}')`);
+  }
+}

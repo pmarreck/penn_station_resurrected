@@ -6,6 +6,21 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { solarPosition, directionToModel } from '../core/sun.js';
+import { LEVEL } from './plan.js';
+
+// Fade to zero at the distance of the first fixture outside the light
+// budget. At a swap both contenders are dark, even on a direct URL load.
+export function lampField(lamps, viewer, count) {
+  const above = THREE.MathUtils.smoothstep(viewer.y, LEVEL.concourse - 3, LEVEL.concourse + 1);
+  const ranked = lamps.map(l => ({
+    l, d: Math.hypot(l.x - viewer.x, l.y - viewer.y, l.z - viewer.z) - (l.radius ?? 0)
+      + 24 * (l.platform ? above : 1 - above),
+  })).sort((a,b) => a.d - b.d);
+  const edge = ranked[count]?.d ?? Infinity;
+  return ranked.slice(0, count).map(({l,d}) => ({
+    l, weight: THREE.MathUtils.smoothstep(edge - d, 0, 4),
+  }));
+}
 
 // How much open sky each kind of space sees, and the eye's adaptation there.
 // Estimates tuned against the archival photographs (E24).
@@ -159,6 +174,7 @@ export class Atmosphere {
     for (const s of [this.sky, this.envSky]) {
       const u = s.material.uniforms;
       u.sunPosition.value.copy(this.sunDir).multiplyScalar(100);
+      u.showSunDisc.value = Number(this.weather === "clear");
       u.turbidity.value = 4.5 + overcast * 12;
       u.rayleigh.value = 1.4 + overcast * 1.5;
       if (u.cloudCoverage) {
@@ -224,19 +240,17 @@ export class Atmosphere {
       materials.windowGlass.emissive.setRGB(0.85 * glow, 0.88 * glow, 0.9 * glow);
       // Daylight through the concourse floor's lenses, seen from below.
       materials.vaultUnderside.emissiveIntensity = 0.04 + 0.25 * glow;
-      materials.lampGlobe.emissiveIntensity = lampsOn ? 2.5 * lampLevel + 0.3 : 0.05;
+      materials.lampGlobe.emissiveIntensity = 0.05 + 2.75 * lampLevel;
       materials.shopInterior.emissiveIntensity = 0.4 + lampLevel * 1.8;
     }
     // Nearest lamps get real lights.
-    if (lampsOn && this.lamps.length) {
-      const sorted = this.lamps
-        .map((l) => ({ l, d: (l.x - viewer.x) ** 2 + (l.y - viewer.y) ** 2 + (l.z - viewer.z) ** 2 }))
-        .sort((a, b) => a.d - b.d);
+    if (lampLevel > 0 && this.lamps.length) {
+      const sorted = lampField(this.lamps, viewer, this.lampLights.length);
       this.lampLights.forEach((light, i) => {
         const s = sorted[i];
         if (!s) { light.intensity = 0; return; }
         light.position.set(s.l.x, s.l.y, s.l.z);
-        light.intensity = (s.l.dim ? 25 : s.l.street ? 90 : 60) * lampLevel;
+        light.intensity = (s.l.dim ? 25 : s.l.street ? 90 : 60) * lampLevel * s.weight;
         light.distance = s.l.dim ? 18 : s.l.street ? 40 : 32;
       });
     } else {

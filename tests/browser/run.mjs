@@ -1,4 +1,4 @@
-import { calls } from "./calls.mjs";
+import { calls, entranceSound } from "./calls.mjs";
 import { placardLinks, navigation, walkingLink, mapBookmark, card } from "./links.mjs";
 import { incoming, photographed } from './period.mjs';
 import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs';
@@ -6,7 +6,7 @@ import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs
 // subpath: the page loads without errors or missing files, renders every
 // viewpoint, and a visitor can walk the whole first route with the keyboard,
 // look with the mouse, and walk and look with touch.
-import { liveTime, sightlines, threshold, services } from './visitor.mjs';
+import { liveTime, sightlines, threshold, glazedRoof, services } from './visitor.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -145,6 +145,7 @@ async function main() {
       console.log(`       rms: waiting room ${base.rms.toFixed(4)}, concourse alone ${alone.rms.toFixed(4)}, with people ${crowd.rms.toFixed(4)}, rain ${rain.rms.toFixed(4)}`);
     });
 
+    await check("sound fades up from silence after the first room is ready", () => entranceSound(page));
     await check('Mac Firefox plays all three local calls with bounded peaks and silent endings', () => calls(page));
     await check('every viewpoint renders a non-blank image', async () => {
       const names = await page.eval('window.__penn.viewpoints()');
@@ -348,6 +349,7 @@ async function main() {
 
     await check('service: gates, calls, moving trains and sound agree across time jumps', () => services(page, OUT, FIXED_TIME));
     await check('lighting: continuous reflections walking under the portico', () => threshold(page));
+    await check("sun through the wire glass, diffuse light through snow", () => glazedRoof(page, FIXED_TIME));
     await check('stories: hold to find, release or cancel, and see the entrance clock in both directions', () => sightlines(page, OUT));
     await check('placards: each stands on a floor and appears where it stands', async () => {
       await page.eval("window.__penn.view('cassatt')");
