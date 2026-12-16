@@ -23,6 +23,7 @@ try {
   await page.goto(server.url + '?test&quality=high&t=' + (process.env.PENN_TIME || '2026-06-21T18:00:00Z') + '&view=street&enter');
   await page.waitFor('window.__penn && (window.__penn.ready || window.__penn.errors.length)', { timeoutMs: 240000, intervalMs: 250 });
   await page.eval('window.__penn.setPlacards(false)');
+  await page.eval('window.__penn.setPeople(false)');
   await page.eval(`window.__penn.matched(${specJson})`);
   const file = path.join(out, `${name}.png`);
   await page.screenshot(file);

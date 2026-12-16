@@ -31,49 +31,68 @@ export function buildConcourse(kit, quality) {
   // ---- Court walls -----------------------------------------------------
   const wallTop = yf(C.springing + 25);
   // East wall: the west face of the waiting-room block, granite (Richardson),
-  // as seen in F2 and F3: the arch from the passage; for each sub-waiting
-  // room a great arched window with two smaller arched windows above the
-  // doors; a row of doors at the floor under a lettered band (E27).
-  const big = [-81, 81], small = [-140, -122, 122, 140];
+  // as seen in F2 and F3 (E27). For each sub-waiting room a projecting
+  // pavilion holds a great arched window about 28 ft wide in a rusticated
+  // arch ring with a keystone; taller arched windows with fanlights flank
+  // it; doors run along the floor under a lettered band; the arch from the
+  // passage is in the middle.
+  const big = [-81, 81], small = [-140, -117, 117, 140];
   const doors = [-110, -100, -62, -52, 52, 62, 100, 110, -150, 150];
+  const PAV = 22, GW = 14, GTOP = 52, PTOP = 62;          // ft
+  const bigOpening = (z) => ({ u0: m(z - GW), u1: m(z + GW), y0: yf(16), y1: yf(GTOP), arch: true });
+  const doorOpening = (z) => ({ u0: m(z - 3.5), u1: m(z + 3.5), y0: y, y1: yf(11), arch: false });
   wallWithOpenings(kit, 'granite', {
     axis: 'x', at: m(x0 - 4), u0: m(-ze), u1: m(ze), y0: y, y1: wallTop, thickness: m(4),
     openings: [
       { u0: m(-PASSAGE.halfWidth), u1: m(PASSAGE.halfWidth), y0: y, y1: yf(PASSAGE.height - 2), arch: true },
-      ...big.map((z) => ({ u0: m(z - 12), u1: m(z + 12), y0: yf(16), y1: yf(44), arch: true })),
-      ...small.map((z) => ({ u0: m(z - 4), u1: m(z + 4), y0: yf(19), y1: yf(33), arch: true })),
-      ...doors.map((z) => ({ u0: m(z - 3.5), u1: m(z + 3.5), y0: y, y1: yf(11), arch: false })),
+      ...big.map(bigOpening),
+      ...small.map((z) => ({ u0: m(z - 6), u1: m(z + 6), y0: yf(17), y1: yf(41), arch: true })),
+      ...doors.map(doorOpening),
     ],
     name: 'concourse east wall',
   });
+  for (const zc of big) {
+    // The pavilion, standing 1 ft 3 in proud of the wall.
+    wallWithOpenings(kit, 'granite', {
+      axis: 'x', at: m(x0), u0: m(zc - PAV), u1: m(zc + PAV), y0: y, y1: yf(PTOP), thickness: m(1.25),
+      openings: [bigOpening(zc), ...doors.filter((z) => Math.abs(z - zc) < PAV).map(doorOpening)],
+      name: 'concourse east pavilion',
+    });
+    kit.box('granite', m(x0), yf(PTOP), m(zc - PAV - 1), m(x0 + 2.6), yf(PTOP + 2.2), m(zc + PAV + 1), { collide: false });
+    archRing(kit, m(x0 + 1.25), m(zc), yf(GTOP - GW), m(GW), m(GW + 2.6));
+  }
   const face = m(x0) - 1.2;
   for (const zc of big) {
-    // Great window: dark room beyond, iron mullions and transoms.
-    kit.box('shopInterior', m(x0) - 3, yf(16), m(zc - 12), m(x0) - 2.9, yf(44), m(zc + 12), { collide: false });
-    for (let i = 1; i < 4; i++) kit.box('iron', face - 0.05, yf(16), m(zc - 12 + 6 * i) - 0.07, face + 0.1, yf(44) - 0.3, m(zc - 12 + 6 * i) + 0.07, { collide: false });
-    for (const h of [24, 32]) kit.box('iron', face - 0.05, yf(h) - 0.07, m(zc - 12), face + 0.1, yf(h) + 0.07, m(zc + 12), { collide: false });
-    kit.box('facadeGlass', face, yf(16), m(zc - 12), face + 0.04, yf(44), m(zc + 12), { collide: false, shadow: false });
+    // Great window into the waiting room behind: iron mullions and transoms.
+    for (let i = 1; i < 4; i++) kit.box('iron', face - 0.05, yf(16), m(zc - GW + 7 * i) - 0.07, face + 0.1, yf(GTOP) - 0.3, m(zc - GW + 7 * i) + 0.07, { collide: false });
+    for (const h of [26, 38]) kit.box('iron', face - 0.05, yf(h) - 0.07, m(zc - GW), face + 0.1, yf(h) + 0.07, m(zc + GW), { collide: false });
+    kit.box('interiorGlass', face, yf(16), m(zc - GW), face + 0.04, yf(GTOP), m(zc + GW), { collide: false, shadow: false });
   }
   for (const zc of small) {
-    kit.box('facadeGlass', face, yf(19), m(zc - 4), face + 0.04, yf(33), m(zc + 4), { collide: false, shadow: false });
-    kit.box('iron', face - 0.05, yf(19), m(zc) - 0.06, face + 0.1, yf(33) - 0.2, m(zc) + 0.06, { collide: false });
+    kit.box('facadeGlass', face, yf(17), m(zc - 6), face + 0.04, yf(41), m(zc + 6), { collide: false, shadow: false });
+    kit.box('iron', face - 0.05, yf(17), m(zc) - 0.06, face + 0.1, yf(41) - 0.3, m(zc) + 0.06, { collide: false });
+    kit.box('iron', face - 0.05, yf(35) - 0.06, m(zc - 6), face + 0.1, yf(35) + 0.06, m(zc + 6), { collide: false });
   }
   for (const zc of doors) {
     kit.box('darkWood', m(x0) - 2.5, y, m(zc - 3.5), m(x0) - 2.3, yf(11), m(zc + 3.5), { collide: false });
     kit.box('brass', m(x0) - 2.32, yf(3.3), m(zc) - 0.05, m(x0) - 2.2, yf(3.5), m(zc) + 0.05, { collide: false });
   }
-  // Lettered band over the doors on the north side (F2: TICKET OFFICES,
-  // BAGGAGE AND PARCEL ROOMS); the south side's band is left plain (E27).
+  // Lettered band over the doors of the north pavilion (F2: TICKET OFFICES,
+  // BAGGAGE AND PARCEL ROOMS); the south one's is left plain (E27).
   const sign = letteredBand('TICKET OFFICES — BAGGAGE AND PARCEL ROOMS', 2048, 96);
-  const sg = new THREE.PlaneGeometry(m(60), m(2.2));
+  const sg = new THREE.PlaneGeometry(m(40), m(1.6));
   sg.rotateY(Math.PI / 2);
-  sg.translate(m(x0) - 0.01, yf(12.6), m(81));
+  sg.translate(m(x0 + 1.25) + 0.01, yf(12.8), m(81));
   const signMesh = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: sign, transparent: true, roughness: 0.8 }));
   kit.object(signMesh);
-  // Cornices: a string course over the doors and the main cornice.
-  kit.box('granite', m(x0) - 0.4, yf(13.8), m(-ze), m(x0) + 0.2, yf(14.6), m(ze), { collide: false });
-  kit.box('granite', m(x0) - 0.2, yf(C.headLine + 6), m(-ze), m(x0) + 1.2, yf(C.headLine + 9), m(ze), { collide: false });
-  kit.box('granite', m(x0) - 0.2, yf(C.headLine + 9), m(-ze), m(x0) + 0.6, yf(C.headLine + 10), m(ze), { collide: false });
+  // A string course over the doors, and the wall's cornice, which stops at
+  // the pavilions.
+  kit.box('granite', m(x0) - 0.4, yf(13.8), m(-ze), m(x0 + 1.25) + 0.12, yf(14.6), m(ze), { collide: false });
+  const spans = [[-ze, big[0] - PAV], [big[0] + PAV, big[1] - PAV], [big[1] + PAV, ze]];
+  for (const [za, zb] of spans) {
+    kit.box('granite', m(x0) - 0.2, yf(C.headLine + 6), m(za), m(x0) + 0.5, yf(C.headLine + 9), m(zb), { collide: false });
+    kit.box('granite', m(x0) - 0.2, yf(C.headLine + 9), m(za), m(x0) + 0.28, yf(C.headLine + 10), m(zb), { collide: false });
+  }
 
   // End walls (north and south) and the west wall: granite, enclosing the
   // lower-roofed bands.
@@ -302,4 +321,24 @@ function letteredBand(text, w, h) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
+}
+
+// A rusticated arch ring of voussoirs with a keystone, standing on a wall
+// face at x, around an arch centered at (z, y) between radii r0 and r1.
+function archRing(kit, x, z, y, r0, r1) {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, r1, 0, Math.PI, false);
+  shape.lineTo(-r0, 0);
+  shape.absarc(0, 0, r0, Math.PI, 0, true);
+  shape.lineTo(r1, 0);
+  const g = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false, curveSegments: 24 });
+  g.rotateY(Math.PI / 2);
+  g.translate(x, y, z);
+  kit.add('granite', g);
+  // Joints between voussoirs, every 9 degrees, as shallow grooves.
+  for (let a = 9; a < 180; a += 9) {
+    const t = (a * Math.PI) / 180;
+    kit.bar('travertineDark', { x: x + 0.125, y: y + Math.sin(t) * r0, z: z + Math.cos(t) * r0 }, { x: x + 0.125, y: y + Math.sin(t) * r1, z: z + Math.cos(t) * r1 }, 0.015, 0.01);
+  }
+  kit.box('granite', x, y + r0 - 0.15, z - 0.55, x + 0.3, y + r1 + 0.25, z + 0.55, { collide: false });
 }

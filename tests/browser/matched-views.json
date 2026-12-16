@@ -2,7 +2,7 @@
   "_comment": "Matched cameras for archival photographs (Library of Congress item numbers). Positions in plan feet (x west of the Seventh Avenue facade, z north of the 32nd Street axis), eye height in feet above the floor below, heading in degrees (0 toward Eighth Avenue, 90 uptown), pitch in degrees. These view cameras kept the lens level and raised the front: horizon is where the horizon falls, as a fraction of the frame height from the top, and fov is the vertical angle of the full frame centered on the horizon. The photographs stay out of the repository; the comparison tool reads local copies when present.",
   "views": [
     { "name": "F2-concourse", "item": "2016815390", "aspect": 1.242, "camera": { "x": 640, "z": -95, "eye": 6, "heading": 135, "pitch": 0, "horizon": 0.72, "fov": 76 } },
-    { "name": "F3-gates", "item": "2016795652", "aspect": 1.244, "camera": { "x": 610, "z": -40, "eye": 6, "heading": 128, "pitch": 0, "horizon": 0.7, "fov": 76 } },
+    { "name": "F3-gates", "item": "2016795652", "aspect": 1.244, "camera": { "x": 690, "z": 105, "eye": 6, "heading": 183, "pitch": 0, "horizon": 0.7, "fov": 74 } },
     { "name": "F1-waiting-room", "item": "2016811184", "aspect": 1.247, "camera": { "x": 440, "z": -146.5, "eye": 5.5, "floorBelow": 2, "heading": 93, "pitch": 0, "horizon": 0.63, "fov": 84 } },
     { "name": "waiting-room-east", "item": "2016811186", "aspect": 0.799, "camera": { "x": 480, "z": 0, "eye": 5.5, "heading": 180, "pitch": 0, "horizon": 0.8, "fov": 95 } }
   ]

@@ -42,7 +42,7 @@ export function makeMaterials(quality = 'medium') {
     coffers: std({ map: coff.map, normalMap: coff.normalMap, roughness: 0.9, color: 0xffffff }, 3.05),
     plaster: std({ color: 0xe4d6b8, roughness: 0.92 }, 2),
     // Concourse floor of vault lights in concrete (F2, F3; F&O'B p. 199).
-    vaultFloor: std({ map: vault.map, normalMap: vault.normalMap, roughness: 0.6, color: 0xffffff }, 1.22),
+    vaultFloor: std({ map: vault.map, normalMap: vault.normalMap, roughness: 0.6, color: 0xffffff }, 1.6),
     concrete: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.9, color: 0xffffff }, 2),
     platform: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.8, color: 0xc9c4ba }, 2),
     ballast: std({ map: ball.map, normalMap: ball.normalMap, roughness: 1, color: 0xffffff }, 0.8),
@@ -63,6 +63,12 @@ export function makeMaterials(quality = 'medium') {
     }),
     windowGlass: new THREE.MeshStandardMaterial({
       color: 0xe8ece8, roughness: 0.4, metalness: 0, transparent: true, opacity: 0.82,
+      side: THREE.DoubleSide, depthWrite: false,
+    }),
+    // Clear plate glass between lit rooms: mostly reflection from the brighter
+    // side, so the room beyond shows dimmed, as the concourse windows do in F3.
+    interiorGlass: new THREE.MeshStandardMaterial({
+      color: 0x7d8584, roughness: 0.1, metalness: 0.35, transparent: true, opacity: 0.62,
       side: THREE.DoubleSide, depthWrite: false,
     }),
     bronze: std({ color: 0x5a4630, metalness: 0.9, roughness: 0.4 }, 1),
@@ -87,6 +93,7 @@ export function makeMaterials(quality = 'medium') {
   };
   mats.roofGlass.userData.repeat = 0.6;
   mats.windowGlass.userData.repeat = 1;
+  mats.interiorGlass.userData.repeat = 1;
   mats.shopGlass.userData.repeat = 1;
   mats.lampGlobe.userData.repeat = 1;
   mats.sky.userData.repeat = 1;

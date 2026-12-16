@@ -171,24 +171,25 @@ export function asphalt(size = 512) {
 // prisms set in concrete, F&O'B p. 199) in a grid of plain concrete. One
 // repeat covers a 6 ft panel module (E17).
 export function vaultLightFloor(size = 512) {
+  // One repeat is one panel module, about 5 ft 3 in: a light concrete band
+  // and a square panel of 8 by 8 small square glass lenses that read dark
+  // from above (F3 shows this pattern across the concourse floor; E17).
   const n = fbm(4, 8, 61);
   const height = new Float32Array(size * size);
-  const lensU = 4, lensV = 6;
+  const lenses = 8, band = 0.07;
   const map = canvasTexture(size, (d) => {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const u = x / size, v = y / size;
-      const inPanel = u > 0.16 && u < 0.84 && v > 0.08 && v < 0.92;
-      let k = 0.9 + (n(u, v) - 0.5) * 0.1;
-      let r = 184, g = 180, b = 172, hh = 0.5;
-      if (inPanel) {
-        const pu = (u - 0.16) / 0.68 * lensU, pv = (v - 0.08) / 0.84 * lensV;
-        const fu = pu - Math.floor(pu), fv = pv - Math.floor(pv);
-        const lens = fu > 0.16 && fu < 0.84 && fv > 0.16 && fv < 0.84;
-        if (lens) {
-          const c = 1 - Math.hypot(fu - 0.5, fv - 0.5) * 1.2;
-          r = 138 + c * 30; g = 142 + c * 30; b = 140 + c * 28; hh = 0.3 + c * 0.2;
-        } else {
-          r = 168; g = 165; b = 158; hh = 0.45;
+      let k = 0.93 + (n(u, v) - 0.5) * 0.1;
+      let r = 198, g = 194, b = 186, hh = 0.5;
+      if (u > band && u < 1 - band && v > band && v < 1 - band) {
+        const pu = ((u - band) / (1 - 2 * band)) * lenses, pv = ((v - band) / (1 - 2 * band)) * lenses;
+        const fu = pu - Math.floor(pu) - 0.5, fv = pv - Math.floor(pv) - 0.5;
+        // A square lens with rounded corners, 60 percent of its cell.
+        const e = Math.max(Math.abs(fu), Math.abs(fv)) + 0.35 * Math.max(0, Math.min(Math.abs(fu), Math.abs(fv)) - 0.18);
+        if (e < 0.3) {
+          const tint = 0.9 + 0.2 * n(Math.floor(pu) / 7.1, Math.floor(pv) / 6.3);
+          r = 104 * tint; g = 108 * tint; b = 110 * tint; hh = 0.32;
         }
       }
       height[y * size + x] = hh;

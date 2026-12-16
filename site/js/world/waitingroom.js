@@ -291,7 +291,8 @@ function buildSubRooms(kit, y, yf, x1, wallT) {
     for (const f of [0.3, 0.7]) ringChandelier(kit, m((rx0 + rx1) / 2), m(z0 + (z1 - z0) * f), yf(17), yf(PASSAGE.height), { radius: 1.1, count: 12 });
     // Outer walls.
     kit.box('travertine', m(rx0), y, s < 0 ? m(z0 - 3) : m(z1), m(rx1), yf(PASSAGE.height), s < 0 ? m(z0) : m(z1 + 3), { name: 'sub-room end wall' });
-    kit.box('travertine', m(rx1 - 0.5), y, m(z0), m(rx1 + 2), yf(PASSAGE.height), m(z1), { name: 'sub-room west wall' });
+    // The room's west side is the concourse's granite east wall, with its
+    // great window and doors (concourse.js).
     // Wall between the room and the passage, with a doorway.
     const zw = s * (PASSAGE.halfWidth);
     wallWithOpenings(kit, 'travertine', {

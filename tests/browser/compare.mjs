@@ -26,6 +26,7 @@ try {
   await page.goto(server.url + '?test&quality=high&t=' + (process.env.PENN_TIME || '2026-06-21T19:00:00Z') + '&view=street');
   await page.waitFor('window.__penn && window.__penn.ready', { timeoutMs: 240000, intervalMs: 250 });
   await page.eval('window.__penn.setPlacards(false)');
+  await page.eval('window.__penn.setPeople(false)');
   await page.eval('window.__penn.enter()');
   for (const v of spec.views) {
     if (only.length && !only.includes(v.name)) continue;
