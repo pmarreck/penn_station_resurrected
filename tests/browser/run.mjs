@@ -67,7 +67,29 @@ async function main() {
       console.log(`       build ${Math.round(await page.eval('window.__penn.buildMs'))} ms, ${stats.triangles} triangles, ${stats.calls} draw calls, ${stats.steelBars} steel members`);
     });
 
-    await page.eval('window.__penn.enter()');
+    // Enter with a real click: the gesture that starts the sound.
+    const [ex, ey] = await page.eval("(() => { const r = document.getElementById('enter').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()");
+    await page.mouse('mousePressed', ex, ey);
+    await page.mouse('mouseReleased', ex, ey);
+    await page.waitFor("document.getElementById('intro').hidden", { timeoutMs: 10000, intervalMs: 100 });
+
+    await check('sound: the Enter click starts it, and it is audible, quiet when muted and alive to rain and people', async () => {
+      const live = await page.eval('window.__penn.audio()');
+      assert.ok(live, 'no sound after the Enter click');
+      console.log(`       audio context: ${live.state}`);
+      const base = await page.eval("window.__penn.soundCheck({ zone: 'waitingRoom', steps: 3 })");
+      assert.equal(base.bad, 0, 'non-finite samples');
+      assert.ok(base.rms > 0.003, `waiting room too quiet: ${base.rms}`);
+      assert.ok(base.peak <= 1, `clipping: ${base.peak}`);
+      const muted = await page.eval("window.__penn.soundCheck({ zone: 'waitingRoom', enabled: false, steps: 3 })");
+      assert.ok(muted.rms < 1e-4, `muted is not silent: ${muted.rms}`);
+      const alone = await page.eval("window.__penn.soundCheck({ zone: 'concourse', people: false })");
+      const crowd = await page.eval("window.__penn.soundCheck({ zone: 'concourse', people: true })");
+      assert.ok(crowd.rms > alone.rms * 1.3, `people add little: ${alone.rms} vs ${crowd.rms}`);
+      const rain = await page.eval("window.__penn.soundCheck({ zone: 'concourse', people: false, weather: 'rain' })");
+      assert.ok(rain.rms > alone.rms * 1.3, `rain on the glass adds little: ${alone.rms} vs ${rain.rms}`);
+      console.log(`       rms: waiting room ${base.rms.toFixed(4)}, concourse alone ${alone.rms.toFixed(4)}, with people ${crowd.rms.toFixed(4)}, rain ${rain.rms.toFixed(4)}`);
+    });
 
     await check('every viewpoint renders a non-blank image', async () => {
       const names = await page.eval('window.__penn.viewpoints()');

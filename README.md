@@ -36,6 +36,8 @@ with procedural materials.
   keys to walk, `Shift` to hurry, `Esc` for the menu, `P` to turn museum
   placards off or on, `H` to hide everything.
 - Touch: the left thumb walks, the right thumb looks.
+- Sound starts when you enter. The menu turns it off, or turns off the
+  people for a solitary walk.
 
 ## Building and running
 

@@ -11,6 +11,8 @@ import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel } from './ui/placards.js';
 import { PlanMap, levelOf, planTransform, TRACK_LEVEL_BELOW } from './ui/map.js';
+import { Soundscape } from './audio/soundscape.js';
+import { StepCounter } from './audio/acoustics.js';
 
 const params = new URLSearchParams(location.search);
 const TEST = params.has('test');
@@ -60,6 +62,9 @@ let placards = [];
 let placardPanel = null;
 let entered = false;
 let planMap = null;
+let audio = null;
+const footsteps = new StepCounter();
+const prefs = { sound: true, people: true };
 let hud = null;
 let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
@@ -78,6 +83,7 @@ function placeAt(name) {
 
 function setWeather(kind) {
   weather.set(kind);
+  audio?.setWeather(kind);
   atmosphere.setWeather(kind);
   hud.showWeather(kind);
   api.weather = kind;
@@ -95,6 +101,46 @@ function goTo(x, z, level) {
 
 function standAt(x, z, f) {
   Object.assign(player, { x, z, y: f.y, eyeY: f.y, vx: 0, vz: 0, floorName: f.floor.name });
+}
+
+// Sound starts with the visitor's click or tap on Enter, as browsers require.
+function startSound() {
+  if (!audio) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx({ latencyHint: 'interactive' });
+    audio = new Soundscape(ctx, {
+      voices: QUALITY === 'low' ? 4 : QUALITY === 'high' ? 8 : 6,
+      panningModel: coarse || QUALITY === 'low' ? 'equalpower' : 'HRTF',
+    });
+    audio.setWeather(api.weather || 'clear');
+    audio.setPeople(prefs.people);
+    audio.setEnabled(prefs.sound);
+    audio.prewarm();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) ctx.suspend(); else if (prefs.sound) ctx.resume();
+    });
+  }
+  if (prefs.sound) audio.ctx.resume();
+}
+
+function setSound(on) {
+  prefs.sound = on;
+  remember('penn.sound', on);
+  if (on) startSound();
+  audio?.setEnabled(on);
+  document.getElementById('sound-toggle').checked = on;
+}
+
+function setPeople(on) {
+  prefs.people = on;
+  remember('penn.people', on);
+  audio?.setPeople(on);
+  document.getElementById('people-toggle').checked = on;
+}
+
+function remember(key, on) {
+  if (!TEST) safeStorage()?.setItem(key, on ? 'on' : 'off');
 }
 
 function safeStorage() {
@@ -131,6 +177,9 @@ function step(dt, render = true) {
     const moved = Math.hypot(next.x - player.x, next.z - player.z);
     player.x = next.x; player.y = next.y; player.z = next.z;
     if (!reducedMotion && !api.reducedMotion) player.bob += moved * 2.1;
+    if (audio) for (let n = footsteps.advance(moved, intent.brisk); n > 0; n--) audio.step(footsteps.foot, intent.brisk);
+  } else {
+    footsteps.rest();
   }
   const f = station.walk.floorAt(player.x, player.z, player.y, 0.05, 0.05);
   if (f) player.floorName = f.floor.name;
@@ -144,6 +193,9 @@ function step(dt, render = true) {
   const now = clock.instant();
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials);
   station.clocks.update(stationClock(now));
+  if (audio) {
+    audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationClock(now).secondsOfDay / 3600 });
+  }
   weather.update(now.getTime() / 1000 % 3600, camera.position);
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
   hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
@@ -186,6 +238,17 @@ async function start() {
     placards: () => (placardPanel.enabled ? placards : []),
   });
   document.getElementById('map-close').addEventListener('click', () => planMap.toggle(false));
+  if (!TEST) {
+    const st = safeStorage();
+    prefs.sound = st?.getItem('penn.sound') !== 'off';
+    prefs.people = st?.getItem('penn.people') !== 'off';
+  }
+  const soundToggle = document.getElementById('sound-toggle');
+  const peopleToggle = document.getElementById('people-toggle');
+  soundToggle.checked = prefs.sound;
+  peopleToggle.checked = prefs.people;
+  soundToggle.addEventListener('change', () => setSound(soundToggle.checked));
+  peopleToggle.addEventListener('change', () => setPeople(peopleToggle.checked));
   document.getElementById('open-map').addEventListener('click', () => {
     hud.toggleMenu(false);
     planMap.toggle(true);
@@ -242,6 +305,7 @@ function enter() {
 }
 enterButton.addEventListener('click', () => {
   enter();
+  startSound();
   if (matchMedia('(pointer: fine)').matches) renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
 });
 
@@ -267,6 +331,30 @@ Object.assign(api, {
     standAt(x, z, f);
     step(0, render);
     return api.state();
+  },
+  audio: () => (audio ? { state: audio.ctx.state, zone: audio.zone, sound: prefs.sound, people: prefs.people } : null),
+  setSound, setPeople,
+  // Render the whole soundscape offline in a zone and measure it, so tests
+  // can hear it without an audio device.
+  async soundCheck({ zone = 'waitingRoom', seconds = 2, people = true, weather = 'clear', enabled = true, steps = 0, hour = 9 } = {}) {
+    const rate = 24000;
+    const ctx = new OfflineAudioContext(2, Math.round(seconds * rate), rate);
+    const s = new Soundscape(ctx, { voices: 6 });
+    s.setEnabled(enabled);
+    s.setPeople(people);
+    s.setWeather(weather);
+    s.update({ zone, x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0, hour, horizon: seconds });
+    for (let i = 0; i < steps; i++) s.step(i % 2, false, 0.2 + i * 0.5);
+    const b = await ctx.startRendering();
+    let sum = 0, peak = 0, bad = 0;
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      for (const v of b.getChannelData(c)) {
+        if (!Number.isFinite(v)) { bad++; continue; }
+        sum += v * v;
+        peak = Math.max(peak, Math.abs(v));
+      }
+    }
+    return { rms: Math.sqrt(sum / (b.length * b.numberOfChannels)), peak, bad };
   },
   // Canvas pixel of a plan point given in feet (for map checks).
   mapPoint(xFt, zFt) {

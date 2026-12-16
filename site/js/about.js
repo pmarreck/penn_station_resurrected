@@ -19,6 +19,10 @@ modeled geometry with procedural materials.</p>
 clocks keep Eastern Standard Time, as New York did all year in 1910. The
 train indicators show illustrative departures, not a 1910 timetable. The
 weather is yours to choose in the menu.</p>
+<p>Sound begins when you enter: your footsteps, the murmur of people, the
+street and the trains, each heard in the reverberation of the room you
+stand in. All of it is synthesized. The menu turns sound off, or turns
+the people off for a solitary walk.</p>
 <p>Museum placards appear near what they describe, each with its sources and,
 where the sources disagree, both figures. Turn them off and on with
 <kbd>P</kbd> or in the menu.</p>
