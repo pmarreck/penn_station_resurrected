@@ -2,7 +2,7 @@
 // tracks and the columns that carry the building, the exit concourse bridge
 // overhead and a train standing at the platform. Sources: R1 pp. 16-17;
 // Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
-import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, platformCentersZ, CONCOURSE as C } from './plan.js';
+import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, WEST_OPENING as WO, platformCentersZ, CONCOURSE as C } from './plan.js';
 import { BarSet } from './ironwork.js';
 
 const v = (x, y, z) => ({ x, y, z });
@@ -23,8 +23,14 @@ export function buildTracks(kit, quality) {
   // glass that glows with daylight (2016815393).
   const ceiling = yC - m(3);
   const zA = m(centers[0] - 40), zB = m(centers[centers.length - 1] + 40);
-  for (const [xa, xb, key] of [[x0, C.eastWallFace, 'concrete'], [C.eastWallFace, C.westWall, 'vaultUnderside'], [C.westWall, x1, 'concrete']]) {
+  for (const [xa, xb, key] of [[x0, C.eastWallFace, 'concrete'], [C.eastWallFace, WO.x0, 'vaultUnderside'], [C.westWall, x1, 'concrete']]) {
     if (xb > xa) kit.box(key, m(xa), ceiling, zA, m(xb), ceiling + m(1.5), zB, { collide: false, shadow: false });
+  }
+  // Over the west opening the track level is open to the concourse's low
+  // vaults; beyond the opening's ends the vault-light floor goes on.
+  for (const s of [-1, 1]) {
+    const [a, b] = [m(s * WO.halfWidth), s > 0 ? zB : zA].sort((p, q) => p - q);
+    kit.box('vaultUnderside', m(WO.x0), ceiling, a, m(WO.x1), ceiling + m(1.5), b, { collide: false, shadow: false });
   }
   // Exit concourse bridge across the tracks (Plate LXI: floor E. 308.51;
   // 60 ft wide, R1 p. 16). Placed under the main concourse (Gibbs Fig. 3).
@@ -44,7 +50,7 @@ export function buildTracks(kit, quality) {
   kit.walk.addRectFloor(m(ex0), m(-zEnd), m(ex1), m(zEnd), yE, 'exit concourse');
   const EXIT_RUN = 22;
   const gaps = WALKABLE_PLATFORMS.map((k) => centers[k + (centers.length - 1) / 2]).map((zc) => [zc + 1.5, zc + 6.5]);
-  for (const [x, open] of [[ex0, []], [ex1, gaps]]) {
+  for (const [x, open] of [[ex0, gaps], [ex1, gaps]]) {
     // Rail segments between the openings.
     const cuts = [-zEnd, ...open.flat(), zEnd];
     for (let i = 0; i + 1 < cuts.length; i += 2) {
@@ -56,8 +62,12 @@ export function buildTracks(kit, quality) {
       kit.walk.addWall(m(x), m(za), m(x), m(zb), yE - 0.5, yE + m(3.6), 'exit concourse railing');
     }
   }
+  // "Stairways at either side from each platform" (Gibbs p. 242): on the
+  // east side they are the row that Fig. 2 shows passing narrow openings
+  // under the main concourse's east part.
   for (const [g0, g1] of gaps) {
     kit.stairs('concrete', 'x', m(ex1 + EXIT_RUN), m(ex1), yP, yE, m(g0), m(g1), 24, { name: 'stair to the exit concourse', sideKey: 'iron' });
+    kit.stairs('concrete', 'x', m(ex0 - EXIT_RUN), m(ex0), yP, yE, m(g0), m(g1), 24, { name: 'stair to the exit concourse', sideKey: 'iron' });
   }
   for (const s of [-1, 1]) {
     // Glazed doors at each end, toward the street stairs.
@@ -93,7 +103,7 @@ export function buildTracks(kit, quality) {
     }
     // Columns along the platform center line carrying the floors above.
     for (let x = 360; x < x1; x += 27.67) {
-      if (Math.abs(x - (PS.top - PS.run / 2)) < PS.run / 2 + 4) continue;
+      if (Math.abs(x - (PS.top + PS.dir * PS.run / 2)) < PS.run / 2 + 4) continue;
       // Solid built-up steel columns, riveted plate (2016815393), with a
       // base and a cap under the floor beams.
       kit.box('iron', m(x) - 0.22, yP, m(zc) - 0.22, m(x) + 0.22, ceiling, m(zc) + 0.22, { collide: false });
@@ -125,20 +135,22 @@ export function buildTracks(kit, quality) {
 // Platforms are numbered 1 to 11 from the south (31st Street) side; the
 // direction is assumed, as the sources read so far give numbers but no key.
 function platformStair(kit, zc, k, yC, yP, number) {
-  // From the gate at the concourse (X 558) east and down to the platform,
-  // two flights with a landing (Gibbs Fig. 2; F4). Only the central
-  // platforms' stairs are walkable; the others are visible below their wells.
-  const top = PS.top, bottom = PS.top - PS.run;
-  const land0 = top - PS.run * PS.landingAt, land1 = land0 - PS.landingLength;
+  // From the gate on the concourse's gate line west and down to the
+  // platform, two flights with a landing (Gibbs Fig. 2; F4). Only the
+  // central platforms' stairs are walkable; the others are visible in the
+  // opening, their gates closed.
+  const top = PS.top, bottom = PS.top + PS.dir * PS.run;
+  const land0 = top + PS.dir * PS.run * PS.landingAt, land1 = land0 + PS.dir * PS.landingLength;
+  const [l0, l1] = [Math.min(land0, land1), Math.max(land0, land1)];
   const c0 = m(zc - PS.halfWidth), c1 = m(zc + PS.halfWidth);
-  const yMid = yC + (yP - yC) * ((top - land0) / (PS.run - PS.landingLength));
+  const yMid = yC + (yP - yC) * (Math.abs(top - land0) / (PS.run - PS.landingLength));
   const risers = 44;
-  const r1 = Math.round(risers * ((top - land0) / (PS.run - PS.landingLength)));
+  const r1 = Math.round(risers * (Math.abs(top - land0) / (PS.run - PS.landingLength)));
   kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${number}`, sideKey: 'iron' });
-  kit.slab('concrete', m(land1), c0, m(land0), c1, yMid, 0.4, { name: 'stair landing', walk: true });
+  kit.slab('concrete', m(l0), c0, m(l1), c1, yMid, 0.4, { name: 'stair landing', walk: true });
   kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${number}`, sideKey: 'iron' });
-  kit.walk.addWall(m(land1), c0, m(land0), c0, yMid - 1, yMid + 2, 'landing side');
-  kit.walk.addWall(m(land1), c1, m(land0), c1, yMid - 1, yMid + 2, 'landing side');
+  kit.walk.addWall(m(l0), c0, m(l1), c0, yMid - 1, yMid + 2, 'landing side');
+  kit.walk.addWall(m(l0), c1, m(l1), c1, yMid - 1, yMid + 2, 'landing side');
   if (!WALKABLE_PLATFORMS.includes(k)) {
     // Closed gate: block the head of the stair.
     kit.walk.addWall(m(top), c0, m(top), c1, yC - 1, yC + 2, 'closed gate');

@@ -14,18 +14,15 @@ const entry = (side) => [
   P(395, 0, 30, 'waitingRoom'), P(455, 0, 20, 'waitingRoom'), P(490, 0, 26, 'waitingRoom'),
 ];
 
-// The last steps to an open platform: through the passage into the gap
-// between two stair openings (openings at x 534 to 558 ft, centered on each
-// platform), along the gate line, through the gate and down the stair
-// (Gibbs Fig. 2), then along the platform clear of its column line.
-const toPlatform = (zc) => {
-  const gap = zc > 0 ? 18 : -18;
-  return [
-    P(515, gap, 8, 'concourse'), P(575, gap, 8, 'concourse'), P(575, zc, 4, 'concourse'),
-    P(560, zc, 3, 'concourse'), P(511, zc, 3, 'platform'), P(500, zc + 4, 3, 'platform'),
-    P(470, zc + 4, 3, 'platform'), P(400, zc + 4, 3, 'platform'),
-  ];
-};
+// The last steps to an open platform: across the concourse to the gate on the
+// gate line (x 655 ft, centered on each platform), through it and down the
+// stair west into the opening (Gibbs Fig. 2), then along the platform clear
+// of its column line.
+const toPlatform = (zc) => [
+  P(560, zc * 0.6, 12, 'concourse'), P(630, zc, 6, 'concourse'), P(650, zc, 3, 'concourse'),
+  P(702, zc, 3, 'platform'), P(712, zc + 4, 3, 'platform'), P(760, zc + 4, 3, 'platform'),
+  P(830, zc + 4, 3, 'platform'),
+];
 
 // From the platform's far end, along the side away from the stair, round
 // the stair's foot (x 637 ft) and up it to the exit concourse (x 555 to
@@ -55,13 +52,14 @@ export const JOURNEYS = Object.freeze({
 // People who stay: looping walks and places to stand.
 export const LOOPS = Object.freeze({
   waitingRoom: { points: [P(385, -95, 16, 'waitingRoom'), P(430, -40, 16, 'waitingRoom'), P(425, 45, 16, 'waitingRoom'), P(385, 100, 16, 'waitingRoom'), P(400, 0, 16, 'waitingRoom')], weight: 4 },
-  concourse: { points: [P(600, -80, 20, 'concourse'), P(690, -40, 20, 'concourse'), P(690, 60, 20, 'concourse'), P(610, 95, 20, 'concourse'), P(590, 20, 14, 'concourse')], weight: 3 },
+  // East of the gate line: west of it the floor is open over the tracks.
+  concourse: { points: [P(600, -80, 20, 'concourse'), P(635, -40, 18, 'concourse'), P(635, 60, 18, 'concourse'), P(610, 95, 20, 'concourse'), P(590, 20, 14, 'concourse')], weight: 3 },
   arcade: { points: [P(60, 0, 28, 'arcade'), P(270, 0, 28, 'arcade')], weight: 1 },
 });
 
 export const STANDS = Object.freeze([
   P(400, -70, 30, 'waitingRoom'), P(410, 70, 30, 'waitingRoom'), P(440, -110, 12, 'waitingRoom'),
-  P(620, -30, 30, 'concourse'), P(640, 50, 30, 'concourse'), P(585, -60, 10, 'concourse'),
+  P(620, -30, 26, 'concourse'), P(625, 50, 24, 'concourse'), P(585, -60, 10, 'concourse'),
   P(470, -2, 6, 'platform'), P(-24, -60, 8, 'sidewalk'), P(150, 8, 20, 'arcade'),
 ]);
 

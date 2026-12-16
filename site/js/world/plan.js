@@ -198,12 +198,26 @@ export function platformCentersZ() {
 // Stairs from the concourse to the platforms along the east wall (Gibbs Fig.
 // 2): an 8 ft 5 in opening from X 534 to 558, descending east beneath the
 // concourse floor to the platform (E16).
+// The outgoing platform stairs (Gibbs Fig. 2 at full resolution; E16): one to
+// each platform, centered on it, descending west from its gate on a railing
+// line just west of the concourse's west column row into the west bays,
+// which are open to the tracks under their low vaults (WEST_OPENING).
 export const PLATFORM_STAIR = Object.freeze({
-  top: 558,
+  top: 655,                              // the gate line
+  dir: 1,                                // the stairs descend toward +x (west)
   halfWidth: 4.2,
   run: 47,
   landingAt: 0.5,                        // fraction of the run
   landingLength: 6,
+});
+
+// The opening in the concourse floor over the tracks, from the gate line to
+// the west wall, between the concourse's outer column rows (Fig. 2;
+// photograph 2016815392).
+export const WEST_OPENING = Object.freeze({
+  x0: PLATFORM_STAIR.top,
+  x1: CONCOURSE.westWall,
+  halfWidth: CONCOURSE.mainZ[3],
 });
 
 export const m = (feet) => feet * FT;

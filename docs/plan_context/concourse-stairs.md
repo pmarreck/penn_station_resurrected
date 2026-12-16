@@ -1,7 +1,7 @@
 # Where the gates and platform stairs stand in the main concourse
 
-Status: evidence points to a restructure (2026-12-16, revised the same
-night). An earlier note on this page concluded from F2 and F3 that the gates
+Status: restructured (2026-12-16): steps 1-3 below are done; the matched
+views F2 and F3 and the west wall's windows remain (step 4). An earlier note on this page concluded from F2 and F3 that the gates
 stand where the model has them; that conclusion did not hold, because the
 concourse is nearly symmetric east to west and those photographs fit either
 side.
@@ -58,3 +58,12 @@ west bays (x 653 to 737 ft) are floor.
 4. Update the people's departure routes, the route checks, the placards
    about gates and stairs, the matched views F2 and F3 (their headings may
    mirror), and E16, E22, E35 and E36.
+
+## Follow-up
+
+F2 and F3 show the gates in front of a tall wall with a great arched window
+and doors at its base. With the gates on the west opening's edge, that wall
+would be the concourse's west wall seen across the opening, which in the
+model is plain. Derive their viewpoints anew for the gates' position and
+look for evidence of the west wall's windows and of any walkway along it at
+the concourse level.

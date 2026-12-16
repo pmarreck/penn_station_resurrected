@@ -167,7 +167,7 @@ async function main() {
       const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
       const route = [
         ft(-30, -20), ft(-5, -5), ft(30, 0), ft(150, 0), ft(300, 0), ft(318, 0), ft(380, 0), ft(450, 0),
-        ft(520, 0), ft(545, -12), ft(575, -12), ft(575, 0), ft(560, 0), ft(540, 0), ft(512, 0), ft(490, 3),
+        ft(520, 0), ft(600, 0), ft(645, 0), ft(660, 0), ft(690, 0), ft(705, 0), ft(720, 5),
       ];
       await page.eval('window.__penn.view("street")');
       const floors = new Set();
