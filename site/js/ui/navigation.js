@@ -1,5 +1,4 @@
-// Only deliberate trips belong in history. Walking and looking leave the
-// selected destination intact so the address remains a useful bookmark.
+// Only deliberate trips add entries. Replace the current one as we walk.
 import { VIEWPOINTS } from '../world/station.js';
 import { PLAN_BOUNDS, levelOf, EXIT_LEVEL_BELOW, TRACK_LEVEL_BELOW } from './map.js';
 
@@ -20,13 +19,49 @@ function mapPoint(value) {
   return {level, x, z, yaw, pitch, fov};
 }
 
-export function navigation({ walk, camera, controls, placeAt, standAt, panel, restoreSettings }) {
+// A single plan coordinate may have several walkable levels. Resolve the
+// height against the real floor, including the slope of a stair or ramp.
+export function decodeWalk(walk, value) {
+  const fields = (value || '').split(',');
+  if (fields.length !== 6 || fields.some(f => !f.trim() || !Number.isFinite(Number(f)))) return;
+  const [x,y,z,yaw,pitch,fov] = fields.map(Number);
+  if (Math.abs(yaw) > 6.284 || Math.abs(pitch) > Math.PI/2 || fov < 10 || fov > 100) return;
+  const floor = walk.floorAt(x,z,y,0.005,0.005);
+  if (floor) return { x,z,yaw,pitch,fov,floor };
+}
+
+export function navigation({ walk, camera, controls, player, clock, placeAt, standAt, panel, restoreSettings }) {
   const title = document.title;
   let previous = new URL(location.href);
+  let saved, nextWrite = 0;
+
+  function mark() {
+    saved = [player.x, player.y, player.z, controls.yaw, controls.pitch, camera.zoom];
+  }
+
+  function follow(now, force = false) {
+    if (!saved || (!force && now < nextWrite)) return;
+    const { x,y,z } = player;
+    if (x === saved[0] && y === saved[1] && z === saved[2] && controls.yaw === saved[3] &&
+        controls.pitch === saved[4] && camera.zoom === saved[5]) return;
+    // Keep history writes well below browser rate limits. Never round a
+    // position across a platform edge or onto a neighboring staircase.
+    nextWrite = now + 400;
+    mark();
+    const point = [x,y,z,controls.yaw % (2*Math.PI),controls.pitch,camera.getEffectiveFOV()]
+      .map(n => +n.toFixed(5));
+    if (!decodeWalk(walk, point.join(','))) point.splice(0,3,x,y,z);
+    const url = destination('walk');
+    url.searchParams.set('point',point.join(','));
+    url.searchParams.set('t',clock.instant().toISOString());
+    remember(url,true);
+  }
+
 
   function showTitle(view) {
-    const label = view === 'map' ? 'Station plan' : VIEWPOINTS[view].label;
-    document.title = label + ' · ' + title;
+    const label = view === 'walk' ? player.floorName : view === 'map' ? 'Station plan' : VIEWPOINTS[view].label;
+    const text = label + ' · ' + title;
+    if (document.title !== text) document.title = text;
   }
 
   function remember(url, replace = false) {
@@ -54,7 +89,18 @@ export function navigation({ walk, camera, controls, placeAt, standAt, panel, re
   function restore() {
     const url = new URL(location.href);
     const view = url.searchParams.get('view') ?? 'street';
-    if (view === 'map') {
+    if (view === 'walk') {
+      const point = decodeWalk(walk, url.searchParams.get('point'));
+      if (point) {
+        panel.leaveClock();
+        panel.compact = true;
+        camera.fov = point.fov;
+        camera.updateProjectionMatrix();
+        controls.setLook(point.yaw,point.pitch);
+        standAt(point.x,point.z,point.floor);
+        return remember(url);
+      }
+    } else if (view === 'map') {
       const point = mapPoint(url.searchParams.get('point'));
       if (point && goToPoint(point)) return remember(url);
     } else if (Object.hasOwn(VIEWPOINTS, view)) {
@@ -68,15 +114,18 @@ export function navigation({ walk, camera, controls, placeAt, standAt, panel, re
   window.addEventListener('popstate', () => {
     restoreSettings(previous.searchParams, new URLSearchParams(location.search));
     restore();
+    mark();
   });
 
   return {
-    restore,
+    follow,
+    restore() { restore(); mark(); },
     jump(name, time) {
       const url = destination(name);
       if (time) url.searchParams.set('t', time.toISOString());
       placeAt(name);
       remember(url);
+      mark();
     },
     map(x, z, level) {
       const yaw = controls.yaw % (2*Math.PI);
@@ -86,6 +135,7 @@ export function navigation({ walk, camera, controls, placeAt, standAt, panel, re
       const url = destination('map');
       url.searchParams.set('point', [level, x, z, yaw, pitch, fov].join(','));
       remember(url);
+      mark();
       return true;
     },
     setting(key, value) {

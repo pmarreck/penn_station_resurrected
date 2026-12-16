@@ -202,6 +202,7 @@ window.addEventListener('resize', resize);
 
 let last = performance.now();
 let running = false;
+let links;
 let eyeHeight = WALKER.eyeHeight;
 
 function step(dt, render = true) {
@@ -278,6 +279,7 @@ function loop(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   last = now;
   step(dt);
+  links.follow(now);
   requestAnimationFrame(loop);
 }
 
@@ -333,7 +335,7 @@ async function start() {
     step(0);
   });
   controls = new Controls(renderer.domElement, {
-    onToggleMenu: () => (planMap.open ? planMap.toggle(false) : hud.toggleMenu()),
+    onToggleMenu: () => { saveView(); if (planMap.open) planMap.toggle(false); else hud.toggleMenu(); },
     onToggleMap: () => planMap.toggle(),
     onToggleHud: () => { planMap.toggle(false); hud.toggleHidden(); },
     onTogglePlacards: () => {
@@ -341,8 +343,8 @@ async function start() {
       document.getElementById('placards-toggle').checked = placardPanel.enabled;
     },
   });
-  const links = navigation({
-    walk: station.walk, camera, controls, placeAt, standAt, panel: placardPanel,
+  links = navigation({
+    walk: station.walk, camera, controls, player, clock, placeAt, standAt, panel: placardPanel,
     restoreSettings(before, after) {
       hud.toggleMenu(false);
       planMap.toggle(false);
@@ -357,6 +359,9 @@ async function start() {
     },
   });
   bindPeriod(clock, late);
+  const saveView = () => { if (running) links.follow(performance.now(), true); };
+  window.addEventListener("blur", saveView);
+  document.addEventListener("pointerlockchange", saveView);
   hud = new Hud({
     clock,
     quality: QUALITY,

@@ -100,3 +100,41 @@ export async function card(page) {
   assert.deepEqual(files[3],['image/jxl',1200,630]);
   assert.deepEqual(files[4],['image/webp',Number(tags['og:image:width']),Number(tags['og:image:height'])]);
 }
+
+// Exercise the production render loop. Walk a fixed number of simulation
+// steps before yielding, so a busy renderer cannot change the destination.
+export async function walkingLink(chrome, url) {
+  const page = await chrome.newPage();
+  await page.init();
+  await page.goto(url+'?enter&view=loggia&quality=low&t=2026-06-21T19:00:00Z');
+  await ready(page);
+  const count = await page.eval('history.length');
+  await page.eval(`(() => {
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',bubbles:true}));
+    __penn.advance(4.5,90,false);
+    document.activeElement.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',bubbles:true}));
+    __penn.advance(3,60,false);
+  })()`);
+  await page.waitFor('new URL(location.href).searchParams.get("view")==="walk"');
+  const walked = await address(page);
+  assert.deepEqual(await page.eval('__penn.errors'),[]);
+  assert.match((await state(page)).floor,/grand stair/);
+  await page.eval('__penn.look(-1.29,-0.32)');
+  await page.waitFor('new URL(location.href).searchParams.get("point")?.split(",")[3]==="-1.29"');
+  await page.eval(`__penn.look(-1.29, -0.42); document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {code:"Escape", bubbles:true}))`);
+  const turned = await address(page);
+  assert.equal(turned.searchParams.get("point").split(",")[4],"-0.42");
+  assert.notEqual(turned.href, walked.href);
+  assert.equal(await page.eval('history.length'),count);
+  const from = await state(page);
+  await page.send('Page.close');
+  const fresh = await chrome.newPage();
+  await fresh.init();
+  await fresh.goto(turned.href);
+  await ready(fresh);
+  const to = await state(fresh);
+  assert.equal(to.floor,from.floor);
+  for(const k of ['x','y','z','yaw','pitch']) assert.ok(Math.abs(to[k]-from[k])<0.00002,k);
+  assert.deepEqual(await fresh.eval('__penn.errors'),[]);
+  await fresh.send('Page.close');
+}

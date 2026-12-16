@@ -54,7 +54,7 @@ export class Controls {
         if (!e.repeat) this.callbacks.onToggleMenu?.();
         return;
       }
-      if (e.target?.matches('input, select') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target?.matches?.('input, select') || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.repeat) return;
       if (e.code === 'KeyC') { document.getElementById('look-clock').click(); return; }
       if (e.target?.id === 'find' && ['Space', 'Enter'].includes(e.code)) { this.held.add('findButton'); return; }

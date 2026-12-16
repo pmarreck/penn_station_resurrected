@@ -46,7 +46,8 @@ with procedural materials.
 - On touch the left thumb walks and the right thumb looks. Tap the time to change it or the weather.
 - Choose a destination under **Go to**, or tap a floor on the plan. Copy the
   address to share that spot. Back and Forward revisit your selections.
-  Walking around keeps the last selected spot bookmarked. All destinations
+  As you walk or turn, the address follows your position, viewing angle and
+  time without adding history entries. All destinations
   share a preview of the concourse at dusk.
 - The time control follows modern New York. During daylight saving time,
   the toolbar also shows station time, one hour earlier. The railroad clocks
