@@ -1,0 +1,4 @@
+# Nix checks that must be built for a commit before it is pushed (x86_64-linux).
+checks.x86_64-linux.site
+checks.x86_64-linux.unit
+checks.x86_64-linux.browser

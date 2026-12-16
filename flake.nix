@@ -73,8 +73,33 @@
         };
       });
 
-      checks = forAll (pkgs: {
-        site = self.packages.${pkgs.stdenv.hostPlatform.system}.site;
-      });
+      # The same test files ./test runs, as sandboxed checks for push evidence
+      # and CI. The browser check drives headless Chromium with SwiftShader.
+      checks = forAll (pkgs:
+        let
+          site = self.packages.${pkgs.stdenv.hostPlatform.system}.site;
+          tests = pkgs.lib.fileset.toSource { root = ./.; fileset = ./tests; };
+          fonts = pkgs.makeFontsConf { fontDirectories = [ pkgs.dejavu_fonts ]; };
+        in
+        {
+          inherit site;
+          unit = pkgs.runCommand "penn-station-unit-tests" { nativeBuildInputs = [ pkgs.nodejs_24 ]; } ''
+            export SITE_DIR=${site}
+            cd ${tests}
+            node --import ./tests/support/three-resolve.mjs --test --test-reporter=dot 'tests/unit/**/*.test.mjs'
+            touch $out
+          '';
+        } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          browser = pkgs.runCommand "penn-station-browser-tests" {
+            nativeBuildInputs = [ pkgs.nodejs_24 pkgs.chromium ];
+            FONTCONFIG_FILE = fonts;
+          } ''
+            export SITE_DIR=${site} HOME=$TMPDIR PENN_NO_SANDBOX=1 SHOT_DIR=$out/screenshots
+            mkdir -p $out
+            cd ${tests}
+            node tests/browser/run.mjs > $out/report.txt 2>&1 || { cat $out/report.txt; exit 1; }
+            cat $out/report.txt
+          '';
+        });
     };
 }

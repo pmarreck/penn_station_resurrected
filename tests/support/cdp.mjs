@@ -19,6 +19,8 @@ async function waitFor(fn, { timeoutMs = 30000, intervalMs = 50, what = 'conditi
 
 export async function launchChromium({ width = 1280, height = 800, gpu = process.env.PENN_GPU || 'swiftshader' } = {}) {
   const userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'penn-chromium-'));
+  // Inside the Nix build sandbox Chromium cannot create its own sandbox.
+  const sandboxArgs = process.env.PENN_NO_SANDBOX ? ['--no-sandbox', '--disable-dev-shm-usage'] : [];
   const gpuArgs = gpu === 'swiftshader'
     ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
     : ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=' + gpu];
@@ -36,6 +38,7 @@ export async function launchChromium({ width = 1280, height = 800, gpu = process
     '--autoplay-policy=no-user-gesture-required',
     `--window-size=${width},${height}`,
     ...gpuArgs,
+    ...sandboxArgs,
     'about:blank',
   ];
   const proc = spawn('chromium', args, { stdio: ['ignore', 'ignore', 'pipe'] });
