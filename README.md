@@ -7,20 +7,20 @@ the 1910 drawings, engineering papers and photographs, so that anyone can
 enter from Seventh Avenue, cross the arcade and the great waiting room, and
 stand under the glass and steel of the concourse.
 
-It runs in any modern browser with WebGL 2: no installation or login.
+[Walk through the station](https://pmarreck.github.io/penn_station_resurrected/) in a browser with WebGL 2, or start in the [concourse at dusk](https://pmarreck.github.io/penn_station_resurrected/?view=concourse&t=2026-06-22T00:35:00Z).
 
 ## What is modeled
 
-- Seventh Avenue, the Doric colonnade and the main entrance.
+- The Seventh and Eighth Avenue entrances, side streets, bridges, carriage drives and cab stands.
 - The vestibule and the shopping arcade, the loggia and the grand stairway.
 - The general waiting room with its Corinthian columns, coffered vault and
   lunette windows, the two sub-waiting rooms and the passage west.
 - The concourse: the three east–west glass barrels crossed by the north–south
   barrel, the double-latticed columns branching into cantilever arch trusses,
-  the groin trusses, the lower roofs and glazed end walls, the platform stairs
+  the groin trusses, the east screen, lower roofs and glazed end walls, the platform stairs
   with their gates and indicators.
 - The track level: platforms, tracks, the exit-concourse bridge and a train.
-- The sun and sky for the real time in New York, adjustable; lamps at dusk.
+- Adjustable New York time, dusk lamps, clouds, rain and snow.
 
 Dimensions and levels come from primary sources: the Pennsylvania Railroad's
 1910 description of the station and the papers and plates in *Transactions

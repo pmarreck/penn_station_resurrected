@@ -76,3 +76,26 @@ where a surviving photograph was taken, recognize the place, and continue
 toward a train. Treat this as the first checkpoint. Keep going through the
 full experience in [PLAN.md](PLAN.md). Check the model against measured
 spans, levels, period views and a real walk in the deployed browser.
+
+## First walk, December 2026
+
+The scale felt right. Keep it and work on what draws the eye and ear at walking
+height. Where records conflict or leave a space empty, choose a plausible
+version or invent in period style. Build it, explain the uncertainty, and label
+it as interpretation. A missing measurement can be estimated.
+
+- Follow the joins between panes, ribs and ironwork from several positions.
+  Light should change continuously as a visitor crosses a threshold.
+- Put time and weather within easy reach while walking, including on touch.
+  Cue the Seventh Avenue clock where the dial is visible, in either direction.
+  Let a visitor hold a key or a touch control to reveal nearby stories before
+  reaching them. Releasing it should return to quiet exploration.
+- Stock the windows, furnish the shops and give a shoeshiner a place to work.
+  Give travelers distinct clothes, poses and errands. Animate horse-drawn
+  carriages and early motorcars near the station, with a busier rush hour.
+- Give detailed trains a schedule. Arrivals, dwell, departures, boards,
+  station clocks, announcements and spatial sound should agree even after
+  changing the time. Explain inferred services and how calls are delivered.
+- Preserve the echo. Use rights-cleared recorded crowd voices without
+  intelligible modern phrases, public address systems or incidental music.
+  Keep the separate switches and the option to be alone.
