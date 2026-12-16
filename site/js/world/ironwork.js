@@ -193,15 +193,43 @@ export function glazingGrid(bars, { x0, x1, z0, z1, heightAt, along, every, step
     for (let x = x0; x <= x1 + 1e-6; x += every) lines.push({ fixed: x, from: z0, to: z1, axis: 'z' });
   }
   for (const L of lines) {
-    let prev = null;
-    for (let s = L.from; s <= L.to + 1e-6; s += step) {
+    const sample = s => {
       const x = L.axis === 'x' ? s : L.fixed;
       const z = L.axis === 'x' ? L.fixed : s;
       const h = heightAt(x, z);
-      if (h === null || (owns && !owns(x, z))) { prev = null; continue; }
-      const p = v(x, h - drop, z);
-      if (prev) bars.add(prev, p, w, d);
-      prev = p;
+      return h === null || (owns && !owns(x, z)) ? null : v(x, h - drop, z);
+    };
+    // Find the intersection on either side of a break. Keep every
+    // curved segment, but batch a straight purlin as one piece.
+    let last = sample(L.from), start = last;
+    const count = Math.ceil((L.to - L.from) / step);
+    let previous = L.from;
+    for (let i = 1; i <= count; i++) {
+      const s = i === count ? L.to : L.from + i * step;
+      const next = sample(s);
+      if (!!next !== !!last) {
+        let inside = last ? previous : s, outside = last ? s : previous;
+        for (let k = 0; k < 11; k++) {
+          const mid = (inside + outside) / 2;
+          if (sample(mid)) inside = mid;
+          else outside = mid;
+        }
+        const end = sample(inside);
+        if (last) {
+          if (start !== last && end.y !== last.y) {
+            bars.add(start, last, w, d);
+            start = last;
+          }
+          bars.add(start, end, w, d);
+          start = null;
+        } else start = end;
+      } else if (last && (last.y !== start.y || last.y !== next.y)) {
+        if (start !== last) bars.add(start, last, w, d);
+        start = last;
+      }
+      last = next;
+      previous = s;
     }
+    if (last && last !== start) bars.add(start, last, w, d);
   }
 }

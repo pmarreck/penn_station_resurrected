@@ -6,13 +6,14 @@
 			"item": "2016815390",
 			"aspect": 1.242,
 			"camera": {
-				"x": 640,
-				"z": -95,
-				"eye": 6,
-				"heading": 135,
+				"x": 646,
+				"z": -107.4,
+				"eye": 5.3,
+				"floorBelow": -15,
+				"heading": 123.9,
 				"pitch": 0,
-				"horizon": 0.72,
-				"fov": 76
+				"horizon": 0.717,
+				"fov": 82.7
 			}
 		},
 		{
@@ -20,13 +21,14 @@
 			"item": "2016795652",
 			"aspect": 1.244,
 			"camera": {
-				"x": 648,
-				"z": 100,
-				"eye": 6,
-				"heading": 183,
+				"x": 651,
+				"z": -99.7,
+				"eye": 5.3,
+				"floorBelow": -15,
+				"heading": 134.5,
 				"pitch": 0,
 				"horizon": 0.7,
-				"fov": 74
+				"fov": 82.7
 			}
 		},
 		{

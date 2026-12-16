@@ -80,6 +80,7 @@ async function main() {
       const errors = await page.eval('window.__penn.errors');
       assert.deepEqual(errors, [], 'page errors');
       assert.deepEqual(page.exceptions, [], 'uncaught exceptions');
+      assert.deepEqual(page.console.filter(e => e.type === 'error'), [], 'rendering errors');
       // Every floor belongs to a lighting and acoustic zone.
       const zones = await page.eval('window.__penn.floorZones()');
       const unzoned = Object.entries(zones).filter(([, z]) => z === null).map(([n]) => n);
@@ -433,6 +434,7 @@ async function main() {
       await low.close?.();
       console.log(`       low quality heaviest: ${s.tri} triangles, ${s.calls} draw calls`);
       assert.deepEqual(s.errors, []);
+      assert.deepEqual(low.console.filter(e => e.type === 'error'), []);
       assert.ok(s.tri <= BUDGETS.low.triangles, `${s.tri} triangles over ${BUDGETS.low.triangles}`);
       assert.ok(s.calls <= BUDGETS.low.calls, `${s.calls} draw calls over ${BUDGETS.low.calls}`);
     });
@@ -440,6 +442,7 @@ async function main() {
     await check('no errors after walking', async () => {
       assert.deepEqual(await page.eval('window.__penn.errors'), []);
       assert.deepEqual(page.exceptions, []);
+      assert.deepEqual(page.console.filter(e => e.type === 'error'), []);
     });
   } finally {
     await check('shutdown: Chromium closes and leaves no process or profile behind', async () => {

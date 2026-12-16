@@ -226,6 +226,21 @@
 			"level": "concourse"
 		},
 		{
+			"id": "east-screen",
+			"title": "Looking back toward the waiting room",
+			"text": "Find the tall arched window above the ticket office sign. Look higher and you can see another band of glass where the roof meets the wall. In one Detroit photograph, scaffolding still hangs beside the arch. Follow the columns toward the street stairs to see how we placed the photographer on this side of the hall. The exact position and the sizes of the panes are estimates.",
+			"confidence": "derived",
+			"sources": [
+				"Detroit Publishing Company, Library of Congress 2016815390 and 2016795652",
+				"Gibbs, Fig. 2 and p. 250. Reconstruction notes E42 and E43."
+			],
+			"at": [
+				637,
+				-97
+			],
+			"level": "concourse"
+		},
+		{
 			"id": "concourse-steel",
 			"title": "Steel without disguise",
 			"text": "The roof rests on steel columns 3 feet square, each built of four 8 by 8 inch angles with lattice on every face. Some are 68 feet 9 inches long between supports. The arch trusses are about 2 feet deep at the crown and about 6 feet 7 inches deep at the columns. The engineers first planned visible ties; the architects wanted none, so costlier cantilever arches, anchored to the surrounding structure, were used. The architects also accepted extra steel beyond what strength required, to get the proportions they wanted.",

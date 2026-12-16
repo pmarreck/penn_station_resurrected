@@ -22,7 +22,7 @@ export const VIEWPOINTS = {
   loggia: { label: 'Head of the grand stairway', x: 312, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
   waitingRoom: { label: 'General waiting room', x: 432, z: -96, eye: 5.3, heading: 92, pitch: 14, level: 'waitingRoom' },
   stairView: { label: 'Waiting room, toward the stair', x: 455, z: 0, eye: 5.3, heading: 180, pitch: 10, level: 'waitingRoom' },
-  concourse: { label: 'Concourse', x: 640, z: -70, eye: 5.3, heading: 125, pitch: 22, level: 'concourse' },
+  concourse: { label: 'Concourse', x: 646, z: -107.4, eye: 5.3, heading: 124, pitch: 17, level: 'concourse' },
   concourseNorth: { label: 'Concourse, toward 33rd Street', x: 600, z: -110, eye: 5.3, heading: 95, pitch: 16, level: 'concourse' },
   gate: { label: 'Gate to the trains', x: 566, z: 0, eye: 5.3, heading: 180, pitch: -8, level: 'concourse' },
   platform: { label: 'Platform', x: 470, z: 2, eye: 5.3, heading: 0, pitch: 2, level: 'platform' },

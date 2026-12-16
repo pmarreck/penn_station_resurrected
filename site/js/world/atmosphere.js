@@ -170,7 +170,17 @@ export class Atmosphere {
     // Glass glows with the sky behind it; lamps glow when lit.
     if (materials) {
       const glow = 0.12 + 3.2 * day * (1 - overcast * 0.35);
-      materials.roofGlass.emissive.setRGB(0.92 * glow, 0.95 * glow, 0.93 * glow);
+      const light = materials.roofGlass.userData.light;
+      light.daylight.value = day;
+      light.directSky.value = 1 - overcast;
+      light.lightDirection.value.copy(this.sunDir);
+      light.rain.value = Number(this.weather === 'rain');
+      light.snow.value = Number(this.weather === 'snow');
+      light.runoff.value = instant.getTime() / 1000 % 3600;
+      const blue = 4 * day * night;
+      const skyGlow = 0.02 + (1.55 * day + 0.16 * blue) * (1 - 0.55 * overcast);
+      materials.roofGlass.emissive.setRGB(
+        skyGlow * (1.03 - 0.58 * blue), skyGlow * (1.06 - 0.26 * blue), skyGlow * (1.1 + 0.32 * blue));
       materials.windowGlass.emissive.setRGB(0.85 * glow, 0.88 * glow, 0.9 * glow);
       // Daylight through the concourse floor's lenses, seen from below.
       materials.vaultUnderside.emissiveIntensity = 0.04 + 0.25 * glow;
@@ -195,9 +205,9 @@ export class Atmosphere {
 
     // Haze: a little in the big rooms, more outside in bad weather.
     const fogColor = new THREE.Color().setRGB(0.55 + 0.25 * day, 0.53 + 0.24 * day, 0.5 + 0.22 * day);
-    if (night > 0.6) fogColor.setRGB(0.05, 0.05, 0.07);
+    fogColor.lerp(new THREE.Color(0.05, 0.05, 0.07), night);
     this.fog.color.copy(fogColor);
-    this.fog.density = 0.0012 + overcast * 0.0025 + (this.weather === 'snow' || this.weather === 'rain' ? 0.003 : 0);
+    this.fog.density = 0.0012 + 0.009 * this.zoneBlend.sky * (this.zoneBlend.fill - 1) * day + overcast * 0.0025 + (this.weather === 'snow' || this.weather === 'rain' ? 0.003 : 0);
 
     // Re-render the environment map when the sky changes appreciably.
     const key = `${Math.round(sp.elevation)}|${Math.round(sp.azimuth / 5)}|${this.weather}`;

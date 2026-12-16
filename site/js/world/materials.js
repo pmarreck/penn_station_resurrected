@@ -1,3 +1,4 @@
+import { concourseLight } from './concourse-light.js';
 // Physically based materials for the station. Colors, roughness and
 // translucency are estimates grounded in the sources noted per entry; see
 // docs/evidence.md E18 for the finishes.
@@ -60,13 +61,13 @@ export function makeMaterials(quality = 'medium') {
     asphalt: std({ map: asph.map, normalMap: asph.normalMap, roughness: 0.92, color: 0xffffff }, 4),
     // Structural steel, painted. Photographs show a dark finish; the color
     // is an estimate (E07).
-    iron: std({ color: 0x2b2e2c, metalness: 0.55, roughness: 0.5 }, 1),
-    ironLight: std({ color: 0x3a3d3a, metalness: 0.5, roughness: 0.55 }, 1),
+    iron: std({ color: 0x535958, metalness: 0.18, roughness: 0.43 }, 1),
+    ironLight: std({ color: 0x666d6a, metalness: 0.22, roughness: 0.42 }, 1),
     // Wire glass skylights: diffusing, faintly green (F&O'B "skylight"; wire
     // glass per the contractors' list in HABS).
     roofGlass: new THREE.MeshStandardMaterial({
       map: sash.map, emissiveMap: sash.emissiveMap, alphaMap: sash.alphaMap,
-      color: 0xffffff, roughness: 0.6, metalness: 0, transparent: true, opacity: 1,
+      color: 0x879eac, roughness: 0.48, metalness: 0, transparent: true, opacity: 0.99,
       side: THREE.DoubleSide, depthWrite: false, emissive: 0x000000,
     }),
     windowGlass: new THREE.MeshStandardMaterial({
@@ -76,7 +77,7 @@ export function makeMaterials(quality = 'medium') {
     // Clear plate glass between lit rooms: mostly reflection from the brighter
     // side, so the room beyond shows dimmed, as the concourse windows do in F3.
     interiorGlass: new THREE.MeshStandardMaterial({
-      color: 0x7d8584, roughness: 0.1, metalness: 0.35, transparent: true, opacity: 0.62,
+      color: 0x73868a, roughness: 0.19, metalness: 0.25, transparent: true, opacity: 0.43,
       side: THREE.DoubleSide, depthWrite: false,
     }),
     bronze: std({ color: 0x5a4630, metalness: 0.9, roughness: 0.4 }, 1),
@@ -84,7 +85,7 @@ export function makeMaterials(quality = 'medium') {
     wood: std({ color: 0x4a3020, roughness: 0.6 }, 1),
     darkWood: std({ color: 0x2a1c14, roughness: 0.65 }, 1),
     // Painted steel sheathing in the roof valleys and along the groins (F2).
-    sheathing: std({ color: 0xa8a399, roughness: 0.75, metalness: 0.15, side: THREE.DoubleSide }, 3),
+    sheathing: std({ color: 0xa0a9ab, roughness: 0.75, metalness: 0.15, side: THREE.DoubleSide }, 3),
     // Pennsylvania Railroad Tuscan red for cars and locomotives (E23).
     tuscan: std({ color: 0x5b2419, roughness: 0.55, metalness: 0.1 }, 1),
     carRoof: std({ color: 0x2c2826, roughness: 0.8 }, 1),
@@ -111,5 +112,6 @@ export function makeMaterials(quality = 'medium') {
   mats.shopGlass.userData.repeat = 1;
   mats.lampGlobe.userData.repeat = 1;
   mats.sky.userData.repeat = 1;
+  concourseLight(mats, new THREE.Vector3());
   return mats;
 }

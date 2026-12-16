@@ -148,6 +148,9 @@ const XW = XE + 98;
 const floorE = 319.01;
 export const CONCOURSE = Object.freeze({
   eastWallFace: 528,
+  eastCornice: 59,                      // top above the sub-rooms, raised at the passage (E42)
+  atticTop: 74,                         // center pavilion cornice, from the fitted views
+  atticHalf: 28,
   eastWallColumn: EAST_WALL_COLUMN,
   xe: XE,
   xw: XW,

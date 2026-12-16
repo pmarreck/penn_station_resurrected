@@ -77,7 +77,7 @@ export function groinDistance(x, z) {
 // Solid, painted sheathing in the valleys and along the groins (F2 detail);
 // glass everywhere else. Widths are estimates from the photograph (E07).
 export const VALLEY_HALF = m(5);
-export const GROIN_HALF = m(4.5);
+export const GROIN_HALF = m(2.4);
 
 export function isSheathed(x, z) {
   if (roofOwner(x, z) === 'barrel') {

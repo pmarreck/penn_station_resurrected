@@ -62,3 +62,40 @@ estimate fell short of. The causeway is 48 ft wide and the exit stairs about
 8 ft, on the same correction. Fig. 2 also shows a third stair north of the
 axis in each row (z about +153 ft) where the concourse runs on north toward
 the Long Island section; the model keeps both rows symmetric.
+
+## Camera correction and east elevation (E42, December 16)
+
+This supersedes the positive z coordinate above and the one-pavilion-per-room
+interpretation in E27. The photograph of the 33rd Street stair (2016815389)
+identifies the end ahead. In 2016796407, looking along the length of the
+concourse, the projecting pavilion stands between the two inner post rows.
+The broad window sits over the passage between the waiting rooms. See also
+the center opening and repeated flanking bays in Gibbs Fig. 2, the clear
+screens and semicircular openings on p. 250, and Plate LXX for the end frame.
+
+On the full plates scaled to 1150 pixels wide, the approximate horizontal
+positions from the left are as follows. No crop or distortion correction
+was applied. The first two columns are observations, the last two projections.
+
+| Landmark | F2 | F3 | Model F2 | Model F3 |
+|---|---:|---:|---:|---:|
+| 33rd Street stair | 225 | 79 | 221 | 70 |
+| East free post at +133.5 ft | 397 | 270 | 396 | 272 |
+| East free post at +47.67 ft | 527 | 426 | 526 | 422 |
+| East free post at −47.67 ft | 888 | 796 | 888 | 796 |
+| Wall post at −47.67 ft | 993 | 875 | 993 | 877 |
+
+Fit the horizontal bearing and depth of these points, then check the vertical
+scale against the post caps and the end arch. The lens stays level. At a
+5.3 ft eye height use (646, −107.4) ft, heading 123.9° for F2 and
+(651, −99.7) ft, heading 134.5° for F3. The horizon falls at 71.7% and
+70.0% respectively. Both use 82.7° for the full symmetric field before
+shifting the frame. The old F3 camera at (648, +100), heading 183°, put
+the stair outside the image. A lower tripod and different shift also fit
+several landmarks. These are approximate visitor views, with differences
+in the gate spacing, end wall, foreground railing and vertical registration.
+
+Compare with `tests/browser/compare.mjs F2-concourse F3-gates` on a built
+site. Use the same camera specifications on the earlier site to isolate the
+geometry change. Day and dusk comparisons use June 21 at 19:00 UTC and
+June 22 at 00:35 UTC respectively, in the 2026 simulation clock.

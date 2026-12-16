@@ -57,3 +57,15 @@ publication": [2016796407](https://www.loc.gov/item/2016796407/) main concourse;
   Record 1910–11, Record and Guide (August 20, 1910).
 - Glazing pane sizes and the wire-glass specification: Engineering Record and
   Engineering News, 1909–1910.
+
+## East screen and roof checks
+
+For the [camera fit](plan_context/concourse-stairs.md), compare the [F3
+catalog record](https://www.loc.gov/pictures/item/2016795652/) with the
+[axial view](https://www.loc.gov/item/2016796407/) and the [33rd Street
+stair](https://www.loc.gov/item/2016815389/). F3 is cataloged between 1904
+and 1910. Treat the hanging scaffolds as evidence of work in progress.
+The Smithsonian also catalogs a [roof construction photograph dated February
+18, 1910](https://americanhistory.si.edu/de/collections/archival-item/sova-nmah-ac-1048-ref1142).
+That date applies only to the Smithsonian item. For the station steel paint
+specification see Francis and O'Brien, [Appendix O, p. 225](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n426/mode/1up).
