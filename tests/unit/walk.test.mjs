@@ -1,0 +1,101 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { siteModule } from '../support/site.mjs';
+
+const { WalkWorld, WALKER, pointInPolygon } = await siteModule('js/core/walk.js');
+
+function room() {
+  // 20 m square room with a 1.2 m high stair rising eastward (toward -x) and
+  // an upper landing, walled on the north side.
+  const w = new WalkWorld();
+  w.addRectFloor(0, 0, 20, 20, 0, 'ground');
+  w.addRectFloor(-6, 0, 0, 20, { x: 0, z: 0, y: 0, gx: -0.2 }, 'stair'); // rises 0.2 m per m toward -x
+  w.addRectFloor(-16, 0, -6, 20, 1.2, 'landing');
+  w.addWall(-16, 20, 20, 20, -1, 10, 'north wall');
+  return w;
+}
+
+test('point in polygon handles convex and concave shapes', () => {
+  const sq = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  assert.equal(pointInPolygon(0.5, 0.5, sq), true);
+  assert.equal(pointInPolygon(1.5, 0.5, sq), false);
+  const ell = [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2]];
+  assert.equal(pointInPolygon(1.5, 1.5, ell), false);
+  assert.equal(pointInPolygon(0.5, 1.5, ell), true);
+});
+
+test('walking on a level floor moves the full distance', () => {
+  const w = room();
+  const p = w.move({ x: 10, y: 0, z: 10 }, 3, 0);
+  assert.ok(Math.abs(p.x - 13) < 1e-9);
+  assert.equal(p.y, 0);
+});
+
+test('a wall stops the walker at its radius and lets it slide along', () => {
+  const w = room();
+  const p = w.move({ x: 10, y: 0, z: 18 }, 0, 5);
+  assert.ok(p.z <= 20 - WALKER.radius + 1e-6, `z=${p.z}`);
+  assert.ok(p.z > 19.5);
+  const q = w.move({ x: 10, y: 0, z: 19.6 }, 3, 3);
+  assert.ok(q.x > 12.9, 'slides along the wall');
+  assert.ok(q.z <= 20 - WALKER.radius + 1e-6);
+});
+
+test('stairs lift the walker smoothly to the landing and back down', () => {
+  const w = room();
+  let p = { x: 2, y: 0, z: 10 };
+  const heights = [];
+  for (let i = 0; i < 40; i++) {
+    p = w.move(p, -0.25, 0);
+    heights.push(p.y);
+  }
+  assert.ok(Math.abs(p.y - 1.2) < 1e-9, `arrived at ${p.y}`);
+  for (let i = 1; i < heights.length; i++) assert.ok(heights[i] >= heights[i - 1] - 1e-12, 'monotonic rise');
+  for (let i = 0; i < 40; i++) p = w.move(p, 0.25, 0);
+  assert.equal(p.y, 0);
+});
+
+test('the walker cannot step off the edge of the model or a drop', () => {
+  const w = new WalkWorld();
+  w.addRectFloor(0, 0, 10, 10, 0, 'platform');
+  w.addRectFloor(10, 0, 14, 10, -1.2, 'track bed');
+  const p = w.move({ x: 8, y: 0, z: 5 }, 5, 0);
+  assert.ok(p.x <= 10 + 1e-9, `stopped at the platform edge, x=${p.x}`);
+  assert.equal(p.y, 0);
+  const q = w.move({ x: 8, y: 0, z: 5 }, 0, 20);
+  assert.ok(q.z <= 10 + 1e-9);
+});
+
+test('columns are round obstacles', () => {
+  const w = new WalkWorld();
+  w.addRectFloor(-10, -10, 10, 10, 0);
+  w.addCircle(0, 0, 0.5, 0, 10);
+  const p = w.move({ x: -3, y: 0, z: 0 }, 3, 0);
+  assert.ok(Math.hypot(p.x, p.z) >= 0.5 + WALKER.radius - 1e-6);
+});
+
+test('a low curb does not block but a balustrade does', () => {
+  const w = new WalkWorld();
+  w.addRectFloor(-10, -10, 10, 10, 0);
+  w.addWall(0, -10, 0, 10, 0, 0.15, 'curb');
+  w.addWall(5, -10, 5, 10, 0, 1.0, 'balustrade');
+  const p = w.move({ x: -2, y: 0, z: 0 }, 10, 0);
+  assert.ok(p.x > 4 && p.x <= 5 - WALKER.radius + 1e-6, `x=${p.x}`);
+});
+
+test('overlapping levels resolve to the floor nearest the walker', () => {
+  const w = new WalkWorld();
+  w.addRectFloor(0, 0, 10, 10, 0, 'concourse');
+  w.addRectFloor(0, 0, 10, 10, -5.5, 'exit concourse');
+  assert.equal(w.floorAt(5, 5, 0).floor.name, 'concourse');
+  assert.equal(w.floorAt(5, 5, -5.5).floor.name, 'exit concourse');
+  assert.equal(w.highestFloorAt(5, 5).floor.name, 'concourse');
+});
+
+test('a fast move cannot tunnel through a thin wall', () => {
+  const w = new WalkWorld();
+  w.addRectFloor(-50, -5, 50, 5, 0);
+  w.addWall(0, -5, 0, 5, 0, 3);
+  const p = w.move({ x: -1, y: 0, z: 0 }, 40, 0);
+  assert.ok(p.x < 0, `x=${p.x}`);
+});

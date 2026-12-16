@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Build the static site with Nix. ./result points at the output tree, which is
+# exactly what GitHub Pages serves.
+set -u -o pipefail
+cd "$(dirname "$0")" || exit 1
+exec nix build .#site --out-link result "$@"

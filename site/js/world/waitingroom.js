@@ -1,0 +1,238 @@
+// The general waiting room, the two sub-waiting rooms and the passage to the
+// concourse. Sources: R1 p. 12; F&O'B p. 194; Gibbs pp. 249-255; photographs
+// F1 (2016811184) and 2016811186. The vault is a coffered barrel penetrated
+// by three lunette vaults on each side and one at each end (E03, E04, E14).
+import * as THREE from 'three';
+import { m, WAITING_ROOM as W, PASSAGE, CONCOURSE, LEVEL, GRAND_STAIR } from './plan.js';
+import { heightVault, wallWithOpenings, lathe } from './shapes.js';
+
+export function waitingRoomGeometry() {
+  const x0 = W.centerX - W.halfWidth, x1 = W.centerX + W.halfWidth;
+  const R = W.halfWidth;
+  const spring = W.crown - R;                         // 88.7 ft above the floor
+  const bayZ = [(W.columnZ[0] + W.columnZ[1]) / 2, 0, (W.columnZ[2] + W.columnZ[3]) / 2];
+  return { x0, x1, R, spring, bayZ };
+}
+
+export function buildWaitingRoom(kit) {
+  const y = LEVEL.waitingRoom;
+  const yf = (h) => y + m(h);
+  const { x0, x1, R, spring, bayZ } = waitingRoomGeometry();
+  const hl = W.halfLength;
+  const r = W.windowRadius;
+  const wallT = 6;
+
+  kit.slab('stoneFloor', m(x0), m(-hl), m(x1), m(hl), y, 0.4, { name: 'general waiting room' });
+
+  // ---- Vault -----------------------------------------------------------
+  const lunettes = [...bayZ.map((z) => ({ axis: 'x', c: z })), { axis: 'z', c: -hl }, { axis: 'z', c: hl }];
+  heightVault(kit, 'coffers', {
+    x0: m(x0), x1: m(x1), z0: m(-hl), z1: m(hl), step: 0.55,
+    height: (x, z) => {
+      const xf = x / 0.3048, zf = z / 0.3048;
+      const dx = xf - W.centerX;
+      let h = Math.sqrt(Math.max(0, R * R - dx * dx));
+      for (const l of lunettes) {
+        const d = l.axis === 'x' ? zf - l.c : xf - W.centerX;
+        if (Math.abs(d) < r) {
+          // A lunette vault reaches inward from its wall until it meets the barrel.
+          h = Math.max(h, Math.sqrt(r * r - d * d) * (l.axis === 'z' ? 1 : 1));
+        }
+      }
+      return yf(spring + h);
+    },
+    uv: (x, z) => {
+      const dx = (x / 0.3048 - W.centerX) / R;
+      return [Math.asin(Math.max(-1, Math.min(1, dx))) * m(R) / 3.05, z / 3.05];
+    },
+  });
+
+  // ---- Walls -----------------------------------------------------------
+  const top = yf(spring + 1);
+  // East wall: the great arch over the grand stair and doors either side.
+  wallWithOpenings(kit, 'travertine', {
+    axis: 'x', at: m(x0 - wallT), u0: m(-hl - wallT), u1: m(hl + wallT), y0: y, y1: top, thickness: m(wallT),
+    openings: [
+      { u0: m(-GRAND_STAIR.halfWidth - 3), u1: m(GRAND_STAIR.halfWidth + 3), y0: y, y1: yf(W.pedestal + W.columnHeight), arch: true },
+      ...[-90.6, 90.6].map((zc) => ({ u0: m(zc - 9), u1: m(zc + 9), y0: y, y1: yf(24), arch: true })),
+      ...bayZ.map((zc) => ({ u0: m(zc - r), u1: m(zc + r), y0: yf(spring), y1: yf(spring + r), arch: true })),
+    ],
+    name: 'waiting room east wall',
+  });
+  // West wall: the passage to the concourse and the sub-waiting rooms.
+  wallWithOpenings(kit, 'travertine', {
+    axis: 'x', at: m(x1), u0: m(-hl - wallT), u1: m(hl + wallT), y0: y, y1: top, thickness: m(wallT),
+    openings: [
+      { u0: m(-PASSAGE.halfWidth), u1: m(PASSAGE.halfWidth), y0: y, y1: yf(PASSAGE.height - 2), arch: true },
+      { u0: m(-101), u1: m(-61), y0: y, y1: yf(40), arch: true },
+      { u0: m(61), u1: m(101), y0: y, y1: yf(40), arch: true },
+      ...bayZ.map((zc) => ({ u0: m(zc - r), u1: m(zc + r), y0: yf(spring), y1: yf(spring + r), arch: true })),
+    ],
+    name: 'waiting room west wall',
+  });
+  // End walls with the Ionic screens and the end lunettes.
+  for (const s of [-1, 1]) {
+    const at = s > 0 ? m(hl) : m(-hl - wallT);
+    wallWithOpenings(kit, 'travertine', {
+      axis: 'z', at, u0: m(x0 - wallT), u1: m(x1 + wallT), y0: y, y1: yf(W.crown + 2), thickness: m(wallT),
+      openings: [
+        { u0: m(W.centerX - r), u1: m(W.centerX + r), y0: yf(spring), y1: yf(spring + r), arch: true },
+        { u0: m(W.centerX - 30), u1: m(W.centerX + 30), y0: y, y1: yf(W.ionicHeight + 4), arch: false },
+      ],
+      name: 'waiting room end wall',
+    });
+    // Recess behind the Ionic screen, closed by dark doors (bridges to the
+    // streets are not yet modeled).
+    const zr = s * (hl + wallT);
+    kit.box('travertineDark', m(W.centerX - 30), y, Math.min(m(zr), m(zr + s * 3)), m(W.centerX + 30), yf(W.ionicHeight + 4), Math.max(m(zr), m(zr + s * 3)), { name: 'end recess' });
+    for (let i = 0; i < 6; i++) {
+      const xc = W.centerX - 25 + i * 10;
+      ionic(kit, m(xc), m(s * (hl + 2)), y, m(W.ionicHeight), m(3));
+    }
+    kit.box('travertine', m(W.centerX - 30), yf(W.ionicHeight), Math.min(m(s * hl), m(s * (hl + 4.5))), m(W.centerX + 30), yf(W.ionicHeight + 4), Math.max(m(s * hl), m(s * (hl + 4.5))), { collide: false });
+  }
+  // The tympana above the springing at the ends are covered by the end
+  // walls (which rise to the crown). Glazing for every lunette:
+  for (const zc of bayZ) {
+    for (const [xw, s] of [[x0 - wallT / 2, -1], [x1 + wallT / 2, 1]]) lunetteGlass(kit, 'x', m(xw), m(zc), yf(spring), m(r), s);
+  }
+  for (const s of [-1, 1]) lunetteGlass(kit, 'z', m(s * (hl + wallT / 2)), m(W.centerX), yf(spring), m(r), s);
+
+  // Entablature around the room at the column tops.
+  const eTop = W.pedestal + W.columnHeight + W.entablature;
+  const eBot = W.pedestal + W.columnHeight;
+  for (const s of [-1, 1]) {
+    const xw = s < 0 ? x0 : x1;
+    kit.box('travertine', m(xw) - (s < 0 ? 0 : 1.2), yf(eBot), m(-hl), m(xw) + (s < 0 ? 1.2 : 0), yf(eTop), m(hl), { collide: false });
+    kit.box('travertine', m(xw) - (s < 0 ? 0 : 1.8), yf(eTop - 2.2), m(-hl), m(xw) + (s < 0 ? 1.8 : 0), yf(eTop), m(hl), { collide: false });
+  }
+
+  // Corinthian columns on pedestals with projecting entablature blocks.
+  for (const zc of W.columnZ) {
+    for (const xc of [x0 + W.columnInset - 2.1, x1 - W.columnInset + 2.1]) {
+      corinthian(kit, m(xc), m(zc), y);
+      const towardWall = xc < W.centerX ? x0 : x1;
+      kit.box('travertine', m(Math.min(xc - 5, towardWall)), yf(eBot), m(zc - 5.5), m(Math.max(xc + 5, towardWall)), yf(eTop), m(zc + 5.5), { collide: false });
+    }
+  }
+
+  // Tall bronze lamp standards (2016811186).
+  for (const [xc, zc] of [[x0 + 22, -30], [x0 + 22, 30], [x0 + 22, -62], [x0 + 22, 62], [x1 - 22, -62], [x1 - 22, 62], [x1 - 22, -120], [x1 - 22, 120], [x0 + 22, -120], [x0 + 22, 120]]) {
+    lampStandard(kit, m(xc), m(zc), y);
+  }
+
+  buildSubRooms(kit, y, yf, x1, wallT);
+}
+
+function lunetteGlass(kit, axis, at, c, ySpring, r, s) {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, r, 0, Math.PI, false);
+  shape.lineTo(r, 0);
+  const g = new THREE.ShapeGeometry(shape, 32);
+  if (axis === 'x') { g.rotateY(Math.PI / 2); g.translate(at, ySpring, c); }
+  else g.translate(c, ySpring, at);
+  kit.add('windowGlass', g, { shadow: false });
+  // Mullions: four uprights making five lights, a transom, the arch frame.
+  const n = 5;
+  for (let i = 1; i < n; i++) {
+    const u = -r + (2 * r * i) / n;
+    const h = Math.sqrt(r * r - u * u);
+    if (axis === 'x') kit.box('iron', at - 0.15, ySpring, c + u - 0.12, at + 0.15, ySpring + h, c + u + 0.12, { collide: false });
+    else kit.box('iron', c + u - 0.12, ySpring, at - 0.15, c + u + 0.12, ySpring + h, at + 0.15, { collide: false });
+  }
+  const tr = ySpring + r * 0.45;
+  const half = Math.sqrt(r * r - (r * 0.45) ** 2);
+  if (axis === 'x') kit.box('iron', at - 0.15, tr - 0.1, c - half, at + 0.15, tr + 0.1, c + half, { collide: false });
+  else kit.box('iron', c - half, tr - 0.1, at - 0.15, c + half, tr + 0.1, at + 0.15, { collide: false });
+  void s;
+}
+
+function corinthian(kit, x, z, y) {
+  const ped = m(W.pedestal), d = m(W.columnDiameter), h = m(W.columnHeight);
+  const r = d / 2;
+  const pw = r * 1.5;
+  kit.box('travertine', x - pw, y, z - pw, x + pw, y + ped, z + pw, { name: 'pedestal' });
+  kit.box('travertine', x - pw - 0.15, y + ped - 0.5, z - pw - 0.15, x + pw + 0.15, y + ped, z + pw + 0.15, { collide: false });
+  kit.box('travertine', x - pw - 0.15, y, z - pw - 0.15, x + pw + 0.15, y + 0.6, z + pw + 0.15, { collide: false });
+  const y0 = y + ped;
+  const capH = d * 1.15;
+  const prof = [
+    [r * 1.35, 0], [r * 1.35, 0.25], [r * 1.22, 0.4], [r * 1.15, 0.55], [r * 1.22, 0.7], [r * 1.05, 0.85], [r, 1.0],
+    [r * 0.99, (h - capH) * 0.33], [r * 0.85, h - capH - 0.25], [r * 0.92, h - capH - 0.12], [r * 0.86, h - capH],
+    // Corinthian bell with acanthus suggested by a flared profile.
+    [r * 0.9, h - capH * 0.75], [r * 1.05, h - capH * 0.45], [r * 1.2, h - capH * 0.2], [r * 1.25, h - capH * 0.12],
+  ];
+  lathe(kit, 'travertineColumn', x, z, prof.map(([rr, yy]) => [rr, yy + y0]), 40);
+  const ab = r * 1.45;
+  kit.box('travertine', x - ab, y0 + h - capH * 0.12, z - ab, x + ab, y0 + h, z + ab, { collide: false });
+  // Acanthus leaves: two rings of small blocks around the bell.
+  for (let ring = 0; ring < 2; ring++) {
+    const yy = y0 + h - capH * (0.78 - ring * 0.3);
+    const rr = r * (0.98 + ring * 0.12);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + ring * (Math.PI / 8);
+      const g = new THREE.BoxGeometry(0.28, capH * 0.32, 0.5);
+      g.rotateY(-a);
+      g.translate(x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr);
+      kit.add('travertine', g);
+    }
+  }
+}
+
+function ionic(kit, x, z, y, h, d) {
+  const r = d / 2;
+  const prof = [[r * 1.35, 0], [r * 1.35, 0.2], [r * 1.15, 0.35], [r, 0.5], [r * 0.97, h * 0.35], [r * 0.86, h - 0.5], [r * 0.92, h - 0.4]];
+  lathe(kit, 'travertineColumn', x, z, prof.map(([rr, yy]) => [rr, yy + y]), 28);
+  kit.box('travertine', x - r * 1.3, y + h - 0.4, z - r * 1.1, x + r * 1.3, y + h, z + r * 1.1, { collide: false });
+  kit.walk.addCircle(x, z, r * 1.1, y, y + h, 'Ionic column');
+}
+
+export function lampStandard(kit, x, z, y) {
+  // Bronze candelabrum on a stone pedestal with a cluster of globes. Height
+  // about 17 ft estimated from 2016811186 (E20).
+  kit.box('travertine', x - 0.55, y, z - 0.55, x + 0.55, y + 1.3, z + 0.55, { name: 'lamp pedestal' });
+  lathe(kit, 'bronze', x, z, [[0.35, 0], [0.32, 0.2], [0.12, 0.5], [0.09, 3.2], [0.14, 3.4], [0.08, 3.6]].map(([rr, yy]) => [rr, yy + y + 1.3]), 16);
+  const top = y + 1.3 + 3.6;
+  const g = new THREE.SphereGeometry(0.22, 16, 12);
+  // A center globe above four on short arms: [dx, dy, dz].
+  const globes = [[0, 0.4, 0], [0.45, 0, 0], [-0.45, 0, 0], [0, 0, 0.45], [0, 0, -0.45]];
+  for (const [dx, dy, dz] of globes) {
+    const gg = g.clone();
+    gg.translate(x + dx, top + dy, z + dz);
+    kit.add('lampGlobe', gg, { uv: 'world', shadow: false });
+    if (dx || dz) kit.bar('bronze', { x, y: top - 0.15, z }, { x: x + dx, y: top - 0.05, z: z + dz }, 0.05, 0.05);
+  }
+  kit.lamps = kit.lamps || [];
+  kit.lamps.push({ x, y: top + 0.2, z });
+}
+
+function buildSubRooms(kit, y, yf, x1, wallT) {
+  // Women's (south) and men's (north) waiting rooms, 58 by 100 ft, 56 ft
+  // high (R1 p. 13; Gibbs p. 252), and the passage between them.
+  const rx0 = x1 + wallT, rx1 = CONCOURSE.eastWallFace;
+  for (const s of [-1, 1]) {
+    const za = s * (PASSAGE.halfWidth + 4), zb = s * 131;
+    const z0 = Math.min(za, zb), z1 = Math.max(za, zb);
+    kit.slab('stoneFloor', m(x1), m(s < 0 ? z0 : z0 - 4), m(rx1), m(s < 0 ? z1 + 4 : z1), y, 0.3, { name: s < 0 ? "women's waiting room" : "men's waiting room" });
+    kit.box('plaster', m(rx0), yf(PASSAGE.height), m(z0), m(rx1), yf(PASSAGE.height + 1), m(z1), { collide: false });
+    // Outer walls.
+    kit.box('travertine', m(rx0), y, s < 0 ? m(z0 - 3) : m(z1), m(rx1), yf(PASSAGE.height), s < 0 ? m(z0) : m(z1 + 3), { name: 'sub-room end wall' });
+    kit.box('travertine', m(rx1 - 0.5), y, m(z0), m(rx1 + 2), yf(PASSAGE.height), m(z1), { name: 'sub-room west wall' });
+    // Wall between the room and the passage, with a doorway.
+    const zw = s * (PASSAGE.halfWidth);
+    wallWithOpenings(kit, 'travertine', {
+      axis: 'z', at: s > 0 ? m(zw) : m(zw - 4), u0: m(rx0), u1: m(rx1), y0: y, y1: yf(PASSAGE.height), thickness: m(4),
+      openings: [{ u0: m(rx0 + 20), u1: m(rx0 + 32), y0: y, y1: yf(20), arch: true }],
+      name: 'passage wall',
+    });
+    // Benches in rows (the plan shows long benches in both rooms).
+    for (let row = 0; row < 4; row++) {
+      const zc = s * (45 + row * 21);
+      kit.box('darkWood', m(rx0 + 10), y, m(zc - 1.2), m(rx1 - 10), y + m(1.5), m(zc + 1.2), { name: 'bench' });
+      kit.box('darkWood', m(rx0 + 10), y + m(1.5), m(zc - 0.2), m(rx1 - 10), y + m(3.2), m(zc + 0.2), { collide: false });
+    }
+  }
+  // The passage to the concourse.
+  kit.slab('stoneFloor', m(x1), m(-PASSAGE.halfWidth), m(rx1 + 2), m(PASSAGE.halfWidth), y, 0.3, { name: 'passage to the concourse' });
+  kit.box('coffers', m(rx0), yf(PASSAGE.height), m(-PASSAGE.halfWidth), m(rx1 + 2), yf(PASSAGE.height + 1), m(PASSAGE.halfWidth), { collide: false });
+}

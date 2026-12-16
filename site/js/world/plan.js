@@ -1,0 +1,188 @@
+// The station plan: every dimension the model uses, in the original feet and
+// inches, tagged with the evidence register entry that supports it
+// (docs/evidence.md). Source keys: R1 the 1910 PRR booklet, P1 the 1910
+// McKim, Mead & White plans, F&O'B and Gibbs the ASCE Transactions 69 papers.
+//
+// Axes (feet in this file, meters everywhere else):
+//   X  west from the Seventh Avenue facade line (outer face of the colonnade)
+//   Z  north from the axis of Thirty-second Street (the building's axis)
+//   Y  height above the Seventh Avenue sidewalk, taken as ASCE Elev. 340.00
+//      (E11: the 33d St entrance level; the avenue grade itself is unpublished)
+
+export const FT = 0.3048;
+export const ft = (feet, inches = 0) => (feet + inches / 12) * FT;
+
+// ASCE elevations are in feet above a datum of 300.00 at mean high water.
+export const STREET_ELEVATION = 340.0;
+export const fromElevation = (e) => e - STREET_ELEVATION;
+
+// Levels in feet relative to the sidewalk (E06, E11).
+export const LEVEL_FT = Object.freeze({
+  sidewalk: 0,
+  roadway: -0.5,                         // 6 in curb, estimated
+  arcade: 3 * 0.17 / 0.3048,            // three steps above the sidewalk, estimated (E12)
+  waitingRoom: fromElevation(318.82),    // F&O'B Plate LXI, 31st St section
+  concourse: fromElevation(319.01),      // F&O'B Plate LXI
+  exitConcourse: fromElevation(308.51),  // F&O'B Plate LXI
+  platform: fromElevation(290.8 + 3 + 10 / 12), // rail E. 290.80 (Plate LXVI) + 3 ft 10 in (Gibbs p. 261)
+  rail: fromElevation(290.8),
+});
+
+export const LEVEL = Object.freeze(Object.fromEntries(Object.entries(LEVEL_FT).map(([k, v]) => [k, v * FT])));
+
+// Building envelope (R1 p. 8: 788 ft 9 in by 430 ft 6 in; F&O'B p. 182: set
+// back 19 ft from the Seventh Avenue house line).
+export const BUILDING = Object.freeze({
+  x1: 788.75,
+  halfWidth: 430.5 / 2,
+  setback: 19,
+  avenueWidth: 100,
+  sidewalkWidth: 20,                     // house line to curb, estimated
+});
+
+// Seventh Avenue front (R1 p. 10; F&O'B p. 182 for facade heights).
+export const FRONT = Object.freeze({
+  columnDiameter: 4.5,
+  columnHeight: 35,
+  columnSpacing: 13.33,                  // P1 street plan
+  colonnadeHalfLength: 155,              // between the end pavilions, P1
+  depth: 12.5,                           // colonnade zone to the front wall, P1
+  entablature: 9,                        // Roman Doric, a quarter of the column, estimated
+  atticTop: 65,                          // "average height of about 65 ft above the curb"
+  pavilionTop: 75,                       // "about 75 ft above the curb at the entrance pavilions"
+  clockCenter: 61,                       // R1 p. 10, dial 7 ft
+  clockDial: 7,
+  entranceHalfWidth: 36,                 // central entrance block, P1
+});
+
+// Vestibule and arcade (R1 p. 10: 225 by 45 ft, shops both sides; F&O'B
+// p. 193: a longitudinal vault with lunettes).
+export const ARCADE = Object.freeze({
+  vestibuleX0: 12.5,
+  vestibuleX1: 57,
+  vestibuleHalfWidth: 36,
+  x0: 57,
+  x1: 282,
+  halfWidth: 22.5,
+  bay: 25,                               // shop bays, P1
+  shopDepth: 24,                         // P1
+  springing: 30,                         // estimated (E12)
+  crown: 52.5,                           // semicircle over 45 ft, estimated (E12)
+});
+
+// Loggia at the head of the grand stairway (R1 p. 13).
+export const LOGGIA = Object.freeze({
+  x0: 282,
+  x1: 322,
+  halfWidth: 48,                         // P1 street plan
+  height: 56,                            // estimated (E13)
+});
+
+// Grand stairway: R1 39 ft 6 in wide, Gibbs 40 ft; rise from the arcade to
+// the waiting-room floor, 21.2 ft at the street datum (E13).
+export const GRAND_STAIR = Object.freeze({
+  x0: 322,                               // head
+  x1: 372,                               // foot, on the waiting-room floor
+  landingX0: 344,
+  landingX1: 350,
+  halfWidth: 39.5 / 2,
+  risers: 40,
+});
+
+// General waiting room. F&O'B p. 194: 320 ft by 112 ft 10 in between wall
+// column centers, 143 ft floor to highest ceiling point. R1: 314 ft 4 in by
+// 108 ft 8 in, 150 ft. Gibbs p. 250: eight Corinthian columns 7 ft in
+// diameter and 60 ft high on pedestals; Ionic end colonnades 31 ft high.
+export const WAITING_ROOM = Object.freeze({
+  centerX: 407.3,                        // P1 street plan
+  halfWidth: (108 + 8 / 12) / 2,         // clear (R1)
+  halfLength: (314 + 4 / 12) / 2,        // clear (R1)
+  wallColumnHalfWidth: (112 + 10 / 12) / 2,
+  crown: 143,                            // above the floor
+  windowRadius: 33 + 4 / 12,             // R1 p. 12
+  columnZ: [-133.5, -47.67, 47.67, 133.5],
+  columnInset: 9 + 5 / 12,               // architectural columns from wall-column centers (F&O'B)
+  columnDiameter: 7,
+  columnHeight: 60,
+  pedestal: 10,                          // estimated from F1 (E14)
+  entablature: 14,                       // estimated from F1 (E14)
+  ionicHeight: 31,
+});
+
+// Passage between the women's and men's sub-waiting rooms (R1 p. 13; Gibbs:
+// sub-waiting rooms 56 ft high).
+export const PASSAGE = Object.freeze({
+  halfWidth: 27,                         // P1
+  height: 56,
+});
+
+// Concourse: F&O'B pp. 197-201 and Plates LXIX-LXX. Three east-west barrels
+// (85 ft 10 in, 95 ft 4 in, 85 ft 10 in) crossed by a 98 ft north-south
+// barrel; columns 3 ft square; springing E. 367 ft 3 in, crown E. 417 ft
+// 6 3/8 in, column-head line E. 356 ft 5 in; west bays 27 ft 8 in, east bay
+// 26 ft 8 in; lower Guastavino roofs 26 ft 6 in wide on three sides.
+const EAST_WALL_COLUMN = 528 + 1.5;
+const XE = EAST_WALL_COLUMN + 26 + 8 / 12;
+const XW = XE + 98;
+const floorE = 319.01;
+export const CONCOURSE = Object.freeze({
+  eastWallFace: 528,
+  eastWallColumn: EAST_WALL_COLUMN,
+  xe: XE,
+  xw: XW,
+  endWallX: [XE + 27.5, XW - 27.5],      // intermediate end-wall columns (Plate LXX)
+  lowerRoofX: [XW + 27 + 8 / 12, XW + 2 * (27 + 8 / 12)],
+  westWall: XW + 2 * (27 + 8 / 12) + 29 + 5 / 12,
+  mainZ: [-133.5, -47.67, 47.67, 133.5],
+  endZ: 160,
+  // Intermediate columns of the west wall (Plate LXIX, Section S-S).
+  westWallZ: [-113.83, -67.67, -21.5, 21.5, 67.67, 113.83],
+  columnSize: 3,
+  headLine: 356 + 5 / 12 - floorE,       // 37.4 ft: small arches spring here
+  springing: 367.25 - floorE,            // 48.2 ft
+  crown: 417 + 6.375 / 12 - floorE,      // 98.5 ft
+  lowerArchRise: 17,                     // small arches, Plate LXX
+  lowerRoofTop: 373 + 5.25 / 12 - floorE,
+  fTier: 356 + 5 / 12 + 24 + 2 / 12 - floorE, // lateral strut of the glazed end walls
+  ribDepthSpringing: 6 + 7 / 12,
+  ribDepthCrown: 2,
+  monitorWidth: 30,                      // estimated from Plate LXX
+  monitorHeight: 6,
+  groinDepth: 17,
+});
+
+export function concourseBays() {
+  // The three east-west barrels between main column lines.
+  const z = CONCOURSE.mainZ;
+  return [[z[0], z[1]], [z[1], z[2]], [z[2], z[3]]];
+}
+
+// Track level. Eleven platforms (R1 p. 17) on a 37.5 ft pitch measured from
+// the stair positions on the waiting-room level plan (Gibbs Fig. 2); platform
+// edge 5 ft 3 in from track center (Gibbs p. 261).
+export const TRACKS = Object.freeze({
+  pitch: 37.5,
+  count: 11,
+  platformWidth: 16,                     // estimated (E15)
+  edgeToTrack: 5.25,
+  x0: 250,
+  x1: 900,
+});
+
+export function platformCentersZ() {
+  const n = TRACKS.count;
+  return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * TRACKS.pitch);
+}
+
+// Stairs from the concourse to the platforms along the east wall (Gibbs Fig.
+// 2): an 8 ft 5 in opening from X 534 to 558, descending east beneath the
+// concourse floor to the platform (E16).
+export const PLATFORM_STAIR = Object.freeze({
+  top: 558,
+  halfWidth: 4.2,
+  run: 47,
+  landingAt: 0.5,                        // fraction of the run
+  landingLength: 6,
+});
+
+export const m = (feet) => feet * FT;

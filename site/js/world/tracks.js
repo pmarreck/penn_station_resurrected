@@ -1,0 +1,136 @@
+// Track level: the stairs from the concourse, the high-level platforms, the
+// tracks and the columns that carry the building, the exit concourse bridge
+// overhead and a train standing at the platform. Sources: R1 pp. 16-17;
+// Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
+import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, platformCentersZ, CONCOURSE as C } from './plan.js';
+import { BarSet, latticeColumn } from './ironwork.js';
+
+const v = (x, y, z) => ({ x, y, z });
+
+// Platforms whose stairs and lengths are walkable in this version (E16).
+export const WALKABLE_PLATFORMS = [-1, 0, 1];
+
+export function buildTracks(kit, quality) {
+  const yP = LEVEL.platform, yR = LEVEL.rail, yC = LEVEL.concourse;
+  const centers = platformCentersZ();
+  const x0 = 330, x1 = 860;                       // modeled length, ft
+  const half = TRACKS.platformWidth / 2;
+  const steel = new BarSet(kit.mat('iron'), 'track-level steel');
+  const rails = new BarSet(kit.mat('railSteel'), 'rails');
+  const ties = new BarSet(kit.mat('sleeper'), 'ties');
+
+  // Ceiling: the underside of the concourse and waiting-room floors.
+  const ceiling = yC - m(3);
+  kit.box('concrete', m(x0), ceiling, m(centers[0] - 40), m(x1), ceiling + m(1.5), m(centers[centers.length - 1] + 40), { collide: false });
+  // Exit concourse bridge across the tracks (Plate LXI: floor E. 308.51;
+  // 60 ft wide, R1 p. 16). Placed under the main concourse (Gibbs Fig. 3).
+  const ex0 = C.xe - 1, ex1 = C.xe + 59;
+  kit.box('concrete', m(ex0), LEVEL.exitConcourse - m(1.6), m(centers[0] - 40), m(ex1), LEVEL.exitConcourse, m(centers[centers.length - 1] + 40), { collide: false });
+  kit.box('iron', m(ex0), LEVEL.exitConcourse - m(2.6), m(centers[0] - 40), m(ex0 + 1.5), LEVEL.exitConcourse - m(1.6), m(centers[centers.length - 1] + 40), { collide: false });
+  kit.box('iron', m(ex1 - 1.5), LEVEL.exitConcourse - m(2.6), m(centers[0] - 40), m(ex1), LEVEL.exitConcourse - m(1.6), m(centers[centers.length - 1] + 40), { collide: false });
+
+  // Ends of the modeled track level fade into dark tunnel mouths.
+  for (const xe of [x0, x1]) {
+    kit.box('tunnelDark', m(xe) - (xe === x0 ? 0.5 : 0), yR - m(3), m(centers[0] - 40), m(xe) + (xe === x0 ? 0 : 0.5), ceiling, m(centers[centers.length - 1] + 40), { name: 'tunnel mouth' });
+  }
+  for (const s of [-1, 1]) {
+    const zw = s * (Math.abs(centers[0]) + 40);
+    kit.box('concrete', m(x0), yR - m(3), m(zw) - (s < 0 ? 0.6 : 0), m(x1), ceiling, m(zw) + (s > 0 ? 0.6 : 0), { name: 'retaining wall' });
+  }
+
+  centers.forEach((zc, idx) => {
+    const k = idx - (centers.length - 1) / 2;
+    // Platform slab, edge 3 ft 10 in above rail (Gibbs p. 261).
+    kit.box('platform', m(x0), yR - m(1), m(zc - half), m(x1), yP, m(zc + half), { collide: false });
+    kit.box('concrete', m(x0), yP - 0.05, m(zc - half), m(x1), yP, m(zc - half + 0.45), { collide: false }); // edge strip
+    kit.box('concrete', m(x0), yP - 0.05, m(zc + half - 0.45), m(x1), yP, m(zc + half), { collide: false });
+    if (WALKABLE_PLATFORMS.includes(k)) kit.walk.addRectFloor(m(x0), m(zc - half), m(x1), m(zc + half), yP, `platform ${idx + 1}`);
+    // Two tracks per platform, 5 ft 3 in from the edge to the track center.
+    for (const s of [-1, 1]) {
+      const tz = zc + s * (half + TRACKS.edgeToTrack);
+      const gauge = m(4 + 8.5 / 12) / 2;
+      kit.box('ballast', m(x0), yR - m(1.6), m(tz - 5), m(x1), yR - m(0.75), m(tz + 5), { collide: false });
+      for (const g of [-gauge, gauge]) rails.add(v(m(x0), yR - 0.08, m(tz) + g), v(m(x1), yR - 0.08, m(tz) + g), 0.07, 0.15);
+      const tieStep = quality === 'low' ? m(4) : m(2);
+      for (let x = m(x0); x < m(x1); x += tieStep) ties.add(v(x, yR - m(0.6), m(tz) - 1.3), v(x, yR - m(0.6), m(tz) + 1.3), 0.22, 0.16);
+    }
+    // Columns along the platform center line carrying the floors above.
+    for (let x = 360; x < x1; x += 27.67) {
+      if (Math.abs(x - (PS.top - PS.run / 2)) < PS.run / 2 + 4) continue;
+      latticeColumn(steel, m(x), m(zc), yP, ceiling, m(1.6), { spacing: quality === 'low' ? 1 : 0.5 });
+      kit.walk.addCircle(m(x), m(zc), m(1.1), yP, ceiling, 'platform column');
+      kit.box('iron', m(x) - 0.35, ceiling - 0.3, m(zc) - 0.35, m(x) + 0.35, ceiling, m(zc) + 0.35, { collide: false });
+    }
+    // Lamps along the platform.
+    for (let x = 380; x < x1; x += 55) {
+      kit.lamps = kit.lamps || [];
+      kit.box('lampGlobe', m(x) - 0.15, ceiling - 0.6, m(zc) - 0.15, m(x) + 0.15, ceiling - 0.3, m(zc) + 0.15, { collide: false, shadow: false });
+      if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });
+    }
+    platformStair(kit, zc, k, yC, yP);
+  });
+
+  // A train standing on the north track of the central platform (E23).
+  train(kit, m(centers[(centers.length - 1) / 2] + half + TRACKS.edgeToTrack), yR, m(400), m(820));
+
+  kit.object(steel.build());
+  kit.object(rails.build());
+  kit.object(ties.build());
+}
+
+function platformStair(kit, zc, k, yC, yP) {
+  // From the gate at the concourse (X 558) east and down to the platform,
+  // two flights with a landing (Gibbs Fig. 2; F4). Only the central
+  // platforms' stairs are walkable; the others are visible below their wells.
+  const top = PS.top, bottom = PS.top - PS.run;
+  const land0 = top - PS.run * PS.landingAt, land1 = land0 - PS.landingLength;
+  const c0 = m(zc - PS.halfWidth), c1 = m(zc + PS.halfWidth);
+  const yMid = yC + (yP - yC) * ((top - land0) / (PS.run - PS.landingLength));
+  const risers = 44;
+  const r1 = Math.round(risers * ((top - land0) / (PS.run - PS.landingLength)));
+  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${k}`, sideKey: 'iron' });
+  kit.slab('concrete', m(land1), c0, m(land0), c1, yMid, 0.4, { name: 'stair landing', walk: true });
+  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${k}`, sideKey: 'iron' });
+  kit.walk.addWall(m(land1), c0, m(land0), c0, yMid - 1, yMid + 2, 'landing side');
+  kit.walk.addWall(m(land1), c1, m(land0), c1, yMid - 1, yMid + 2, 'landing side');
+  if (!WALKABLE_PLATFORMS.includes(k)) {
+    // Closed gate: block the head of the stair.
+    kit.walk.addWall(m(top), c0, m(top), c1, yC - 1, yC + 2, 'closed gate');
+  }
+}
+
+function train(kit, z, yR, xa, xb) {
+  // A Pennsylvania Railroad DD1 electric locomotive and steel P70 coaches,
+  // massing and windows only (E23). Car floor at platform height.
+  const floor = yR + m(3 + 10 / 12);
+  const w = m(10) / 2;
+  let x = xb;
+  const cars = [];
+  // Locomotive (two semi-permanently coupled halves, about 64 ft).
+  cars.push({ len: m(64), h: m(14.5), loco: true });
+  for (let i = 0; i < 4; i++) cars.push({ len: m(80), h: m(13.5), loco: false });
+  for (const c of cars) {
+    const x1c = x, x0c = x - c.len;
+    if (x0c < xa) break;
+    const bottom = yR + m(1.2);
+    kit.box('tuscan', x0c + 0.2, floor - 0.2, z - w, x1c - 0.2, yR + c.h * 0.78, z + w, { name: 'train' });
+    kit.box('carRoof', x0c + 0.1, yR + c.h * 0.78, z - w - 0.05, x1c - 0.1, yR + c.h * 0.84, z + w + 0.05, { collide: false });
+    if (!c.loco) {
+      // Clerestory roof of the P70.
+      kit.box('carRoof', x0c + 1.5, yR + c.h * 0.84, z - w * 0.55, x1c - 1.5, yR + c.h * 0.95, z + w * 0.55, { collide: false });
+      kit.box('windowGlass', x0c + 1.5, yR + c.h * 0.86, z - w * 0.56, x1c - 1.5, yR + c.h * 0.92, z + w * 0.56, { collide: false, shadow: false });
+      // Side windows.
+      for (let wx = x0c + 2.5; wx < x1c - 2.5; wx += 1.25) {
+        for (const s of [-1, 1]) {
+          kit.box('tunnelDark', wx, floor + 0.85, z + s * w - 0.02, wx + 0.75, floor + 1.75, z + s * w + 0.02, { collide: false });
+        }
+      }
+    } else {
+      for (const s of [-1, 1]) kit.box('tunnelDark', x1c - 2.2, floor + 1.4, z + s * w - 0.02, x1c - 1.2, floor + 2.2, z + s * w + 0.02, { collide: false });
+    }
+    // Trucks and underframe.
+    kit.box('iron', x0c + 0.4, bottom, z - w + 0.3, x1c - 0.4, floor - 0.2, z + w - 0.3, { collide: false });
+    for (const tx of [x0c + 2.8, x1c - 2.8]) kit.box('iron', tx - 1.4, yR, z - w + 0.2, tx + 1.4, bottom + 0.2, z + w - 0.2, { collide: false });
+    x = x0c - 0.9;
+  }
+}

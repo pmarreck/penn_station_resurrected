@@ -9,6 +9,8 @@ research. Review rights separately for anything distributed with the site.
 - **P1** · McKim, Mead & White, 1910 plans in ASCE Transactions 69, paper 1164. [Street level, p. 241](https://commons.wikimedia.org/wiki/File:Pennsylvania_Station_New_York_street_level_floor_plan.png), [waiting room, p. 243](https://commons.wikimedia.org/wiki/File:Pennsylvania_Station_New_York_waiting_room_level_floor_plan.png), [concourse, p. 244](https://commons.wikimedia.org/wiki/File:Pennsylvania_Station_New_York_concourse_level_floor_plan.png). [Related levels](https://commons.wikimedia.org/wiki/Category:Floor_plans_of_Pennsylvania_Station_%28New_York_City,_1910%E2%80%9363%29) and [engineering paper](https://ascelibrary.org/doi/10.1061/TACEAT.0002223). Read legends and align street edges, repeated axes and stair openings before scaling. Do not force separate scans to share a pixel scale.
 - **H1** · Library of Congress, [Historic American Buildings Survey NY0411](https://www.loc.gov/pictures/item/ny0411/) and [historical report](https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny0400/ny0411/data/ny0411data.pdf). Follow the bibliography, contractor and material references to sections and details.
 - **R2** · [Record and Guide, August 20, 1910](https://rerecord.library.columbia.edu/pdf_files/ldpd_7031148_046_8.pdf#page=3) for contemporary descriptions of the roof and building. [The Brickbuilder, 1910](https://www.usmodernist.org/AF/AF-1910.pdf#page=147) provides another plan source.
+- **F&O'B** · George B. Francis and Joseph H. O'Brien, "Certain Engineering Structures in the New York Terminal Area", ASCE Transactions 69, paper 1164 (October 1910), pp. 152–240, Plates LVI–LXXV, [scan](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69). Plate LXI gives the floor elevations (datum 300.00 = mean high water); Plate LXVI the top of rail; Plates LXIX and LXX the concourse roof erection plan with every span and elevation; pp. 194–201 the waiting room and concourse roof. The archive.org OCR drops short numbers: read figures from the page images.
+- **Gibbs** · George Gibbs, "Station Construction, Road, Track, Yard Equipment, Electric Traction, and Locomotives", ASCE Transactions 69, paper 1165, pp. 241 ff. Figs. 1–6 are the level plans (Fig. 2 shows the platform stairs and gates); p. 250 the waiting-room orders; p. 252 the dimension table; p. 261 platform heights.
 
 ## Matched-camera targets
 
@@ -32,3 +34,26 @@ can start before the station opened. Do not use the first year as a capture date
   public-domain scores and appropriately licensed recordings. Check the score
   and performance separately. Prefer a newly performed or synthesized
   rendition of a documented period score when recording rights are unclear.
+
+## Further photographs for comparison
+
+Library of Congress, Detroit Publishing Company, all "No known restrictions on
+publication": [2016796407](https://www.loc.gov/item/2016796407/) main concourse;
+[2016815389](https://www.loc.gov/item/2016815389/) concourse exit to 33rd St;
+[2016815387](https://www.loc.gov/item/2016815387/) arcade entrance to the loggia;
+[2016815386](https://www.loc.gov/item/2016815386/) and [2016811185](https://www.loc.gov/item/2016811185/) main waiting room;
+[2016811186](https://www.loc.gov/item/2016811186/) waiting room from the concourse entrance;
+[2016811188](https://www.loc.gov/item/2016811188/) and [2016815393](https://www.loc.gov/item/2016815393/) track level stairs and elevators;
+[2016815392](https://www.loc.gov/item/2016815392/) track level with both concourses;
+[2016812426](https://www.loc.gov/item/2016812426/) east facade on Seventh Avenue;
+[2016815986](https://www.loc.gov/item/2016815986/) west facade;
+[2016814960](https://www.loc.gov/item/2016814960/) 32nd Street entrance.
+
+## Leads not yet followed
+
+- Seventh and Eighth Avenue street grades: ASCE 69 Plates LV–LVII and LXII,
+  and the "Site of the Terminal Station" paper in ASCE 68.
+- Arcade and stair sections: The Brickbuilder (December 1910), Architectural
+  Record 1910–11, Record and Guide (August 20, 1910).
+- Glazing pane sizes and the wire-glass specification: Engineering Record and
+  Engineering News, 1909–1910.

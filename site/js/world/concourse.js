@@ -1,0 +1,253 @@
+// The concourse: floor of vault lights, the granite court walls, the glass
+// vaults, the glazed end walls, the lower Guastavino-roofed bands and the
+// stairs down to the platforms with their gates and train indicators.
+// Sources: R1 p. 15; F&O'B pp. 197-201, Plates LXIX-LXX; Gibbs Fig. 2; F2,
+// F3. The steel is in concourse-steel.js.
+import * as THREE from 'three';
+import { m, CONCOURSE as C, LEVEL, PASSAGE, PLATFORM_STAIR as PS, platformCentersZ } from './plan.js';
+import { heightVault, wallWithOpenings } from './shapes.js';
+import * as G from './concourse-geometry.js';
+import { buildConcourseSteel } from './concourse-steel.js';
+import { lampStandard } from './waitingroom.js';
+
+export function buildConcourse(kit, quality) {
+  const y = LEVEL.concourse;
+  const yf = (h) => y + m(h);
+  const x0 = C.eastWallFace, x1 = C.westWall, ze = C.endZ;
+
+  // ---- Floor, with openings for the platform stairs along the east wall --
+  const stairs = platformCentersZ().filter((z) => Math.abs(z) < ze - 10);
+  const oA = PS.top - 24, oB = PS.top;                  // opening X range (ft)
+  kit.slab('vaultFloor', m(x0), m(-ze), m(oA), m(ze), y, 0.5, { name: 'concourse' });
+  kit.slab('vaultFloor', m(oB), m(-ze), m(x1), m(ze), y, 0.5, { name: 'concourse' });
+  let zPrev = -ze;
+  for (const zc of stairs) {
+    kit.slab('vaultFloor', m(oA), m(zPrev), m(oB), m(zc - PS.halfWidth - 0.6), y, 0.5, { name: 'concourse' });
+    zPrev = zc + PS.halfWidth + 0.6;
+  }
+  kit.slab('vaultFloor', m(oA), m(zPrev), m(oB), m(ze), y, 0.5, { name: 'concourse' });
+
+  // ---- Court walls -----------------------------------------------------
+  const wallTop = yf(C.springing + 25);
+  // East wall: the west face of the waiting-room block, granite (Richardson),
+  // with the arch from the passage, the sub-waiting rooms' windows and doors.
+  wallWithOpenings(kit, 'granite', {
+    axis: 'x', at: m(x0 - 4), u0: m(-ze), u1: m(ze), y0: y, y1: wallTop, thickness: m(4),
+    openings: [
+      { u0: m(-PASSAGE.halfWidth), u1: m(PASSAGE.halfWidth), y0: y, y1: yf(PASSAGE.height - 2), arch: true },
+      { u0: m(-110), u1: m(-52), y0: yf(14), y1: yf(48), arch: true },
+      { u0: m(52), u1: m(110), y0: yf(14), y1: yf(48), arch: true },
+      { u0: m(-145), u1: m(-133), y0: y, y1: yf(14), arch: false },
+      { u0: m(133), u1: m(145), y0: y, y1: yf(14), arch: false },
+    ],
+    name: 'concourse east wall',
+  });
+  for (const s of [-1, 1]) {
+    // Windows of the sub-waiting rooms seen from the concourse (F2, F3).
+    kit.box('shopInterior', m(x0) - 3, y, s * m(52), m(x0) - 2.9, yf(48), s * m(110), { collide: false });
+    for (let i = 1; i < 6; i++) {
+      const zz = s * m(52 + (58 * i) / 6);
+      kit.box('iron', m(x0) - 1.25, yf(14), zz - 0.07, m(x0) - 1.1, yf(48) - (i === 3 ? 0 : 0.5), zz + 0.07, { collide: false });
+    }
+    for (const h of [24, 34]) kit.box('iron', m(x0) - 1.25, yf(h) - 0.07, s * m(52), m(x0) - 1.1, yf(h) + 0.07, s * m(110), { collide: false });
+    kit.box('windowGlass', m(x0) - 1.2, yf(14), Math.min(s * m(52), s * m(110)), m(x0) - 1.15, yf(48), Math.max(s * m(52), s * m(110)), { collide: false, shadow: false });
+  }
+  // Cornice on the east wall at the line of the small arches.
+  kit.box('granite', m(x0) - 0.2, yf(C.headLine - 3), m(-ze), m(x0) + 0.9, yf(C.headLine), m(ze), { collide: false });
+  kit.box('granite', m(x0) - 0.2, yf(C.headLine + 12), m(-ze), m(x0) + 0.5, yf(C.headLine + 14), m(ze), { collide: false });
+
+  // End walls (north and south) and the west wall: granite, enclosing the
+  // lower-roofed bands.
+  for (const s of [-1, 1]) {
+    const at = s > 0 ? m(ze) : m(-ze - 4);
+    wallWithOpenings(kit, 'granite', {
+      axis: 'z', at, u0: m(x0 - 4), u1: m(x1 + 4), y0: y, y1: yf(C.lowerRoofTop + 4), thickness: m(4),
+      openings: [{ u0: m(G.XE / 0.3048 + 5), u1: m(G.XW / 0.3048 - 5), y0: y, y1: yf(30), arch: true }],
+      name: 'concourse end wall',
+    });
+    // Beyond the arch: the stairs up to the street entrances (Gibbs Fig. 2),
+    // shown as a closed lit vestibule in this version (E21).
+    kit.box('travertineDark', m(G.XE / 0.3048 + 5), y, s > 0 ? m(ze + 4) : m(-ze - 10), m(G.XW / 0.3048 - 5), yf(30), s > 0 ? m(ze + 10) : m(-ze - 4), { name: 'street stair vestibule' });
+  }
+  kit.box('granite', m(x1), y, m(-ze - 4), m(x1 + 4), yf(C.lowerRoofTop + 4), m(ze + 4), { name: 'concourse west wall' });
+
+  // ---- Lower roofs: Guastavino tile vaults on three sides ---------------
+  const lowTop = yf(C.lowerRoofTop);
+  const tile = 'plaster';
+  for (const s of [-1, 1]) {
+    // North and south bands.
+    lowVaults(kit, tile, m(x0), m(G.XW / 0.3048), s > 0 ? m(C.mainZ[3]) : m(-ze), s > 0 ? m(ze) : m(C.mainZ[0]), y, lowTop);
+  }
+  lowVaults(kit, tile, G.XW, m(x1), m(-ze), m(ze), y, lowTop);
+
+  // ---- Glass vaults ---------------------------------------------------------
+  const step = quality === 'low' ? 0.9 : 0.5;
+  const roofUV = (x, z) => {
+    const owner = G.roofOwner(x, z);
+    return owner === 'cross' ? [z / 0.55, x / 2] : [x / 0.55, z / 2];
+  };
+  heightVault(kit, 'roofGlass', {
+    x0: G.XWALL, x1: G.XW, z0: G.MAIN_Z[0], z1: G.MAIN_Z[3], step,
+    height: (x, z) => G.roofHeight(x, z),
+    uv: roofUV, shadow: false,
+  });
+  sheathing(kit);
+
+  // ---- Glazed walls between the lower roofs and the glass vaults --------
+  // Along the north and south column lines, and the west column line, from
+  // the top of the lower roof up to the vault: these include the great
+  // glazed tympana at the ends of the cross barrel (Plate LXX, Section MM)
+  // and of the east-west barrels (Plate LXIX, Section S-S).
+  for (const zLine of [G.MAIN_Z[0], G.MAIN_Z[3]]) {
+    glazedCurtain(kit, (t) => ({ x: G.XWALL + (G.XW - G.XWALL) * t, z: zLine }), lowTop, yf(C.fTier), quality);
+  }
+  glazedCurtain(kit, (t) => ({ x: G.XW, z: G.MAIN_Z[0] + (G.MAIN_Z[3] - G.MAIN_Z[0]) * t }), lowTop, yf(C.fTier), quality);
+  // East wall tympana: the barrels end against the granite wall.
+  const tymp = [];
+  for (let i = 0; i <= 160; i++) {
+    const z = G.MAIN_Z[0] + ((G.MAIN_Z[3] - G.MAIN_Z[0]) * i) / 160;
+    tymp.push(new THREE.Vector2(z, G.roofHeight(G.XWALL, z) + 0.6));
+  }
+  const shape = new THREE.Shape();
+  shape.moveTo(G.MAIN_Z[0], wallTop - 0.01);
+  for (const p of tymp) shape.lineTo(p.x, Math.max(p.y, wallTop));
+  shape.lineTo(G.MAIN_Z[3], wallTop - 0.01);
+  const tg = new THREE.ExtrudeGeometry(shape, { depth: m(4), bevelEnabled: false, curveSegments: 4 });
+  tg.rotateY(-Math.PI / 2);
+  tg.translate(m(x0), 0, 0);
+  kit.add('granite', tg);
+
+  // ---- Platform stairs, gates and indicators ----------------------------
+  for (const zc of stairs) stairOpening(kit, zc, y, oA, oB);
+
+  // Lamp standards near the east wall (F2 shows several).
+  for (const zc of [-75, -36, 36, 75]) lampStandard(kit, m(x0 + 40), m(zc), y);
+
+  buildConcourseSteel(kit, quality);
+}
+
+function lowVaults(kit, key, x0, x1, z0, z1, y, top) {
+  // Shallow Guastavino domes: a gently curved tile ceiling per bay.
+  const midX = (x0 + x1) / 2, midZ = (z0 + z1) / 2;
+  const hx = Math.abs(x1 - x0) / 2, hz = Math.abs(z1 - z0) / 2;
+  heightVault(kit, key, {
+    x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), step: 0.9,
+    height: (x, z) => {
+      const cell = 8.43;   // 27 ft 8 in bays
+      const u = ((x - midX) / cell) % 1, w = ((z - midZ) / cell) % 1;
+      const du = Math.abs(u) > 0.5 ? 1 - Math.abs(u) : Math.abs(u);
+      const dw = Math.abs(w) > 0.5 ? 1 - Math.abs(w) : Math.abs(w);
+      return top - 0.6 - 1.6 * (du * du + dw * dw) - (Math.abs(x - midX) > hx || Math.abs(z - midZ) > hz ? 0 : 0);
+    },
+    uv: (x, z) => [x / 1.2, z / 1.2],
+  });
+}
+
+function glazedCurtain(kit, along, yBottom, yStrut, quality) {
+  // Vertical glazing from the lower roof to the vault edge, with mullions
+  // about 15 ft apart and transoms every 8 ft (Plates LXIX-LXX).
+  const N = 120;
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const p = along(i / N);
+    const h = G.roofHeight(p.x, p.z) ?? yBottom;
+    pts.push({ ...p, h: Math.max(h - 0.1, yBottom) });
+  }
+  const pos = [];
+  for (let i = 0; i < N; i++) {
+    const a = pts[i], b = pts[i + 1];
+    pos.push(a.x, yBottom, a.z, b.x, yBottom, b.z, b.x, b.h, b.z);
+    pos.push(a.x, yBottom, a.z, b.x, b.h, b.z, a.x, a.h, a.z);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  kit.add('roofGlass', g, { shadow: false });
+  const len = Math.hypot(pts[N].x - pts[0].x, pts[N].z - pts[0].z);
+  const mullions = Math.round(len / m(15));
+  for (let k = 0; k <= mullions; k++) {
+    const i = Math.round((k / mullions) * N);
+    const p = pts[i];
+    kit.box('iron', p.x - 0.12, yBottom, p.z - 0.12, p.x + 0.12, p.h, p.z + 0.12, { collide: false });
+  }
+  for (let yy = yStrut + m(8); yy < yStrut + m(60); yy += m(8)) {
+    for (let i = 0; i < N; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (a.h > yy && b.h > yy) kit.box('ironLight', Math.min(a.x, b.x) - 0.05, yy - 0.05, Math.min(a.z, b.z) - 0.05, Math.max(a.x, b.x) + 0.05, yy + 0.05, Math.max(a.z, b.z) + 0.05, { collide: false });
+    }
+  }
+  void quality;
+}
+
+function stairOpening(kit, zc, y, oA, oB) {
+  // Railing around the stair well with a gate at the concourse (west) end
+  // and two tall train indicators beside it (F3; Whippany indicator, E22).
+  const z0 = m(zc - PS.halfWidth - 0.6), z1 = m(zc + PS.halfWidth + 0.6);
+  const rail = 1.07;
+  const xa = m(oA), xb = m(oB);
+  for (const zz of [z0, z1]) {
+    kit.box('iron', xa, y + rail - 0.05, zz - 0.04, xb, y + rail + 0.03, zz + 0.04, { collide: false });
+    for (let x = xa; x <= xb; x += 0.15) kit.box('iron', x - 0.012, y, zz - 0.012, x + 0.012, y + rail, zz + 0.012, { collide: false });
+    kit.walk.addWall(xa, zz, xb, zz, y - 0.5, y + rail, 'stair railing');
+  }
+  kit.box('iron', xa - 0.05, y, z0, xa + 0.05, y + rail, z1, { collide: false });
+  kit.walk.addWall(xa, z0, xa, z1, y - 0.5, y + rail, 'stair railing');
+  // Gate posts and the open gate leaves.
+  for (const zz of [z0, z1]) {
+    kit.box('iron', xb - 0.08, y, zz - 0.08, xb + 0.08, y + 1.6, zz + 0.08, { collide: false });
+  }
+  // Indicators: tall iron posts with a board on top.
+  for (const zz of [z0 - 0.9, z1 + 0.9]) {
+    kit.box('iron', xb + 0.4, y, zz - 0.18, xb + 0.76, y + 4.2, zz + 0.18, { name: 'indicator post' });
+    kit.box('signBoard', xb + 0.25, y + 4.2, zz - 0.75, xb + 0.9, y + 5.6, zz + 0.75, { collide: false });
+    kit.box('clockFace', xb + 0.9, y + 4.4, zz - 0.55, xb + 0.92, y + 5.35, zz + 0.55, { collide: false });
+    kit.box('iron', xb + 0.2, y + 5.6, zz - 0.85, xb + 0.95, y + 5.8, zz + 0.85, { collide: false });
+  }
+  kit.stairWells = kit.stairWells || [];
+  kit.stairWells.push(zc);
+}
+
+// Painted steel sheathing over the main arch trusses and along the groins,
+// as ribbons that follow the roof surface just beneath the glass (F2 shows
+// these solid bands; widths estimated, E07).
+function ribbon(kit, a, b, halfWidth, n = 96) {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const l = Math.hypot(dx, dz);
+  const nx = -dz / l, nz = dx / l;
+  const across = [-1, -0.5, 0, 0.5, 1];
+  const rows = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const row = [];
+    for (const f of across) {
+      const x = a.x + dx * t + nx * f * halfWidth, z = a.z + dz * t + nz * f * halfWidth;
+      const h = G.roofHeight(x, z);
+      row.push(h === null ? null : [x, h - 0.04, z]);
+    }
+    rows.push(row);
+  }
+  const pos = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j + 1 < across.length; j++) {
+      const p = rows[i][j], q = rows[i][j + 1], r = rows[i + 1][j], s = rows[i + 1][j + 1];
+      if (!p || !q || !r || !s) continue;
+      pos.push(...p, ...r, ...q, ...q, ...r, ...s);
+    }
+  }
+  if (!pos.length) return;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  kit.add('sheathing', g);
+}
+
+function sheathing(kit) {
+  const rib = m(4.5);
+  for (const x of [G.XWALL, G.XE, G.XW]) ribbon(kit, { x, z: G.MAIN_Z[0] }, { x, z: G.MAIN_Z[3] }, rib);
+  for (const z of G.MAIN_Z) ribbon(kit, { x: G.XE, z }, { x: G.XW, z }, rib);
+  for (const z of [G.MAIN_Z[1], G.MAIN_Z[2]]) ribbon(kit, { x: G.XWALL, z }, { x: G.XE, z }, rib);
+  for (const b of G.BARRELS) {
+    ribbon(kit, { x: G.XE, z: b.z0 }, { x: G.XW, z: b.z1 }, G.GROIN_HALF, 120);
+    ribbon(kit, { x: G.XE, z: b.z1 }, { x: G.XW, z: b.z0 }, G.GROIN_HALF, 120);
+  }
+}

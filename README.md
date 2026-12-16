@@ -1,0 +1,72 @@
+# Penn Station Resurrected
+
+Walk freely through a full-scale reconstruction of McKim, Mead & White's
+Pennsylvania Station in New York, as it stood when it opened in 1910. The
+station was demolished from 1963. This project rebuilds it in the browser from
+the 1910 drawings, engineering papers and photographs, so that anyone can
+enter from Seventh Avenue, cross the arcade and the great waiting room, and
+stand under the glass and steel of the concourse.
+
+It runs in any modern browser with WebGL 2: no installation or login.
+
+## What is modeled
+
+- Seventh Avenue, the Doric colonnade and the main entrance.
+- The vestibule and the shopping arcade, the loggia and the grand stairway.
+- The general waiting room with its Corinthian columns, coffered vault and
+  lunette windows, the two sub-waiting rooms and the passage west.
+- The concourse: the three east–west glass barrels crossed by the north–south
+  barrel, the double-latticed columns branching into cantilever arch trusses,
+  the groin trusses, the lower roofs and glazed end walls, the platform stairs
+  with their gates and indicators.
+- The track level: platforms, tracks, the exit-concourse bridge and a train.
+- The sun and sky for the real time in New York, adjustable; lamps at dusk.
+
+Dimensions and levels come from primary sources: the Pennsylvania Railroad's
+1910 description of the station and the papers and plates in *Transactions
+of the American Society of Civil Engineers*, volume 69 (1910). Every estimate
+is recorded with its basis in the [evidence register](docs/evidence.md); the
+[source guide](docs/sources.md) lists the documents. Archival photographs
+are used only for comparison: everything in the scene is modeled geometry
+with procedural materials.
+
+## Controls
+
+- Keyboard and mouse: click to look around, `W` `A` `S` `D` or the arrow
+  keys to walk, `Shift` to hurry, `Esc` for the menu, `H` to hide everything.
+- Touch: the left thumb walks, the right thumb looks.
+
+## Building and running
+
+Nix is the only requirement.
+
+```sh
+./build          # nix build: the static site lands in ./result
+./run            # build, then serve at http://127.0.0.1:8410/penn_station_resurrected/
+./test           # build, unit tests, then headless Chromium checks
+./test --unit    # unit tests only
+```
+
+The browser checks serve the build at the GitHub Pages project subpath, render
+every named viewpoint to `artifacts/screenshots/`, walk the whole route from
+Seventh Avenue to a platform with the keyboard, and drive mouse and touch
+input. Set `PENN_GPU=gl` to render with the GPU instead of SwiftShader, and
+`PENN_ONLY=shots` to render the viewpoints only.
+
+## Layout
+
+- `site/` is the static site. `site/js/core/` holds the pure, tested core
+  (walking and collision, sun position, New York and station time).
+  `site/js/world/` builds the station; `plan.js` holds every dimension with
+  its source.
+- `tests/` holds the unit tests, a minimal static server and a small Chrome
+  DevTools Protocol driver.
+- `docs/` holds the evidence register and the source guide.
+
+## Credits and rights
+
+Code is by the project's contributors. [three.js](https://threejs.org) (MIT
+license) renders the scene; its license ships in `vendor/three/LICENSE`.
+Comparison photographs: Detroit Publishing Company, Library of Congress
+Prints and Photographs Division, no known restrictions on publication; none
+are distributed with the site.

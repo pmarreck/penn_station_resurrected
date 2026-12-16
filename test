@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# The one complete test entry point: build the site with Nix, run the unit
+# tests against the built files, then drive the real page in headless
+# Chromium (rendering, screenshots, keyboard and touch walking).
+#   ./test            everything
+#   ./test --unit     unit tests only (focused loop while editing)
+set -u -o pipefail
+cd "$(dirname "$0")" || exit 1
+
+started=$(date +%s)
+./build || { echo "test: build failed" >&2; exit 1; }
+site="$(readlink -f result)"
+export SITE_DIR="$site"
+status=0
+
+echo "== unit tests"
+nix shell .#test-tools -c node --import ./tests/support/three-resolve.mjs \
+  --test --test-reporter=dot 'tests/unit/**/*.test.mjs' || status=1
+
+if [ "${1:-}" != "--unit" ]; then
+  echo "== browser"
+  nix shell .#test-tools -c node tests/browser/run.mjs || status=1
+fi
+
+echo "test: $([ $status -eq 0 ] && echo passed || echo FAILED) in $(( $(date +%s) - started ))s (wall clock, informational)"
+exit $status

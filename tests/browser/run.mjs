@@ -1,0 +1,171 @@
+// Browser checks against the built site, served at the GitHub Pages project
+// subpath: the page loads without errors or missing files, renders every
+// viewpoint, and a visitor can walk the whole first route with the keyboard,
+// look with the mouse, and walk and look with touch.
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import { startServer } from '../support/serve.mjs';
+import { launchChromium } from '../support/cdp.mjs';
+
+const SITE = process.env.SITE_DIR;
+const OUT = path.resolve(process.env.SHOT_DIR || 'artifacts/screenshots');
+const WIDTH = 1280, HEIGHT = 800;
+const results = [];
+
+async function check(name, fn) {
+  // PENN_ONLY=shots renders the viewpoints only, for visual iteration.
+  if (process.env.PENN_ONLY === 'shots' && !/builds|viewpoint/.test(name)) return;
+  const t0 = Date.now();
+  try {
+    await fn();
+    results.push({ name, ok: true, ms: Date.now() - t0 });
+    console.log(`  ok  ${name}`);
+  } catch (e) {
+    results.push({ name, ok: false, error: e });
+    console.log(`  FAIL ${name}\n       ${String(e.stack || e).split('\n').slice(0, 6).join('\n       ')}`);
+  }
+}
+
+const KEY = { w: ['w', 'KeyW', 87] };
+
+async function main() {
+  await fs.mkdir(OUT, { recursive: true });
+  const server = await startServer(SITE, 0);
+  const chrome = await launchChromium({ width: WIDTH, height: HEIGHT });
+  let page;
+  try {
+    page = await chrome.newPage();
+    await page.init();
+    // A fixed summer afternoon so screenshots are comparable between runs.
+    const query = '?test&quality=' + (process.env.PENN_QUALITY || 'medium') + '&t=' + (process.env.PENN_TIME || '2026-06-21T20:00:00Z') + '&view=street';
+    await page.goto(server.url + query);
+
+    await check('page builds the station without errors', async () => {
+      await page.waitFor('window.__penn && (window.__penn.ready || window.__penn.errors.length > 0)', { timeoutMs: 240000, intervalMs: 250 });
+      const errors = await page.eval('window.__penn.errors');
+      assert.deepEqual(errors, [], 'page errors');
+      assert.deepEqual(page.exceptions, [], 'uncaught exceptions');
+      const failed = page.failedRequests.filter((r) => !String(r.url || '').endsWith('favicon.ico'));
+      assert.deepEqual(failed, [], 'failed requests (missing files or paths outside the project subpath)');
+      const outside = server.requests.filter((p) => !p.startsWith('/penn_station_resurrected/') && p !== '/favicon.ico');
+      assert.deepEqual(outside, [], 'requests outside the project subpath');
+      const stats = await page.eval('window.__penn.stats');
+      console.log(`       build ${Math.round(await page.eval('window.__penn.buildMs'))} ms, ${stats.triangles} triangles, ${stats.calls} draw calls, ${stats.steelBars} steel members`);
+    });
+
+    await page.eval('window.__penn.enter()');
+
+    await check('every viewpoint renders a non-blank image', async () => {
+      const names = await page.eval('window.__penn.viewpoints()');
+      for (const name of names) {
+        await page.eval(`window.__penn.view(${JSON.stringify(name)})`);
+        const file = await page.screenshot(path.join(OUT, `${name}.png`));
+        const stat = await fs.stat(file);
+        assert.ok(stat.size > 20000, `${name} screenshot is suspiciously small (${stat.size} bytes)`);
+      }
+      const spread = await page.eval(`(() => {
+        const c = document.querySelector('#stage canvas');
+        const g = c.getContext('webgl2');
+        const w = g.drawingBufferWidth, h = g.drawingBufferHeight;
+        const px = new Uint8Array(4 * 64);
+        let lo = 255, hi = 0;
+        for (let i = 0; i < 64; i++) {
+          g.readPixels(Math.floor((i % 8 + 0.5) * w / 8), Math.floor((Math.floor(i / 8) + 0.5) * h / 8), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px.subarray(i * 4));
+          const l = px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2];
+          lo = Math.min(lo, l); hi = Math.max(hi, l);
+        }
+        return hi - lo;
+      })()`);
+      assert.ok(spread > 40, `last view has too little contrast (${spread})`);
+    });
+
+    await check('keyboard: W walks forward along the arcade', async () => {
+      const a = await page.eval('window.__penn.view("arcade")');
+      await page.key('keyDown', ...KEY.w);
+      const b = await page.eval('window.__penn.advance(2)');
+      await page.key('keyUp', ...KEY.w);
+      await page.eval('window.__penn.advance(0.5)');
+      const moved = b.x - a.x;
+      assert.ok(moved > 1.5 && moved < 3.5, `moved ${moved} m in 2 s`);
+      assert.equal(b.floor, 'arcade');
+    });
+
+    await check('route: walk continuously from Seventh Avenue to the platform', async () => {
+      // Waypoints in meters (plan feet x 0.3048), each reachable in a straight
+      // line from the previous one.
+      const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
+      const route = [
+        ft(-30, -20), ft(-5, -5), ft(30, 0), ft(150, 0), ft(300, 0), ft(318, 0), ft(380, 0), ft(450, 0),
+        ft(520, 0), ft(545, -12), ft(575, -12), ft(575, 0), ft(560, 0), ft(540, 0), ft(512, 0), ft(490, 3),
+      ];
+      await page.eval('window.__penn.view("street")');
+      const floors = new Set();
+      let s = await page.eval('window.__penn.state()');
+      for (const wp of route) {
+        for (let i = 0; i < 400; i++) {
+          const dx = wp.x - s.x, dz = wp.z - s.z;
+          if (Math.hypot(dx, dz) < 0.6) break;
+          await page.eval(`window.__penn.look(${Math.atan2(-dx, -dz)}, 0, false)`);
+          await page.key('keyDown', ...KEY.w);
+          s = await page.eval('window.__penn.advance(0.25, 4, false)');
+          floors.add(s.floor);
+          if (i === 399) throw new Error(`stuck near (${s.x.toFixed(1)}, ${s.z.toFixed(1)}) on "${s.floor}" heading for (${wp.x.toFixed(1)}, ${wp.z.toFixed(1)})`);
+        }
+      }
+      await page.key('keyUp', ...KEY.w);
+      assert.ok(s.floor.startsWith('platform'), `ended on ${s.floor}`);
+      assert.ok(s.y < -13, `platform height ${s.y}`);
+      for (const want of ['arcade', 'general waiting room', 'concourse']) {
+        assert.ok([...floors].some((f) => f.startsWith(want)), `route passes through ${want}: ${[...floors].join(', ')}`);
+      }
+      await page.eval('window.__penn.render()');
+      await page.screenshot(path.join(OUT, 'route-end.png'));
+    });
+
+    await check('mouse drag turns the view', async () => {
+      await page.eval('window.__penn.view("concourse")');
+      const a = await page.eval('window.__penn.state()');
+      await page.mouse('mousePressed', 700, 400);
+      for (let x = 690; x >= 600; x -= 10) await page.mouse('mouseMoved', x, 400);
+      await page.mouse('mouseReleased', 600, 400);
+      const b = await page.eval('window.__penn.advance(0.05, 1)');
+      assert.ok(Math.abs(b.yaw - a.yaw) > 0.1, `yaw changed by ${b.yaw - a.yaw}`);
+    });
+
+    await check('touch: left thumb walks, right thumb looks', async () => {
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await page.eval('window.__penn.view("arcade")');
+      const a = await page.eval('window.__penn.state()');
+      await page.touch('touchStart', [{ x: 200, y: 600, id: 1 }]);
+      await page.touch('touchMove', [{ x: 200, y: 540, id: 1 }]);
+      const b = await page.eval('window.__penn.advance(1.5)');
+      await page.touch('touchEnd', []);
+      assert.ok(b.x - a.x > 0.8, `touch walk moved ${b.x - a.x} m`);
+      const c = await page.eval('window.__penn.state()');
+      await page.touch('touchStart', [{ x: 1000, y: 400, id: 2 }]);
+      await page.touch('touchMove', [{ x: 920, y: 380, id: 2 }]);
+      await page.touch('touchEnd', []);
+      const d = await page.eval('window.__penn.advance(0.05, 1)');
+      assert.ok(Math.abs(d.yaw - c.yaw) > 0.1, `touch look changed yaw by ${d.yaw - c.yaw}`);
+      assert.ok(d.pitch > c.pitch, 'dragging upward looks up');
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    });
+
+    await check('no errors after walking', async () => {
+      assert.deepEqual(await page.eval('window.__penn.errors'), []);
+      assert.deepEqual(page.exceptions, []);
+    });
+  } finally {
+    await chrome.close();
+    server.server.close();
+  }
+  const failed = results.filter((r) => !r.ok);
+  console.log(`browser: ${results.length - failed.length}/${results.length} passed; screenshots in ${path.relative(process.cwd(), OUT)}`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Build, then serve the site locally at the same subpath GitHub Pages uses.
+#   ./run [port]
+set -u -o pipefail
+cd "$(dirname "$0")" || exit 1
+./build || exit 1
+port="${1:-8410}"
+site="$(readlink -f result)"
+exec nix shell .#test-tools -c node tests/support/serve.mjs "$site" "$port"

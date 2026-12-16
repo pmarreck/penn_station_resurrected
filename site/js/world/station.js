@@ -1,0 +1,82 @@
+// Assembles the whole station and its walking model, and names the places a
+// visitor can go: destinations for the menu and the matched-photograph
+// viewpoints used to compare the model with the archive.
+import { WalkWorld } from '../core/walk.js';
+import { Kit } from './kit.js';
+import { makeMaterials } from './materials.js';
+import { buildStreet } from './street.js';
+import { buildArcade } from './arcade.js';
+import { buildWaitingRoom } from './waitingroom.js';
+import { buildConcourse } from './concourse.js';
+import { buildTracks } from './tracks.js';
+import { m, LEVEL } from './plan.js';
+
+// Viewpoints in plan feet; heading is the direction looked toward (degrees,
+// 0 = toward Eighth Avenue/west, 90 = uptown/north), pitch in degrees.
+export const VIEWPOINTS = {
+  street: { label: 'Seventh Avenue', x: -45, z: -55, eye: 5.3, heading: 22, pitch: 9, level: 'sidewalk' },
+  entrance: { label: 'Main entrance', x: 6, z: 0, eye: 5.3, heading: 0, pitch: 4, level: 'arcade' },
+  arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
+  loggia: { label: 'Head of the grand stairway', x: 312, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
+  waitingRoom: { label: 'General waiting room', x: 400, z: -120, eye: 5.3, heading: 90, pitch: 14, level: 'waitingRoom' },
+  stairView: { label: 'Waiting room, toward the stair', x: 455, z: 0, eye: 5.3, heading: 180, pitch: 10, level: 'waitingRoom' },
+  concourse: { label: 'Concourse', x: 640, z: -70, eye: 5.3, heading: 125, pitch: 22, level: 'concourse' },
+  concourseNorth: { label: 'Concourse, toward 33rd Street', x: 600, z: -110, eye: 5.3, heading: 95, pitch: 16, level: 'concourse' },
+  gate: { label: 'Gate to the trains', x: 566, z: 0, eye: 5.3, heading: 180, pitch: -8, level: 'concourse' },
+  platform: { label: 'Platform', x: 470, z: 2, eye: 5.3, heading: 0, pitch: 2, level: 'platform' },
+};
+
+export const DESTINATIONS = ['street', 'arcade', 'loggia', 'waitingRoom', 'concourse', 'gate', 'platform'];
+
+// Zone (lighting) for a floor name.
+export function zoneForFloor(name = '') {
+  const n = name.toLowerCase();
+  if (n.includes('avenue') || n.includes('sidewalk')) return 'street';
+  if (n.includes('colonnade') || n.includes('entrance')) return 'colonnade';
+  if (n.includes('vestibule') || n.includes('arcade')) return 'arcade';
+  if (n.includes('loggia') || n.includes('grand stair')) return 'loggia';
+  if (n.includes('general waiting') || n.includes('passage')) return 'waitingRoom';
+  if (n.includes("women's") || n.includes("men's")) return 'subRoom';
+  if (n.includes('platform') && !n.includes('stair')) return 'platform';
+  if (n.includes('stair')) return 'stairs';
+  if (n.includes('concourse')) return 'concourse';
+  return 'street';
+}
+
+export function buildStation({ quality = 'medium', onProgress = () => {} } = {}) {
+  const walk = new WalkWorld(4);
+  const materials = makeMaterials(quality);
+  const kit = new Kit(walk, materials);
+  const steps = [
+    ['Seventh Avenue', () => buildStreet(kit)],
+    ['The arcade', () => buildArcade(kit)],
+    ['The waiting room', () => buildWaitingRoom(kit)],
+    ['The concourse', () => buildConcourse(kit, quality)],
+    ['The tracks', () => buildTracks(kit, quality)],
+  ];
+  for (const [label, fn] of steps) {
+    onProgress(label);
+    fn();
+  }
+  const group = kit.build();
+  return { group, walk, materials, lamps: kit.lamps || [], stats: kit.stats };
+}
+
+// Convert a viewpoint to model meters and camera angles.
+export function viewpoint(name) {
+  const v = VIEWPOINTS[name];
+  if (!v) throw new Error(`unknown viewpoint ${name}`);
+  const heading = (v.heading * Math.PI) / 180;
+  // Heading 0 looks toward +x; the camera yaw convention looks toward -z at 0.
+  const dx = Math.cos(heading), dz = Math.sin(heading);
+  return {
+    name,
+    label: v.label,
+    x: m(v.x),
+    z: m(v.z),
+    floorY: LEVEL[v.level],
+    eye: m(v.eye),
+    yaw: Math.atan2(-dx, -dz),
+    pitch: (v.pitch * Math.PI) / 180,
+  };
+}

@@ -1,0 +1,205 @@
+// Entry point: builds the station, then walks a visitor through it.
+import * as THREE from 'three';
+import { WALKER } from './core/walk.js';
+import { SimClock } from './core/nytime.js';
+import { Controls, intentToWorld } from './ui/controls.js';
+import { Hud } from './ui/hud.js';
+import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
+import { Atmosphere } from './world/atmosphere.js';
+import { ABOUT_HTML } from './about.js';
+
+const params = new URLSearchParams(location.search);
+const TEST = params.has('test');
+const coarse = matchMedia('(pointer: coarse)').matches;
+const stored = (() => { try { return localStorage.getItem('penn.quality'); } catch { return null; } })();
+const QUALITY = ['low', 'medium', 'high'].includes(params.get('quality')) ? params.get('quality')
+  : stored || (coarse ? 'low' : 'medium');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const api = { ready: false, errors: [], frames: 0 };
+window.__penn = api;
+window.addEventListener('error', (e) => api.errors.push(String(e.message || e)));
+window.addEventListener('unhandledrejection', (e) => api.errors.push(String(e.reason)));
+
+const stage = document.getElementById('stage');
+const loading = document.getElementById('loading');
+const enterButton = document.getElementById('enter');
+
+const renderer = new THREE.WebGLRenderer({ antialias: QUALITY !== 'low', powerPreference: 'high-performance', preserveDrawingBuffer: TEST });
+const maxRatio = QUALITY === 'high' ? 2 : QUALITY === 'medium' ? 1.5 : 1;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = QUALITY === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+renderer.domElement.setAttribute('tabindex', '0');
+renderer.domElement.setAttribute('aria-label', 'The station. Use the keyboard or touch to walk.');
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 5000);
+camera.rotation.order = 'YXZ';
+
+// Time: the real instant in New York, adjustable. ?t= fixes an instant for
+// screenshots and tests.
+const clock = new SimClock();
+if (params.get('t')) {
+  const t = Date.parse(params.get('t'));
+  if (!Number.isNaN(t)) clock.shift(t - Date.now());
+}
+
+let station = null;
+let atmosphere = null;
+let hud = null;
+let controls = null;
+const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
+
+function placeAt(name) {
+  const v = viewpoint(name);
+  const f = station.walk.highestFloorAt(v.x, v.z, v.floorY + 0.5);
+  player.x = v.x;
+  player.z = v.z;
+  player.y = f ? f.y : v.floorY;
+  player.eyeY = player.y;
+  player.vx = player.vz = 0;
+  player.floorName = f ? f.floor.name : '';
+  controls.setLook(v.yaw, v.pitch);
+}
+
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+let last = performance.now();
+let running = false;
+
+function step(dt, render = true) {
+  hud.tickClock();
+  const intent = controls.update(dt);
+  const speed = intent.brisk ? WALKER.briskSpeed : WALKER.walkSpeed;
+  const target = intentToWorld(intent.forward, intent.strafe, controls.yaw, speed);
+  // Smooth acceleration: people ease into and out of a stride.
+  const k = 1 - Math.exp(-dt / 0.2);
+  player.vx += (target.dx - player.vx) * k;
+  player.vz += (target.dz - player.vz) * k;
+  if (Math.hypot(player.vx, player.vz) > 1e-4) {
+    const next = station.walk.move({ x: player.x, y: player.y, z: player.z }, player.vx * dt, player.vz * dt);
+    const moved = Math.hypot(next.x - player.x, next.z - player.z);
+    player.x = next.x; player.y = next.y; player.z = next.z;
+    if (!reducedMotion && !api.reducedMotion) player.bob += moved * 2.1;
+  }
+  const f = station.walk.floorAt(player.x, player.z, player.y, 0.05, 0.05);
+  if (f) player.floorName = f.floor.name;
+  // The eye follows stairs smoothly rather than step by step.
+  player.eyeY += (player.y - player.eyeY) * (1 - Math.exp(-dt / 0.12));
+  const bob = reducedMotion ? 0 : Math.sin(player.bob) * 0.012;
+  camera.position.set(player.x, player.eyeY + WALKER.eyeHeight + bob, player.z);
+  camera.rotation.set(controls.pitch, controls.yaw, 0);
+
+  const zone = zoneForFloor(player.floorName);
+  atmosphere.update(clock.instant(), camera.position, zone, dt, station.materials);
+  hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
+  if (render) {
+    renderer.render(scene, camera);
+    api.frames++;
+  }
+}
+
+function loop(now) {
+  if (!running) return;
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+  last = now;
+  step(dt);
+  requestAnimationFrame(loop);
+}
+
+async function start() {
+  const buildInfo = await fetch('./build-info.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  loading.textContent = 'Building the station…';
+  await new Promise((r) => setTimeout(r, 30));
+  const t0 = performance.now();
+  station = buildStation({ quality: QUALITY, onProgress: (l) => { loading.textContent = `Building: ${l}…`; } });
+  scene.add(station.group);
+  atmosphere = new Atmosphere(scene, renderer, { quality: QUALITY });
+  atmosphere.setLamps(station.lamps);
+  controls = new Controls(renderer.domElement, {
+    onToggleMenu: () => hud.toggleMenu(),
+    onToggleMap: () => {},
+    onToggleHud: () => hud.toggleHidden(),
+  });
+  hud = new Hud({
+    clock,
+    quality: QUALITY,
+    destinations: DESTINATIONS.map((name) => ({ name, label: VIEWPOINTS[name].label })),
+    buildInfo: buildInfo ? `Build ${buildInfo.revision}` : '',
+    aboutHtml: ABOUT_HTML,
+    onTeleport: (name) => placeAt(name),
+    onQuality: (q) => {
+      try { localStorage.setItem('penn.quality', q); } catch { /* private mode */ }
+      const u = new URL(location.href);
+      u.searchParams.set('quality', q);
+      location.href = u.toString();
+    },
+  });
+  if (TEST) hud.setPaused(true);
+  const startView = VIEWPOINTS[params.get('view')] ? params.get('view') : 'street';
+  placeAt(startView);
+  step(0);
+  api.buildMs = performance.now() - t0;
+  api.stats = { ...station.stats, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls };
+  loading.textContent = '';
+  enterButton.disabled = false;
+  api.ready = true;
+  if (params.has('enter')) enter();
+}
+
+function enter() {
+  document.getElementById('intro').hidden = true;
+  controls.enabled = true;
+  hud.show();
+  renderer.domElement.focus();
+  if (!TEST) {
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(loop);
+  }
+}
+enterButton.addEventListener('click', () => {
+  enter();
+  if (matchMedia('(pointer: fine)').matches) renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
+});
+
+// Test and screenshot hooks: advance simulated time deterministically.
+Object.assign(api, {
+  enter,
+  advance(seconds, steps = Math.max(1, Math.round(seconds * 60)), render = true) {
+    for (let i = 0; i < steps; i++) step(seconds / steps, render && i === steps - 1);
+    return api.state();
+  },
+  state() {
+    return {
+      x: player.x, y: player.y, z: player.z, yaw: controls.yaw, pitch: controls.pitch,
+      floor: player.floorName, zone: zoneForFloor(player.floorName),
+    };
+  },
+  view(name) { placeAt(name); step(0); return api.state(); },
+  look(yaw, pitch, render = true) { controls.setLook(yaw, pitch); if (render) step(0); },
+  setTime(iso) {
+    clock.resetToNow();
+    clock.shift(Date.parse(iso) - Date.now());
+    hud.setPaused(true);
+    step(0);
+  },
+  viewpoints: () => Object.keys(VIEWPOINTS),
+  render() { step(0); },
+});
+
+start().catch((e) => {
+  api.errors.push(String(e && e.stack || e));
+  loading.textContent = 'Sorry: the station could not be built in this browser.';
+  console.error(e);
+});
