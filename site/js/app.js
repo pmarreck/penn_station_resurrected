@@ -206,12 +206,25 @@ Object.assign(api, {
     player.y = f ? f.y : 0; player.eyeY = player.y; player.vx = player.vz = 0;
     player.floorName = f ? f.floor.name : '';
     camera.fov = spec.fov ?? 70;
+    // A view camera's rising front: keep the lens level (verticals stay
+    // vertical) and shift the frame so the horizon sits at spec.horizon (a
+    // fraction of the height from the top). fov is then the vertical angle of
+    // the full, unshifted frame centered on the horizon.
+    if (spec.horizon) {
+      const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+      camera.aspect = w / (2 * spec.horizon * h);
+      camera.setViewOffset(w, 2 * spec.horizon * h, 0, 0, w, h);
+    }
     camera.updateProjectionMatrix();
     eyeHeight = (spec.eye ?? 5.3) * ft;
     const h = (spec.heading * Math.PI) / 180;
     controls.setLook(Math.atan2(-Math.cos(h), -Math.sin(h)), (spec.pitch * Math.PI) / 180);
     step(0);
     eyeHeight = WALKER.eyeHeight;
+    if (spec.horizon) {
+      camera.clearViewOffset();
+      resize();
+    }
     return api.state();
   },
 });

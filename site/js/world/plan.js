@@ -109,6 +109,15 @@ export const WAITING_ROOM = Object.freeze({
   ionicHeight: 31,
 });
 
+// Raised ends of the waiting room (P1 street plan: stairs about 24 ft wide
+// and 40 ft long at x 395-419 ft, descending from z ±145 to ±105 ft; F1, E25).
+export const WAITING_ROOM_ENDS = Object.freeze({
+  platformEdge: 145,
+  stairFoot: 105,
+  stairX0: 395,
+  stairX1: 419,
+});
+
 // Passage between the women's and men's sub-waiting rooms (R1 p. 13; Gibbs:
 // sub-waiting rooms 56 ft high).
 export const PASSAGE = Object.freeze({

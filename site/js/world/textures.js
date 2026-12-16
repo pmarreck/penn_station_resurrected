@@ -264,3 +264,24 @@ export function graniteDrums(size = 512) {
 export function travertineDrums(size = 512) {
   return ashlar({ size, courses: 1, blocksPerCourse: 1, joint: 0.004, base: [198, 180, 148], vary: 0.08, grain: 6, pits: 0.05, seed: 13, vertical: false });
 }
+
+// Fluting for column shafts: 24 concave flutes around the circumference
+// (u wraps once around a lathe), plain fillets between them (E14).
+export function flutes(size = 512, count = 24) {
+  const n = fbm(4, 8, 17);
+  const height = new Float32Array(size * size);
+  const map = canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = (x / size) * count;
+      const f = u - Math.floor(u);
+      const inFlute = f > 0.12 && f < 0.88;
+      const t = (f - 0.12) / 0.76;
+      const depth = inFlute ? Math.sin(t * Math.PI) : 0;
+      height[y * size + x] = 1 - depth;
+      const k = (0.9 + (n(x / size, y / size) - 0.5) * 0.12) * (1 - depth * 0.12);
+      const i = (y * size + x) * 4;
+      d[i] = 198 * k; d[i + 1] = 180 * k; d[i + 2] = 148 * k; d[i + 3] = 255;
+    }
+  });
+  return { map, normalMap: normalFromHeight(height, size, 7) };
+}

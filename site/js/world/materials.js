@@ -23,6 +23,7 @@ export function makeMaterials(quality = 'medium') {
   const ball = T.ballast(Math.max(256, size / 2));
   const gDrum = T.graniteDrums(size);
   const tDrum = T.travertineDrums(size);
+  const flute = T.flutes(size);
 
   const mats = {
     // Roman travertine walls of the arcade and waiting room (R1 p. 13-14).
@@ -34,6 +35,8 @@ export function makeMaterials(quality = 'medium') {
     granite: std({ map: gran.map, normalMap: gran.normalMap, roughness: 0.7, color: 0xffffff }, 1.52),
     graniteColumn: std({ map: gDrum.map, normalMap: gDrum.normalMap, roughness: 0.7, color: 0xffffff }, 1.22),
     travertineColumn: std({ map: tDrum.map, normalMap: tDrum.normalMap, roughness: 0.8, color: 0xffffff }, 1.02),
+    // Fluted shafts use the lathe's own wrap-around UVs (see shapes.lathe).
+    travertineFluted: std({ map: flute.map, normalMap: flute.normalMap, roughness: 0.8, color: 0xffffff }, 1),
     // Waiting-room vault: plaster coffers in travertine color (Gibbs p. 255).
     coffers: std({ map: coff.map, normalMap: coff.normalMap, roughness: 0.9, color: 0xffffff }, 3.05),
     plaster: std({ color: 0xe4d6b8, roughness: 0.92 }, 2),

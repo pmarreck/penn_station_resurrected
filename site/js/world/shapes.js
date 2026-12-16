@@ -124,10 +124,14 @@ export function ellipseArch(d, a, r) {
 
 // A turned solid (column, baluster, lamp) from a profile of [radius, y]
 // pairs, placed at (x, z).
-export function lathe(kit, key, x, z, profile, segments = 32) {
+export function lathe(kit, key, x, z, profile, segments = 32, { uv = 'world', vRepeat = 1 } = {}) {
   const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(0.0001, r), y));
   const g = new THREE.LatheGeometry(pts, segments);
+  if (uv === 'keep' && vRepeat !== 1) {
+    const a = g.attributes.uv;
+    for (let i = 0; i < a.count; i++) a.setY(i, a.getY(i) * vRepeat);
+  }
   g.translate(x, 0, z);
-  kit.add(key, g);
+  kit.add(key, g, { uv });
   return g;
 }
