@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { m, FRONT, BUILDING, ARCADE, LEVEL } from './plan.js';
 import { wallWithOpenings } from './shapes.js';
 import { streetLantern } from './fixtures.js';
-import { buildFront, doricColumn } from './front.js';
+import { buildFront, doricColumn, MAIN_ENTRANCE } from './front.js';
+import { SEVENTH_AVENUE } from './frame.js';
 
 import { CURB, FAR_CURB, FAR_HOUSE_LINE, STREET_Z, buildCity } from './city.js';
 
@@ -35,7 +36,7 @@ export function buildStreet(kit) {
   kit.walk.addWall(m(FAR_HOUSE_LINE), m(STREET_Z), m(0), m(STREET_Z), -5, 20, 'street end');
 
   buildCity(kit);
-  buildFront(kit);
+  buildFront(kit, SEVENTH_AVENUE, MAIN_ENTRANCE);
   buildPavilions(kit);
   buildSideFacades(kit);
   buildStreetLamps(kit);
