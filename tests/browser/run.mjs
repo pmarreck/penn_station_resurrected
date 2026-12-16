@@ -77,7 +77,7 @@ async function main() {
     const [ex, ey] = await page.eval("(() => { const r = document.getElementById('enter').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()");
     await page.mouse('mousePressed', ex, ey);
     await page.mouse('mouseReleased', ex, ey);
-    await page.waitFor("document.getElementById('intro').hidden", { timeoutMs: 10000, intervalMs: 100 });
+    await page.waitFor("document.getElementById('intro').hidden", { timeoutMs: 120000, intervalMs: 100 });   // backstop for a hang
 
     await check('sound: the Enter click starts it, and it is audible, quiet when muted and alive to rain and people', async () => {
       const live = await page.eval('window.__penn.audio()');
@@ -340,6 +340,20 @@ async function main() {
         assert.ok(calls <= limits.calls, `${cv}: ${calls} draw calls over ${limits.calls}`);
       }
       assert.ok(r.bytes <= 3.5e6, `page loads ${r.bytes} bytes, over 3.5 MB`);
+    });
+
+    await check('sound: a browser that refuses audio still enters the walk without errors', async () => {
+      const p = await chrome.newPage();
+      await p.init();
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "for (const C of [window.AudioContext, window.webkitAudioContext]) if (C) { C.prototype.resume = () => Promise.reject(new Error('audio refused')); C.prototype.suspend = () => Promise.reject(new Error('audio refused')); }" });
+      await p.goto(server.url + '?test&quality=low&view=street');
+      await p.waitFor('window.__penn && (window.__penn.ready || window.__penn.errors.length > 0)', { timeoutMs: 240000, intervalMs: 250 });
+      const [x, y] = await p.eval("(() => { const r = document.getElementById('enter').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()");
+      await p.mouse('mousePressed', x, y);
+      await p.mouse('mouseReleased', x, y);
+      await p.waitFor("document.getElementById('intro').hidden", { timeoutMs: 120000, intervalMs: 100 });
+      await p.eval('new Promise((r) => setTimeout(r, 200))');
+      assert.deepEqual(await p.eval('window.__penn.errors'), [], 'errors when audio is refused');
     });
 
     await check('budgets: the low quality used on touch screens stays lighter', async () => {

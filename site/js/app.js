@@ -127,10 +127,12 @@ function startSound() {
     audio.setEnabled(prefs.sound);
     audio.prewarm();
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) ctx.suspend(); else if (prefs.sound) ctx.resume();
+      // A browser may refuse to start or stop audio (no device, policy);
+      // the walk goes on silently rather than raising an error.
+      if (document.hidden) ctx.suspend().catch(() => {}); else if (prefs.sound) ctx.resume().catch(() => {});
     });
   }
-  if (prefs.sound) audio.ctx.resume();
+  if (prefs.sound) audio.ctx.resume().catch(() => {});
 }
 
 function setSound(on) {

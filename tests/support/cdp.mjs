@@ -46,7 +46,7 @@ export async function launchChromium({ width = 1280, height = 800, gpu = process
   proc.stderr.on('data', (d) => { stderr += d; if (stderr.length > 20000) stderr = stderr.slice(-20000); });
   const portFile = path.join(userDataDir, 'DevToolsActivePort');
   const text = await waitFor(async () => (existsSync(portFile) ? (await fs.readFile(portFile, 'utf8')) : null), {
-    what: 'Chromium DevTools port', timeoutMs: 30000,
+    what: 'Chromium DevTools port', timeoutMs: 180000,   // a backstop for a hung start, not a speed check
   }).catch((e) => { proc.kill('SIGKILL'); throw new Error(`${e.message}\n${stderr}`); });
   const [port, wsPath] = text.trim().split('\n');
   const browser = new CDP(`ws://127.0.0.1:${port}${wsPath}`);
