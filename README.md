@@ -44,6 +44,13 @@ with procedural materials.
   `M` for the plan, `P` to turn museum
   placards off or on, `H` to hide everything.
 - On touch the left thumb walks and the right thumb looks. Tap the time to change it or the weather.
+- Choose a destination under **Go to**, or tap a floor on the plan. Copy the
+  address to share that spot. Back and Forward revisit your selections.
+  Walking around keeps the last selected spot bookmarked. All destinations
+  share a preview of the concourse at dusk.
+- The time control follows modern New York. During daylight saving time,
+  the toolbar also shows station time, one hour earlier. The railroad clocks
+  and trains keep Eastern Standard Time year-round, as they did in 1910.
 - Hold `F` or Stories for directions to nearby placards. Across Seventh Avenue, press `C` or tap the clock prompt to look up. Repeat to return.
 - Open the time menu and choose Arrival or Last call to watch a train on platform 6. These controls set the simulation time. The timetable and calls are imagined. Spoken calls require a local English system voice.
 - Sound starts when you enter. The menu lets you mute sound, conversation or music separately, or turn off the

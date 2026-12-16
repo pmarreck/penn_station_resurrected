@@ -20,6 +20,8 @@ export async function photographed(chrome,url,out,walkRoute,limits) {
   const read = expr => p.eval('window.__penn.'+expr);
   assert.deepEqual(await read('errors'),[]);
   assert.equal(await read('bulbs'),'11:43');
+  const times = () => p.eval('[document.getElementById("ny-time").innerText,document.getElementById("station-time").hidden,document.getElementById("station-time").innerText]');
+  assert.deepEqual(await times(), ['Ⅱ 12:43 PM EDT',false,'Station 11:43 AM EST']);
   assert.equal(await read('stats.clocks'),11);
   assert.equal(await p.eval('document.getElementById("era").value'),'1962');
   for(const v of ['clockHall','counter','souvenirs','stairRide','incoming','capitals','descent','stairView','crossRail']) {
@@ -30,6 +32,12 @@ export async function photographed(chrome,url,out,walkRoute,limits) {
   }
   await read('setTime("2026-04-24T17:00:00Z")');
   assert.equal(await read('bulbs'),'12:00');
+  await read('setTime("2026-06-21T19:00:00Z")');
+  assert.equal(await read('bulbs'),' 2:00');
+  assert.deepEqual(await times(), ['Ⅱ 3:00 PM EDT',false,'Station 2:00 PM EST']);
+  await read('setTime("2026-12-16T20:00:00Z")');
+  assert.deepEqual(await times(), ['Ⅱ 3:00 PM EST',true,'']);
+  await read('setTime("2026-04-24T17:00:00Z")');
   await incoming(p,walkRoute);
   const advance = t=>read('advance('+t+','+(t*16)+',false)');
   const pause = ()=>p.eval('document.getElementById("time-pause").click()');

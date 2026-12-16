@@ -1,5 +1,6 @@
 // The minimal interface: a place name that fades, a corner menu with time,
 // quality and destinations, and the about panel. Everything can be hidden.
+import { destination } from './navigation.js';
 import { watchIn } from '../core/services.js';
 import { newYorkParts, stationClock } from '../core/nytime.js';
 
@@ -12,7 +13,7 @@ function fmt12(h, m) {
 }
 
 export class Hud {
-  constructor({ clock, onTeleport, onQuality, onWeather, destinations, quality, buildInfo, aboutHtml }) {
+  constructor({ clock, onTeleport, onTime, onQuality, onWeather, destinations, quality, buildInfo, aboutHtml }) {
     this.clock = clock;
     this.onTeleport = onTeleport;
     this.hidden = false;
@@ -37,7 +38,7 @@ export class Hud {
         clock.shift(1000 * watchIn(seconds, arrival));
         this.setPaused(false);
         this.toggleMenu(false);
-        onTeleport(arrival ? 'platform' : 'locomotive');
+        onTeleport(arrival ? 'platform' : 'locomotive', clock.instant());
       });
     }
 
@@ -45,6 +46,8 @@ export class Hud {
     $('menu-close').addEventListener('click', () => this.toggleMenu(false));
     $('time-now').addEventListener('click', () => {
       this.clock.resetToNow();
+      onTime(null);
+      this.refreshLinks();
       this.setPaused(false);
     });
     $('time-pause').addEventListener('click', () => this.setPaused(!this.paused));
@@ -52,6 +55,7 @@ export class Hud {
       this.clock.setNewYorkMinutes(Number(this.slider.value));
       this.refresh();
     });
+    this.slider.addEventListener('change', () => { onTime(clock.instant()); this.refreshLinks(); });
     this.slider.addEventListener('pointerdown', () => { this.scrubbing = true; });
     const release = () => {
       if (this.scrubbing) {
@@ -64,6 +68,7 @@ export class Hud {
     for (const b of this.weatherButtons) {
       b.addEventListener('click', () => {
         onWeather(b.dataset.weather);
+        this.refreshLinks();
         this.showWeather(b.dataset.weather);
       });
     }
@@ -72,10 +77,13 @@ export class Hud {
     q.addEventListener('change', () => onQuality(q.value));
     const dest = $('destinations');
     for (const d of destinations) {
-      const b = document.createElement('button');
-      b.type = 'button';
+      const b = document.createElement('a');
+      b.dataset.view = d.name;
+      b.href = destination(d.name);
       b.textContent = d.label;
-      b.addEventListener('click', () => {
+      b.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
         this.toggleMenu(false);
         onTeleport(d.name);
       });
@@ -114,6 +122,12 @@ export class Hud {
     return now;
   }
 
+  refreshLinks() {
+    for (const link of $('destinations').querySelectorAll('a')) {
+      link.href = destination(link.dataset.view);
+    }
+  }
+
   toggleMenu(open = !this.menuOpen) {
     this.menuOpen = open;
     this.menu.hidden = !open;
@@ -122,6 +136,7 @@ export class Hud {
     if (open) {
       if (document.pointerLockElement) document.exitPointerLock();
       this.refresh();
+      this.refreshLinks();
       this.menu.scrollTop = 0;
       $('time-now').focus({ preventScroll: true });
     } else if (this.menu.contains(document.activeElement)) {
@@ -151,12 +166,15 @@ export class Hud {
     const p = newYorkParts(now);
     const c = stationClock(now);
     if (!this.scrubbing) this.slider.value = String(p.hour * 60 + p.minute);
-    $('ny-time').textContent = (this.paused ? 'Ⅱ ' : '') + fmt12(p.hour, p.minute);
+    $('ny-time').textContent = (this.paused ? 'Ⅱ ' : '') + fmt12(p.hour, p.minute) + ' ' + p.zone;
     const live = this.clock.isLive() && !this.paused;
     this.timeLabel.textContent = `${fmt12(p.hour, p.minute)} ${p.zone}${live ? ' (now)' : ''}`;
     const differs = c.hour !== p.hour;
+    const station = $('station-time');
+    station.hidden = !differs;
+    station.textContent = differs ? 'Station ' + fmt12(c.hour, c.minute) + ' EST' : '';
     this.clockNote.textContent = differs
-      ? `The station's clocks read ${fmt12(c.hour, c.minute)}. In 1910 New York kept standard time all year. Daylight saving time began in 1918.`
+      ? `Station time is ${fmt12(c.hour, c.minute)} EST. New York kept standard time all year in 1910. The walk keeps that rule even with the 1962 details.`
       : 'The station clocks keep Eastern Standard Time, as in 1910.';
   }
 }

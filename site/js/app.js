@@ -14,13 +14,13 @@ import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel, StoryFinder } from './ui/placards.js';
-import { PlanMap, levelOf, planTransform, EXIT_LEVEL_BELOW, TRACK_LEVEL_BELOW } from './ui/map.js';
+import { navigation, bindPeriod } from './ui/navigation.js';
+import { PlanMap, planTransform } from './ui/map.js';
 import { Soundscape } from './audio/soundscape.js';
 import { StepCounter } from './audio/acoustics.js';
 
 const params = new URLSearchParams(location.search);
 const late = params.get('era') === '1962';
-let lastView;
 const TEST = params.has('test');
 const coarse = matchMedia('(pointer: coarse)').matches;
 const stored = (() => { try { return localStorage.getItem('penn.quality'); } catch { return null; } })();
@@ -85,7 +85,6 @@ let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
 
 function placeAt(name) {
-  lastView = name;
   placardPanel?.leaveClock?.();
   jumped = true;
   const v = viewpoint(name, camera.aspect);
@@ -108,16 +107,6 @@ function setWeather(kind) {
   atmosphere.setWeather(kind);
   hud.showWeather(kind);
   api.weather = kind;
-}
-
-// Go to a point chosen on the plan, on the level the plan shows. Returns
-// false, and stays put, where that level has no floor.
-function goTo(x, z, level) {
-  const f = station.walk.highestFloorAt(x, z, level === 'tracks' ? TRACK_LEVEL_BELOW : level === 'exit' ? EXIT_LEVEL_BELOW : 2);
-  if (!f || levelOf(f.y) !== level) return false;
-  standAt(x, z, f);
-  planMap.toggle(false);
-  return true;
 }
 
 function standAt(x, z, f) {
@@ -309,7 +298,7 @@ async function start() {
   toggle.checked = placardPanel.enabled;
   toggle.addEventListener('change', () => placardPanel.setEnabled(toggle.checked));
   planMap = new PlanMap(document.getElementById('map'), document.getElementById('map-canvas'), station.walk, {
-    onGo: (x, z, level) => goTo(x, z, level),
+    onGo: (x, z, level) => { if (links.map(x, z, level)) planMap.toggle(false); },
     placards: () => (placardPanel.enabled ? placards : []),
   });
   document.getElementById('map-close').addEventListener('click', () => planMap.toggle(false));
@@ -352,23 +341,34 @@ async function start() {
       document.getElementById('placards-toggle').checked = placardPanel.enabled;
     },
   });
-  const era = document.getElementById("era");
-  era.value = late ? "1962" : "1910";
-  era.addEventListener("change", () => {
-    const url = new URL(location.href);
-    url.searchParams.set("era",era.value);
-    url.searchParams.set('view',lastView === 'street' || lastView === 'souvenirs' ? 'clockHall' : lastView);
-    if (!clock.isLive()) url.searchParams.set("t",clock.instant().toISOString());
-    location.href = url.toString();
+  const links = navigation({
+    walk: station.walk, camera, controls, placeAt, standAt, panel: placardPanel,
+    restoreSettings(before, after) {
+      hud.toggleMenu(false);
+      planMap.toggle(false);
+      if (before.get('t') !== after.get('t')) {
+        const ms = Date.parse(after.get('t'));
+        if (Number.isFinite(ms)) holdTime(ms);
+        else clock.resetToNow();
+        hud.setPaused(hud.paused);
+      }
+      const kind = after.get('weather');
+      setWeather(WEATHER_KINDS.includes(kind) ? kind : 'clear');
+    },
   });
+  bindPeriod(clock, late);
   hud = new Hud({
     clock,
     quality: QUALITY,
     destinations: (late ? [...DESTINATIONS,'souvenirs'] : DESTINATIONS).map((name) => ({ name, label: VIEWPOINTS[name].label })),
     buildInfo: buildInfo ? `Build ${buildInfo.revision}` : '',
     aboutHtml: ABOUT_HTML,
-    onTeleport: (name) => placeAt(name),
-    onWeather: (kind) => setWeather(kind),
+    onTeleport: links.jump,
+    onTime: time => links.setting('t', time?.toISOString() ?? null),
+    onWeather(kind) {
+      setWeather(kind);
+      links.setting('weather', kind);
+    },
     onQuality: (q) => {
       try { localStorage.setItem('penn.quality', q); } catch { /* private mode */ }
       const u = new URL(location.href);
@@ -379,8 +379,7 @@ async function start() {
   placardPanel.bindClock(camera, controls, station.clocks.seventh);
   if (TEST) hud.setPaused(true);
   setWeather(WEATHER_KINDS.includes(params.get('weather')) ? params.get('weather') : 'clear');
-  const startView = VIEWPOINTS[params.get('view')] ? params.get('view') : 'street';
-  placeAt(startView);
+  links.restore();
   step(0);
   api.buildMs = performance.now() - t0;
   api.stats = { ...station.stats, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls };

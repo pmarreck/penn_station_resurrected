@@ -3,10 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Pennsylvania Station, 1910: a walk</title>
-<meta name="description" content="Walk freely through a full-scale reconstruction of McKim, Mead &amp; White's Pennsylvania Station in New York, as it stood when it opened in 1910.">
+<title>Walk through New York’s original Penn Station</title>
+<meta name="description" content="Explore the 1910 station in 3D, from the grand staircase to the tracks. Switch to 1962 to see the clocks, shops and escalators from the photographs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pmarreck.github.io/penn_station_resurrected/">
+<meta property="og:title" content="Walk through New York’s original Penn Station">
+<meta property="og:description" content="Explore the 1910 station in 3D, from the grand staircase to the tracks. Switch to 1962 to see the clocks, shops and escalators from the photographs.">
+<meta property="og:image" content="https://pmarreck.github.io/penn_station_resurrected/concourse.jxl">
+<meta property="og:image:type" content="image/jxl">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The reconstructed concourse at dusk, with two clocks suspended beneath the vaulted glass roof.">
+<meta property="og:image" content="https://pmarreck.github.io/penn_station_resurrected/concourse.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The reconstructed concourse at dusk, with two clocks suspended beneath the vaulted glass roof.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Walk through New York’s original Penn Station">
+<meta name="twitter:description" content="Explore the 1910 station in 3D, from the grand staircase to the tracks. Switch to 1962 to see the clocks, shops and escalators from the photographs.">
+<meta name="twitter:image" content="https://pmarreck.github.io/penn_station_resurrected/concourse.webp">
+<meta name="twitter:image:alt" content="The reconstructed concourse at dusk, with two clocks suspended beneath the vaulted glass roof.">
 <meta name="theme-color" content="#1b1814">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.png" sizes="32x32" type="image/png">
+<link rel="icon" href="./favicon.svg?v=2" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="stylesheet" href="./css/app.css">
 <script type="importmap">
 {
@@ -34,7 +55,10 @@
 
 <nav id="walk-tools" aria-label="Walking controls" hidden>
   <button id="find" type="button" title="Hold to find nearby stories (F)" aria-controls="stories">Stories <kbd>F</kbd></button>
-  <button id="conditions" type="button" aria-controls="menu" aria-expanded="false" title="New York time and weather (T)"><span id="ny-time"></span> · <span id="sky-state"></span></button>
+  <button id="conditions" type="button" aria-controls="menu" aria-expanded="false" title="New York time and weather (T)">
+    <span id="ny-time"></span> · <span id="sky-state"></span>
+    <span id="station-time" hidden></span>
+  </button>
   <button id="menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
 </nav>
 <aside id="stories" class="placard" aria-label="Nearby stories" hidden></aside>
@@ -62,7 +86,7 @@
     <p class="note">Changing the period reloads the walk. Trains, street traffic and clothing remain from the opening years.</p>
   </div>
   <div class="menu-row">
-    <label for="time-slider">Time of day <span id="time-label"></span></label>
+    <label for="time-slider">New York time <span id="time-label"></span></label>
     <input id="time-slider" type="range" min="0" max="1439" step="1">
     <div class="menu-buttons">
       <button id="time-now" type="button">Now</button>

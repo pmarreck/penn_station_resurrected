@@ -1,3 +1,4 @@
+import { navigation, mapBookmark, card } from "./links.mjs";
 import { incoming, photographed } from './period.mjs';
 import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs';
 // Browser checks against the built site, served at the GitHub Pages project
@@ -389,6 +390,7 @@ async function main() {
       assert.ok(Math.hypot(s.x / 0.3048 - 640, s.z / 0.3048 + 20) < 3, `went to ${(s.x / 0.3048).toFixed(1)}, ${(s.z / 0.3048).toFixed(1)} ft`);
       assert.equal(s.zone, 'concourse');
       assert.equal(await page.eval("document.getElementById('map').hidden"), true, 'the map closes after going');
+      await mapBookmark(page, chrome);
     });
 
     await check('people: every route stays on floor, people walk on the floor, and the switch hides them', async () => {
@@ -434,6 +436,8 @@ async function main() {
       assert.ok(r.bytes <= 3.5e6, `page loads ${r.bytes} bytes, over 3.5 MB`);
     });
 
+    await check('initial HTML exposes the preview and tab icons under the project path', () => card(page));
+    await check('destination URLs survive copying and browser history', () => navigation(chrome,server.url));
     await check('1962: clocks, arrivals and both directions on the grand stair', () => photographed(chrome,server.url,OUT,walkRoute,BUDGETS.medium));
     await check('live clock: slider, Escape, pause, resume, Now and minute changes on a phone screen', () => liveTime(chrome, server.url, OUT));
     await check('sound: a browser that refuses audio still enters the walk without errors', async () => {
