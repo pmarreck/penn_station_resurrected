@@ -85,7 +85,9 @@ export function makeMaterials(quality = 'medium') {
     // Exterior windows with a dim interior behind: dark, faintly reflective.
     facadeGlass: std({ color: 0x1c1f22, roughness: 0.12, metalness: 0.6 }, 1),
     shopGlass: new THREE.MeshStandardMaterial({ color: 0x9fb0b0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false }),
-    shopInterior: std({ color: 0x6b5a44, roughness: 0.9, emissive: 0x5a3a1c, emissiveIntensity: 0.4 }, 1),
+    // Lit rooms seen through glass: shops, restaurants, offices (2016815387
+    // shows the arcade shops bright behind their windows).
+    shopInterior: std({ color: 0xcbb894, roughness: 0.9, emissive: 0x6a4a28, emissiveIntensity: 0.3 }, 1),
     brick: std({ color: 0x7a4a3a, roughness: 0.95 }, 1),
     tunnelDark: std({ color: 0x0b0a09, roughness: 1 }, 1),
     lampGlobe: new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.4 }),
