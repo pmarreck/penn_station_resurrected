@@ -31,7 +31,10 @@ const KEY = { w: ['w', 'KeyW', 87] };
 
 async function main() {
   await fs.mkdir(OUT, { recursive: true });
-  const server = await startServer(SITE, 0);
+  // PENN_URL checks a deployed site (for example the public Pages URL) with a
+  // fresh browser profile instead of the local build.
+  const remote = process.env.PENN_URL;
+  const server = remote ? { url: remote, requests: [], server: { close() {} } } : await startServer(SITE, 0);
   const chrome = await launchChromium({ width: WIDTH, height: HEIGHT });
   let page;
   try {
@@ -49,6 +52,11 @@ async function main() {
       const failed = page.failedRequests.filter((r) => !String(r.url || '').endsWith('favicon.ico'));
       assert.deepEqual(failed, [], 'failed requests (missing files or paths outside the project subpath)');
       const outside = server.requests.filter((p) => !p.startsWith('/penn_station_resurrected/') && p !== '/favicon.ico');
+      if (remote) {
+        const urls = await page.eval('performance.getEntriesByType("resource").map((e) => e.name)');
+        const off = urls.filter((u) => !u.startsWith(remote));
+        assert.deepEqual(off, [], 'resources loaded from outside the site');
+      }
       assert.deepEqual(outside, [], 'requests outside the project subpath');
       const stats = await page.eval('window.__penn.stats');
       console.log(`       build ${Math.round(await page.eval('window.__penn.buildMs'))} ms, ${stats.triangles} triangles, ${stats.calls} draw calls, ${stats.steelBars} steel members`);
