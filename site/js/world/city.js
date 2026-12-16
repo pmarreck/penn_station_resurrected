@@ -76,25 +76,19 @@ export function buildCity(kit) {
 // only. `u` runs along the line (axis `along`) from u0 to u1, in feet; the
 // fronts stand at `line` on the other axis and face its `face` direction.
 // Returns the next seed, so the rows vary as they continue.
-function rowOfFronts(kit, { along, line, face, u0, u1, seed }) {
-  // Window insets are too shallow to cast a shadow worth drawing.
-  const box = (key, ua, ub, n0, n1, y0, y1, shadow = true) => (along === 'z'
-    ? kit.box(key, Math.min(n0, n1), y0, ua, Math.max(n0, n1), y1, ub, { collide: false, shadow })
-    : kit.box(key, ua, y0, Math.min(n0, n1), ub, y1, Math.max(n0, n1), { collide: false, shadow }));
+export function rowOfFronts(kit, { along, line, face, u0, u1, seed }) {
+  const box = (key, ua, ub, n0, n1, y0, y1) => (along === 'z'
+    ? kit.box(key, Math.min(n0, n1), y0, ua, Math.max(n0, n1), y1, ub, { collide: false })
+    : kit.box(key, ua, y0, Math.min(n0, n1), ub, y1, Math.max(n0, n1), { collide: false }));
   const f = m(line);
   let u = u0, i = seed;
   while (u1 - u > 1) {
     const w = Math.min(25 + ((i * 37) % 3) * 12.5, u1 - u);
     const stories = 4 + ((i * 7) % 3);
     const h = stories * 13 + 6;
-    box(i % 2 ? 'brick' : 'travertineDark', m(u), m(u + w), f - face * m(ROW), f, 0, m(h));
+    // The windows are in the material, a story and two bays to a tile.
+    box(i % 2 ? 'cityBrick' : 'cityStone', m(u), m(u + w), f - face * m(ROW), f, 0, m(h));
     box('granite', m(u), m(u + w), f, f + face * 0.5, m(h - 2), m(h));   // cornice
-    // Window reveals as dark insets.
-    for (let s = 0; s < stories; s++) {
-      for (let wu = u + 4; wu + 4 < u + w; wu += 6.25) {
-        box('tunnelDark', m(wu), m(wu + 3.2), f - face * 0.08, f + face * 0.02, m(s * 13 + 4), m(s * 13 + 10), false);
-      }
-    }
     u += w;
     i++;
   }
@@ -103,7 +97,7 @@ function rowOfFronts(kit, { along, line, face, u0, u1, seed }) {
 
 // The roadways of 31st and 33rd Streets beside the station, in feet of z.
 export const SIDE_ROADWAYS = Object.freeze([CROSS_STREETS[0], CROSS_STREETS[2]].map((c) => [c.z0 + WALK, c.z1 - WALK]));
-const SIDE_END = 800;     // ft, past the Eighth Avenue front
+const SIDE_END = 830;     // ft, to the Eighth Avenue curb
 
 // 31st and 33rd Streets along the station from Seventh Avenue to Eighth: the
 // station's sidewalk (its setback inside the street line and the street's

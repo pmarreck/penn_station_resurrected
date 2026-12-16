@@ -8,6 +8,7 @@ import { streetLantern } from './fixtures.js';
 import { buildFront, doricColumn, MAIN_ENTRANCE } from './front.js';
 import { SEVENTH_AVENUE } from './frame.js';
 import { buildSides } from './sides.js';
+import { buildEighthAvenue } from './eighth.js';
 import { CURB, FAR_CURB, FAR_HOUSE_LINE, STREET_Z, SIDE_ROADWAYS, outside, buildCity, buildSideStreets } from './city.js';
 
 export function buildStreet(kit) {
@@ -39,6 +40,7 @@ export function buildStreet(kit) {
 
   buildCity(kit);
   buildSideStreets(kit, streetLantern);
+  buildEighthAvenue(kit);
   buildFront(kit, SEVENTH_AVENUE, MAIN_ENTRANCE);
   buildPavilions(kit);
   buildSides(kit);

@@ -385,3 +385,28 @@ export function vaultUnderside(size = 256) {
   });
   return { map, emissiveMap: glow };
 }
+
+// A plain city front, one story high and two window bays wide: wall with a
+// little weathering, and two windows with light frames and dark glass. Laid
+// in world units over the massing of the buildings around the station, so
+// windows run across every face without a box for each (E19).
+export function cityFront(size, wall) {
+  const [wr, wg, wb] = wall;
+  return canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const u = x / size, v = y / size;
+        const i = (y * size + x) * 4;
+        const bay = (u * 2) % 1;                       // position within a window bay
+        const inFrame = Math.abs(bay - 0.5) < 0.2 && v > 0.26 && v < 0.8;
+        const inGlass = Math.abs(bay - 0.5) < 0.16 && v > 0.3 && v < 0.77;
+        const n = 0.92 + 0.08 * Math.sin(x * 12.9898 + y * 78.233) * Math.sin(x * 0.7 + y * 1.3);
+        let r = wr * n, g = wg * n, b = wb * n;
+        if (inFrame) { r = 196; g = 190; b = 178; }
+        if (inGlass) { r = 34; g = 38; b = 44; }
+        if (v > 0.94) { r *= 0.85; g *= 0.85; b *= 0.85; }   // the floor line
+        d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+      }
+    }
+  });
+}

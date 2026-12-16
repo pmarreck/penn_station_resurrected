@@ -95,6 +95,10 @@ export function makeMaterials(quality = 'medium') {
     // shows the arcade shops bright behind their windows).
     shopInterior: std({ color: 0xcbb894, roughness: 0.9, emissive: 0x6a4a28, emissiveIntensity: 0.3 }, 1),
     brick: std({ color: 0x7a4a3a, roughness: 0.95 }, 1),
+    // The fronts around the station: one tile is a story (13 ft) and two window
+    // bays, laid in world units (city.js).
+    cityBrick: std({ map: T.cityFront(256, [122, 74, 58]), roughness: 0.95 }, 3.96),
+    cityStone: std({ map: T.cityFront(256, [196, 184, 160]), roughness: 0.9 }, 3.96),
     tunnelDark: std({ color: 0x0b0a09, roughness: 1 }, 1),
     lampGlobe: new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.4 }),
     clockFace: std({ color: 0xf2ecdd, roughness: 0.6 }, 1),
