@@ -113,6 +113,8 @@ The project's original code and model are available under the
 [MIT License](LICENSE). Third-party materials retain their own terms.
 [three.js](https://threejs.org) (MIT
 license) renders the scene; its license ships in `vendor/three/LICENSE`.
+The sky adapts light scattering from [Cloud Lab](https://github.com/lovisdotio/cloud-lab)
+by Lovis Odin. Its MIT license ships in `vendor/cloud-lab/LICENSE`.
 Comparison photographs: Detroit Publishing Company, Library of Congress
 Prints and Photographs Division, no known restrictions on publication; none
 are distributed with the site.

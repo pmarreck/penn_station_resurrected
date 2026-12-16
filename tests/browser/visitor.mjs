@@ -230,3 +230,34 @@ export async function youngPassengers(page, original) {
     await page.eval(`__penn.setTime('${original}')`);
   }
 }
+
+export async function cloudDrift(page, original) {
+  try {
+    const [seam,motion,repeat] = await page.eval(`(() => {
+      __penn.setPeople(false);
+      __penn.setWeather('clear');
+      __penn.visit(-63,45,'sidewalk');
+      __penn.look(1.05,.86);
+      const sky = document.querySelector('#stage canvas');
+      const c = document.createElement('canvas');
+      c.width = 96; c.height = 24;
+      const g = c.getContext('2d', {willReadFrequently:true});
+      function frame(at) {
+        __penn.setTime('2026-06-21T'+at+'Z');
+        g.drawImage(sky,0,0,sky.width,sky.height*.4,0,0,96,24);
+        return g.getImageData(0,0,96,24).data;
+      }
+      const prior = frame('17:59:59.950'), start = frame('18:00:00');
+      function difference(data) {
+        let change = 0;
+        for (let i=0;i<data.length;i+=4) change += Math.abs(start[i]-data[i]);
+        return change / (96*24);
+      }
+      return [difference(prior),difference(frame('18:01:00')),difference(frame('18:00:00'))];
+    })()`);
+    console.log('       mean sky change at wrap, after one minute and on return', seam, motion, repeat);
+    assert.ok(seam < 1 && motion > 4 && repeat < 0.1);
+  } finally {
+    await page.eval(`__penn.setPeople(true); __penn.setTime('${original}')`);
+  }
+}

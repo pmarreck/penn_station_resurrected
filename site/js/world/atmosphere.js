@@ -7,6 +7,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { solarPosition, directionToModel } from '../core/sun.js';
 import { LEVEL } from './plan.js';
+import { cloudBanks } from './clouds.js';
 
 // Fade to zero at the distance of the first fixture outside the light
 // budget. At a swap both contenders are dark, even on a direct URL load.
@@ -134,6 +135,7 @@ export class Atmosphere {
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.envScene = new THREE.Scene();
     this.envSky = new Sky();
+    cloudBanks(this.sky, this.envSky, quality);
     this.envSky.scale.setScalar(100);
     this.envScene.add(this.envSky);
     this.lastEnvKey = '';
@@ -180,7 +182,7 @@ export class Atmosphere {
       if (u.cloudCoverage) {
         u.cloudCoverage.value = 0.18 + overcast * 0.8;
         u.cloudDensity.value = 0.35 + overcast * 0.6;
-        u.time.value = instant.getTime() / 1000 % 100000;
+        u.time.value = (instant.getTime() / 1000 % 1800) / 1800;
       }
     }
     // Sunlight: warm and weak near the horizon, cut by cloud.
