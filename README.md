@@ -79,6 +79,19 @@ Seventh Avenue to a platform with the keyboard, and drive mouse and touch
 input. Set `PENN_GPU=gl` to render with the GPU instead of SwiftShader, and
 `PENN_ONLY=shots` to render the viewpoints only.
 
+The browser check reports encoded and decoded resource bodies for the
+scripted walk, including the audio checks. It excludes response headers and
+the initial HTML. Both counts must stay within the project's 3.5 MB
+regression limit. The local server sends the files uncompressed. To see
+the effect of compression on Pages, run the browser checks with
+`PENN_URL=https://pmarreck.github.io/penn_station_resurrected/`.
+
+In the [waiting room at four](https://pmarreck.github.io/penn_station_resurrected/?view=waitingRoom&t=2026-06-21T20:00:00Z&weather=clear),
+watch the sunlight climb the stone as you move the time slider toward six.
+The window shapes follow the plan. The haze, reflections and colors are
+interpretations. Medium and high quality add soft shadows and a glow around
+bright lights when the graphics hardware supports multisampled HDR.
+
 ## Layout
 
 - `site/` is the static site. `site/js/core/` holds the pure, tested core

@@ -1,9 +1,10 @@
 // Wire glass and the soft pool of daylight below it (E43). These meshes
 // are batched in world coordinates. Use the same solar direction as the sky
 // and a short local clock for the water, independent of the visitor's view.
-import { CONCOURSE as C, m } from './plan.js';
+import { hallLight } from './hall-light.js';
+import { CONCOURSE as C, m, LEVEL } from './plan.js';
 
-function finish(material, key, uniforms, body) {
+function finish(material, key, uniforms, body, helpers = '') {
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
@@ -11,7 +12,7 @@ function finish(material, key, uniforms, body) {
       '#include <begin_vertex>', '#include <begin_vertex>\n vStation = position;');
     const declarations = Object.keys(uniforms).map(name =>
       'uniform ' + (uniforms[name].value?.isVector3 ? 'vec3' : 'float') + ' ' + name + ';');
-    shader.fragmentShader = ['varying vec3 vStation;', ...declarations, shader.fragmentShader].join('\n')
+    shader.fragmentShader = ['varying vec3 vStation;', ...declarations, helpers, shader.fragmentShader].join('\n')
       .replace('#include <opaque_fragment>', body + '\n#include <opaque_fragment>');
   };
 }
@@ -21,6 +22,24 @@ export function concourseLight(mats, sun) {
   const sky = { daylight, lightDirection: { value: sun }, directSky: { value: 1 } };
   const weather = { rain: { value: 0 }, snow: { value: 0 }, runoff: { value: 0 } };
   mats.roofGlass.userData.light = { ...sky, ...weather };
+  // Broad reflections of the active fixtures. Work in view space so the
+  // highlights track the lights and the observer through every threshold.
+  const glints = /* glsl */`
+    #if NUM_POINT_LIGHTS > 0
+      vec3 mirrorRay = reflect(-normalize(vViewPosition),normal);
+      for (int i=0; i<NUM_POINT_LIGHTS; i++) {
+        if (pointLights[i].color.r>0.) {
+          vec3 toLamp = pointLights[i].position+vViewPosition;
+          float distance2 = dot(toLamp,toLamp);
+          float alignment = max(0.,dot(mirrorRay,normalize(toLamp)));
+          float gloss = pow(alignment,110.)+0.08*pow(alignment,12.);
+          outgoingLight += pointLights[i].color*gloss*0.36/(36.+distance2);
+        }
+      }
+    #endif
+  `;
+  hallLight(mats,sky,finish,glints);
+  finish(mats.platform, 'platform-light', {}, 'outgoingLight *= 0.70;' + glints);
 
   finish(mats.roofGlass, 'wired-panes', { ...sky, ...weather }, /* glsl */`
     vec3 ray = normalize(vStation - cameraPosition);
@@ -98,7 +117,33 @@ export function concourseLight(mats, sun) {
     float softness = 1. - 0.15 * exp(-0.15 * dz * dz) - 0.1 * exp(-0.12 * dx * dx);
     vec2 displacement = p + lightDirection.xz * 12. - vec2(${m((C.xe + C.xw) / 2)}, 0.);
     float sun = exp(-dot(displacement, displacement) * 0.002) * directSky;
-    outgoingLight *= (0.47 + 0.53 * smoothstep(0.6, 3.6, foot))
-      * mix(0.9, skyShare * softness + 0.48 * sun, daylight);
+    outgoingLight *= (0.42 + 0.58 * smoothstep(0.55, 3.6, foot))
+      * mix(0.64,0.48*skyShare*softness+0.25*sun,daylight);
+    // Project the barrel valleys, ribs and sash through diffusing wire glass.
+    // Use the mean roof height, then feather at the boundaries of glazing.
+    vec2 center = vec2(${m((C.xe+C.xw)/2)},0.);
+    vec2 roof = p + lightDirection.xz * ((${LEVEL.concourse+m((C.springing+C.crown)/2)}-vStation.y)/max(0.12,lightDirection.y));
+    float width = ${m((C.xw-C.xe)/2)};
+    float span = abs(roof.x-center.x);
+    float crossBay = ${m(C.mainZ[3])} - abs(roof.y);
+    float end = ${m(C.xw)}-roof.x;
+    float glazed = min(min(crossBay,roof.x-${m(C.eastWallFace)}),max(end,${m(C.mainZ[2])}-abs(roof.y)));
+    float direct = daylight*smoothstep(0.2,0.95,directSky)*smoothstep(0.08,0.28,lightDirection.y);
+    float valley = min(abs(abs(roof.y)-${m(C.mainZ[2])}),crossBay);
+    float truss = min(abs(span-width),valley);
+    vec2 bars = abs(fract((roof-center)/vec2(2.98,2.91)+0.5)-0.5);
+    float wire = 0.62+0.38*smoothstep(0.,0.18,min(bars.x,bars.y));
+    float pool = direct*smoothstep(-2.5,2.,glazed)*wire*(0.22+0.78*smoothstep(0.1,1.55,truss));
+    outgoingLight += vec3(1.22,0.92,0.54)*diffuseColor.rgb*pool;
+    // A low, cool reflection of the high end lights in the polished lenses.
+    vec3 eyeRay = normalize(vStation-cameraPosition);
+    vec3 reflected = reflect(eyeRay,normalize(mix(vec3(0.,1.,0.),inverseTransformDirection(normal,viewMatrix),0.12)));
+    float d = (${m(C.mainZ[3])}-sign(eyeRay.z)*p.y)/max(abs(eyeRay.z),0.01);
+    vec3 arch = vStation+d*reflected;
+    float arc = length(vec2(arch.x-center.x,max(0.,arch.y-${LEVEL.concourse+m(C.springing)})));
+    float window = (1.-smoothstep(width-3.,width+2.,arc))*smoothstep(1.,10.,arch.y);
+    float glass = 1.-smoothstep(0.13,0.39,diffuseColor.r);
+    outgoingLight += vec3(0.45,0.66,0.89)*window*(0.3+0.74*glass)*daylight;
+    ${glints}
   `);
 }

@@ -34,7 +34,7 @@ export function makeMaterials(quality = 'medium') {
     travertine: std({ map: trav.map, normalMap: trav.normalMap, roughness: 0.82, color: 0xffffff }, 1.22),
     travertineDark: std({ map: trav.map, normalMap: trav.normalMap, roughness: 0.85, color: 0xd8cdb8 }, 1.22),
     // Floors: travertine/marble slabs, slightly polished by feet (R1 p. 14).
-    stoneFloor: std({ map: floor.map, normalMap: floor.normalMap, roughness: 0.6, color: 0xffffff }, 2.44),
+    stoneFloor: std({ map: floor.map, normalMap: floor.normalMap, roughness: 0.44, color: 0xffffff }, 2.44),
     // Milford pink granite exterior and concourse walls (R1 p. 19).
     granite: std({ map: gran.map, normalMap: gran.normalMap, roughness: 0.7, color: 0xffffff }, 1.52),
     // The same granite deep inside a porch, where the ceiling hides most of
@@ -61,8 +61,8 @@ export function makeMaterials(quality = 'medium') {
     asphalt: std({ map: asph.map, normalMap: asph.normalMap, roughness: 0.92, color: 0xffffff }, 4),
     // Structural steel, painted. Photographs show a dark finish; the color
     // is an estimate (E07).
-    iron: std({ color: 0x535958, metalness: 0.18, roughness: 0.43 }, 1),
-    ironLight: std({ color: 0x666d6a, metalness: 0.22, roughness: 0.42 }, 1),
+    iron: std({ color: 0x465055, metalness: 0.32, roughness: 0.34 }, 1),
+    ironLight: std({ color: 0x69716f, metalness: 0.36, roughness: 0.31 }, 1),
     // Wire glass skylights: diffusing, faintly green (F&O'B "skylight"; wire
     // glass per the contractors' list in HABS).
     roofGlass: new THREE.MeshStandardMaterial({
@@ -106,6 +106,8 @@ export function makeMaterials(quality = 'medium') {
     signBoard: std({ color: 0x1d1b18, roughness: 0.7 }, 1),
     sky: new THREE.MeshBasicMaterial({ color: 0x000000 }),
   };
+  // Thin sheets have only one surface. Draw both windings in one pass.
+  for (const sheet of [mats.roofGlass, mats.windowGlass, mats.interiorGlass]) sheet.forceSinglePass = true;
   mats.roofGlass.userData.repeat = 0.6;
   mats.windowGlass.userData.repeat = 1;
   mats.interiorGlass.userData.repeat = 1;

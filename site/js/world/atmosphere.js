@@ -41,7 +41,7 @@ export const ZONES = {
   loggia: { sky: 0.36, exposure: 3.8, night: 3.4, sun: 1, fill: 1 },
   waitingRoom: { sky: 0.42, exposure: 6.2, night: 3.4, sun: 1, fill: 1.15 },
   subRoom: { sky: 0.3, exposure: 4.0, night: 3.4, sun: 1, fill: 1 },
-  concourse: { sky: 0.75, exposure: 3.2, night: 4.3, sun: 0.15, fill: 1.8 },
+  concourse: { sky: 0.75, exposure: 3.2, night: 4.3, sun: 0.32, fill: 1.65 },
   stairs: { sky: 0.3, exposure: 4.0, night: 4.3, sun: 1, fill: 1, lamps: 0.6 },
   platform: { sky: 0.14, exposure: 5.0, night: 9.5, sun: 1, fill: 1, lamps: 1 },
 };
@@ -235,7 +235,7 @@ export class Atmosphere {
     const night = 1 - day;
     const lampsOn = night > 0.35 || overcast > 0.8 && day < 0.6 || this.zoneBlend.lamps > 0.3;
     const lampLevel = Math.max(this.zoneBlend.lamps, Math.min(1, Math.max(0, (night - 0.2) / 0.5)));
-    this.lampFill.intensity = lampLevel * (0.5 + 0.6 * (1 - this.zoneBlend.sky));
+    this.lampFill.intensity = lampLevel * (0.34 + 0.58 * (1 - this.zoneBlend.sky));
 
     // Exposure: the eye adapts to daylight in each place by day and to its
     // lamps by night.
@@ -261,7 +261,7 @@ export class Atmosphere {
       materials.windowGlass.emissive.setRGB(0.85 * glow, 0.88 * glow, 0.9 * glow);
       // Daylight through the concourse floor's lenses, seen from below.
       materials.vaultUnderside.emissiveIntensity = 0.04 + 0.25 * glow;
-      materials.lampGlobe.emissiveIntensity = 0.05 + 2.75 * lampLevel;
+      materials.lampGlobe.emissiveIntensity = 0.05 + 6.0 * lampLevel;
       materials.shopInterior.emissiveIntensity = 0.4 + lampLevel * 1.8;
     }
     // Nearest lamps get real lights.
@@ -280,9 +280,9 @@ export class Atmosphere {
 
     // Haze: a little in the big rooms, more outside in bad weather.
     const fogColor = new THREE.Color().setRGB(0.55 + 0.25 * day, 0.53 + 0.24 * day, 0.5 + 0.22 * day);
-    fogColor.lerp(new THREE.Color(0.05, 0.05, 0.07), night);
+    fogColor.lerp(new THREE.Color(0.025, 0.05, 0.105), night);
     this.fog.color.copy(fogColor);
-    this.fog.density = 0.0012 + 0.009 * this.zoneBlend.sky * (this.zoneBlend.fill - 1) * day + overcast * 0.0025 + (this.weather === 'snow' || this.weather === 'rain' ? 0.003 : 0);
+    this.fog.density = 0.0017 + 0.009 * this.zoneBlend.sky * (this.zoneBlend.fill - 1) * day + overcast * 0.0025 + (this.weather === 'snow' || this.weather === 'rain' ? 0.003 : 0);
 
     // Re-render the environment map when the sky changes appreciably.
     const key = `${Math.round(sp.elevation)}|${Math.round(sp.azimuth / 5)}|${this.weather}`;

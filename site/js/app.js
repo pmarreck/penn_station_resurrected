@@ -1,4 +1,5 @@
 // Entry point: builds the station, then walks a visitor through it.
+import { stationCamera } from './world/optics.js';
 import * as THREE from 'three';
 import { WALKER } from './core/walk.js';
 import { SimClock, stationClock } from './core/nytime.js';
@@ -36,7 +37,9 @@ const stage = document.getElementById('stage');
 const loading = document.getElementById('loading');
 const enterButton = document.getElementById('enter');
 
-const renderer = new THREE.WebGLRenderer({ antialias: QUALITY !== 'low', powerPreference: 'high-performance', preserveDrawingBuffer: TEST });
+// Antialias the scene once in optics.js. A second MSAA resolve on the
+// display canvas intermittently presented only its clear color in Chromium.
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: TEST });
 const maxRatio = QUALITY === 'high' ? 2 : QUALITY === 'medium' ? 1.5 : 1;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -51,6 +54,7 @@ renderer.domElement.setAttribute('aria-label', 'The station. Use the keyboard or
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 5000);
 camera.rotation.order = 'YXZ';
+const optics = stationCamera(renderer, scene, camera, QUALITY);
 
 // Time: the real instant in New York, adjustable. ?t= fixes an instant for
 // screenshots and tests.
@@ -270,7 +274,7 @@ function step(dt, render = true) {
       Math.hypot(player.x - focus.x, player.z - focus.z) > 0.1)) placardPanel.leaveClock();
   api.placard = near ? near.id : null;
   if (render) {
-    renderer.render(scene, camera);
+    optics.draw();
     api.frames++;
   }
 }
@@ -390,8 +394,8 @@ async function start() {
   // other rooms' materials here too, before turning a corner can stall
   // the walk on a new shader program.
   step(0, false);
-  await renderer.compileAsync(scene, camera);
-  renderer.render(scene, camera);
+  await optics.prepare();
+  optics.draw();
   api.frames++;
   api.buildMs = performance.now() - t0;
   api.stats = { ...station.stats, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls };

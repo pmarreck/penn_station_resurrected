@@ -208,6 +208,26 @@ export class People {
         mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
       }
     }
+    // The same instanced footprint supplies a soft contact under the coat
+    // even in diffuse light, where there is no directional shadow map.
+    const footprint = inst(new THREE.PlaneGeometry(1.32,1.86).rotateX(-Math.PI/2),count,
+      new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false,
+        vertexShader: `
+          varying vec2 offset;
+          void main() {
+            offset = 2.*uv-1.;
+            gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.);
+          }`,
+        fragmentShader: `
+          varying vec2 offset;
+          void main() {
+            float d = dot(offset,offset);
+            gl_FragColor = vec4(0.012,0.009,0.008,0.56*exp(-4.8*d)*(1.-smoothstep(0.5,1.,d)));
+          }`,
+      }));
+    footprint.castShadow = false;
+    this.mesh.footprint = footprint;
     this._m = new THREE.Matrix4();
     this.view = new THREE.Frustum();
     // Leave room for outstretched limbs and shadows cast into the frame.
@@ -335,6 +355,7 @@ export class People {
         }
         mesh.setMatrixAt(mesh.count++, m);
       };
+      put('footprint',0.012,null);
       const head = (a.woman ? 1.47 : 1.58) + bob;
       const size = a.child ? 1.14 : 1;
       if (a.child) {

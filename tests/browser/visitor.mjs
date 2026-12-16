@@ -261,3 +261,35 @@ export async function cloudDrift(page, original) {
     await page.eval(`__penn.setPeople(true); __penn.setTime('${original}')`);
   }
 }
+
+// Look straight down at a sunlit patch and shaded control on the same
+// course. Two hours later the sun is too low to reach either slab.
+export async function hallSun(page, original) {
+  try {
+    const [afternoon,later] = await page.eval(`(() => {
+      __penn.setPeople(false);
+      __penn.setWeather('clear');
+      const stage = document.querySelector('#stage canvas');
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 32;
+      const g = canvas.getContext('2d',{willReadFrequently:true});
+      return ['20','22'].map(hour => {
+        __penn.setTime('2026-06-21T'+hour+':00:00Z');
+        return [391,416].map(x => {
+          __penn.matched({x,z:58,eye:6,heading:90,pitch:-90,floorBelow:-20});
+          g.drawImage(stage,stage.width/2-100,stage.height/2-100,200,200,0,0,32,32);
+          const pixels = g.getImageData(0,0,32,32).data;
+          let red = 0;
+          for (let i=0;i<pixels.length;i+=4) red+=pixels[i];
+          return Math.round(red/1024);
+        });
+      });
+    })()`);
+    console.log('       waiting room floor, lit and shaded at 4 and 6 pm',afternoon,later);
+    assert.ok(afternoon[0]-afternoon[1]>50, JSON.stringify(afternoon));
+    assert.ok(Math.abs(later[0]-later[1])<15, JSON.stringify(later));
+    assert.ok(Math.abs(afternoon[1]-later[1])<15, JSON.stringify({afternoon,later}));
+  } finally {
+    await page.eval(`__penn.setPeople(true); __penn.setTime('${original}')`);
+  }
+}

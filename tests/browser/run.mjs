@@ -6,7 +6,7 @@ import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs
 // subpath: the page loads without errors or missing files, renders every
 // viewpoint, and a visitor can walk the whole first route with the keyboard,
 // look with the mouse, and walk and look with touch.
-import { liveTime, sightlines, threshold, glazedRoof, cloudDrift, youngPassengers, services } from './visitor.mjs';
+import { liveTime, sightlines, threshold, hallSun, glazedRoof, cloudDrift, youngPassengers, services } from './visitor.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -86,6 +86,9 @@ async function main() {
       assert.deepEqual(errors, [], 'page errors');
       assert.deepEqual(page.exceptions, [], 'uncaught exceptions');
       assert.deepEqual(page.console.filter(e => e.type === 'error'), [], 'rendering errors');
+      // The lighting pass resolves MSAA before drawing to the canvas. A second
+      // resolve there can replace frames with the clear color (Chromium GL).
+      assert.equal(await page.eval(`document.querySelector("#stage canvas").getContext("webgl2").getContextAttributes().antialias`), false);
       // Every floor belongs to a lighting and acoustic zone.
       const zones = await page.eval('window.__penn.floorZones()');
       const unzoned = Object.entries(zones).filter(([, z]) => z === null).map(([n]) => n);
@@ -354,6 +357,7 @@ async function main() {
     await check('service: gates, calls, moving trains and sound agree across time jumps', () => services(page, OUT, FIXED_TIME));
     await check('lighting: continuous reflections walking under the portico', () => threshold(page));
     await check("sun through the wire glass, diffuse light through snow", () => glazedRoof(page, FIXED_TIME));
+    await check('light from the high windows moves across the waiting room', () => hallSun(page, FIXED_TIME));
     await check("clouds follow the clock, drift across the seam and return on rewind", () => cloudDrift(page, FIXED_TIME));
     await check('stories: hold to find, release or cancel, and see the entrance clock in both directions', () => sightlines(page, OUT));
     await check('placards: each stands on a floor and appears where it stands', async () => {
@@ -439,26 +443,28 @@ async function main() {
       await page.eval('window.__penn.setPeople(true)');
     });
 
-    // Rendering and loading budgets: deterministic counts, not timings. The
-    // limits leave about 25 percent over today's figures (medium: 0.91M
-    // triangles at the gate, 97 draw calls; low: 0.51M and 73; 2.46 MB
-    // loaded, before compression).
+    // Resource Timing excludes the HTML navigation and response headers.
+    // The local test server sends identity bodies. Pages may compress them.
     await check('budgets: triangles, draw calls and page weight stay within limits', async () => {
       const r = await page.eval(`(() => {
         const views = {};
         for (const v of window.__penn.viewpoints()) { window.__penn.view(v); views[v] = window.__penn.frameStats(); }
-        const bytes = performance.getEntriesByType('resource').reduce((a, e) => a + (e.encodedBodySize || 0), 0);
-        return { views, bytes };
+        const resources = performance.getEntriesByType('resource');
+        const total = field => resources.reduce((a,e) => a + e[field], 0);
+        return { views, encoded: total('encodedBodySize'), decoded: total('decodedBodySize') };
       })()`);
       const worst = (k) => Object.entries(r.views).reduce((a, [v, s]) => (s[k] > a[1] ? [v, s[k]] : a), ['', 0]);
       const [tv, tri] = worst('triangles'), [cv, calls] = worst('calls');
-      console.log(`       heaviest: ${tri} triangles (${tv}), ${calls} draw calls (${cv}); ${(r.bytes / 1e6).toFixed(2)} MB loaded`);
+      console.log(`       heaviest: ${tri} triangles (${tv}), ${calls} draw calls (${cv})`);
+      console.log(`       subresources: ${(r.encoded / 1e6).toFixed(3)} MB encoded, ${(r.decoded / 1e6).toFixed(3)} MB decoded`);
       const limits = BUDGETS[process.env.PENN_QUALITY || 'medium'];
       if (limits) {
         assert.ok(tri <= limits.triangles, `${tv}: ${tri} triangles over ${limits.triangles}`);
         assert.ok(calls <= limits.calls, `${cv}: ${calls} draw calls over ${limits.calls}`);
       }
-      assert.ok(r.bytes <= 3.5e6, `page loads ${r.bytes} bytes, over 3.5 MB`);
+      for (const field of ['encoded', 'decoded']) {
+        assert.ok(r[field] > 0 && r[field] <= 3.5e6, `${field} subresources: ${r[field]} bytes outside 1–3,500,000`);
+      }
     });
 
     await check('initial HTML exposes the preview and tab icons under the project path', () => card(page));

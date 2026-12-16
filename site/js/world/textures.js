@@ -144,7 +144,7 @@ export function granite(size = 512) {
 
 export function stoneFloor(size = 512) {
   // Large square slabs for the waiting-room and arcade floors.
-  return ashlar({ size, courses: 2, blocksPerCourse: 2, joint: 0.003, base: [188, 177, 158], vary: 0.07, grain: 2, pits: 0.02, seed: 31 });
+  return ashlar({ size, courses: 2, blocksPerCourse: 2, joint: 0.003, base: [188, 177, 158], vary: 0.12, grain: 2, pits: 0.02, veins: 0.38, seed: 31 });
 }
 
 export function sidewalk(size = 512) {
