@@ -62,6 +62,8 @@ export function buildWaitingRoom(kit) {
   }
 
   // ---- Walls -----------------------------------------------------------
+  // The side walls stop just above the springing: the lunette windows above
+  // belong to the vault and its glass, not to the walls.
   const top = yf(spring + 1);
   // East wall: the great arch over the grand stair and doors either side.
   wallWithOpenings(kit, 'travertine', {
@@ -69,7 +71,6 @@ export function buildWaitingRoom(kit) {
     openings: [
       { u0: m(-GRAND_STAIR.halfWidth - 3), u1: m(GRAND_STAIR.halfWidth + 3), y0: y, y1: yf(W.pedestal + W.columnHeight), arch: true },
       ...[-90.6, 90.6].map((zc) => ({ u0: m(zc - 9), u1: m(zc + 9), y0: y, y1: yf(24), arch: true })),
-      ...bayZ.map((zc) => ({ u0: m(zc - r), u1: m(zc + r), y0: yf(spring), y1: yf(spring + r), arch: true })),
     ],
     name: 'waiting room east wall',
   });
@@ -80,7 +81,6 @@ export function buildWaitingRoom(kit) {
       { u0: m(-PASSAGE.halfWidth), u1: m(PASSAGE.halfWidth), y0: y, y1: yf(PASSAGE.height - 2), arch: true },
       { u0: m(-101), u1: m(-61), y0: y, y1: yf(40), arch: true },
       { u0: m(61), u1: m(101), y0: y, y1: yf(40), arch: true },
-      ...bayZ.map((zc) => ({ u0: m(zc - r), u1: m(zc + r), y0: yf(spring), y1: yf(spring + r), arch: true })),
     ],
     name: 'waiting room west wall',
   });

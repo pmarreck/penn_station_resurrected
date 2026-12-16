@@ -13,6 +13,16 @@ export function wallWithOpenings(kit, key, { axis, at, u0, u1, y0, y1, thickness
   shape.lineTo(u1, y1);
   shape.lineTo(u0, y1);
   shape.lineTo(u0, y0);
+  // Openings that cannot be cut fail here rather than leaving the wall
+  // silently solid: each must lie inside the wall, and an arch needs at least
+  // half its width in height for its semicircle.
+  const eps = 1e-6;
+  for (const o of openings) {
+    const where = `${name}: opening ${o.u0.toFixed(2)}..${o.u1.toFixed(2)} x ${o.y0.toFixed(2)}..${o.y1.toFixed(2)}`;
+    if (!(o.u1 > o.u0 && o.y1 > o.y0)) throw new Error(`${where} is empty`);
+    if (o.u0 < Math.min(u0, u1) - eps || o.u1 > Math.max(u0, u1) + eps || o.y0 < y0 - eps || o.y1 > y1 + eps) throw new Error(`${where} lies outside the wall`);
+    if (o.arch && (o.u1 - o.u0) / 2 > o.y1 - o.y0 + eps) throw new Error(`${where}: an arch this wide needs ${((o.u1 - o.u0) / 2).toFixed(2)} of height`);
+  }
   for (const o of openings) {
     const h = new THREE.Path();
     const r = (o.u1 - o.u0) / 2;

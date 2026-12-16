@@ -38,7 +38,7 @@ export function buildConcourse(kit, quality) {
   // passage is in the middle.
   const big = [-81, 81], small = [-140, -117, 117, 140];
   const doors = [-110, -100, -62, -52, 52, 62, 100, 110, -150, 150];
-  const PAV = 22, GW = 14, GTOP = 52, PTOP = 62;          // ft
+  const PAV = 24, GW = 14, GTOP = 52, PTOP = 62;          // ft
   const bigOpening = (z) => ({ u0: m(z - GW), u1: m(z + GW), y0: yf(16), y1: yf(GTOP), arch: true });
   const doorOpening = (z) => ({ u0: m(z - 3.5), u1: m(z + 3.5), y0: y, y1: yf(11), arch: false });
   wallWithOpenings(kit, 'granite', {
@@ -55,7 +55,7 @@ export function buildConcourse(kit, quality) {
     // The pavilion, standing 1 ft 3 in proud of the wall.
     wallWithOpenings(kit, 'granite', {
       axis: 'x', at: m(x0), u0: m(zc - PAV), u1: m(zc + PAV), y0: y, y1: yf(PTOP), thickness: m(1.25),
-      openings: [bigOpening(zc), ...doors.filter((z) => Math.abs(z - zc) < PAV).map(doorOpening)],
+      openings: [bigOpening(zc), ...doors.filter((z) => Math.abs(z - zc) + 3.5 <= PAV).map(doorOpening)],
       name: 'concourse east pavilion',
     });
     kit.box('granite', m(x0), yf(PTOP), m(zc - PAV - 1), m(x0 + 2.6), yf(PTOP + 2.2), m(zc + PAV + 1), { collide: false });
