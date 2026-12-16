@@ -28,6 +28,12 @@ async function check(name, fn) {
 }
 
 const KEY = { w: ['w', 'KeyW', 87] };
+// Per-quality limits at the heaviest viewpoint (see the budgets checks).
+const BUDGETS = {
+  low: { triangles: 650000, calls: 95 },
+  medium: { triangles: 1150000, calls: 120 },
+  high: { triangles: 1150000, calls: 120 },
+};
 
 async function main() {
   await fs.mkdir(OUT, { recursive: true });
@@ -244,6 +250,45 @@ async function main() {
       assert.ok(Math.hypot(s.x / 0.3048 - 640, s.z / 0.3048 + 20) < 3, `went to ${(s.x / 0.3048).toFixed(1)}, ${(s.z / 0.3048).toFixed(1)} ft`);
       assert.equal(s.zone, 'concourse');
       assert.equal(await page.eval("document.getElementById('map').hidden"), true, 'the map closes after going');
+    });
+
+    // Rendering and loading budgets: deterministic counts, not timings. The
+    // limits leave about 25 percent over today's figures (medium: 0.91M
+    // triangles at the gate, 97 draw calls; low: 0.51M and 73; 2.46 MB
+    // loaded, before compression).
+    await check('budgets: triangles, draw calls and page weight stay within limits', async () => {
+      const r = await page.eval(`(() => {
+        const views = {};
+        for (const v of window.__penn.viewpoints()) { window.__penn.view(v); views[v] = window.__penn.frameStats(); }
+        const bytes = performance.getEntriesByType('resource').reduce((a, e) => a + (e.encodedBodySize || 0), 0);
+        return { views, bytes };
+      })()`);
+      const worst = (k) => Object.entries(r.views).reduce((a, [v, s]) => (s[k] > a[1] ? [v, s[k]] : a), ['', 0]);
+      const [tv, tri] = worst('triangles'), [cv, calls] = worst('calls');
+      console.log(`       heaviest: ${tri} triangles (${tv}), ${calls} draw calls (${cv}); ${(r.bytes / 1e6).toFixed(2)} MB loaded`);
+      const limits = BUDGETS[process.env.PENN_QUALITY || 'medium'];
+      if (limits) {
+        assert.ok(tri <= limits.triangles, `${tv}: ${tri} triangles over ${limits.triangles}`);
+        assert.ok(calls <= limits.calls, `${cv}: ${calls} draw calls over ${limits.calls}`);
+      }
+      assert.ok(r.bytes <= 3.5e6, `page loads ${r.bytes} bytes, over 3.5 MB`);
+    });
+
+    await check('budgets: the low quality used on touch screens stays lighter', async () => {
+      const low = await chrome.newPage();
+      await low.init();
+      await low.goto(server.url + '?test&quality=low&view=street');
+      await low.waitFor('window.__penn && (window.__penn.ready || window.__penn.errors.length > 0)', { timeoutMs: 240000, intervalMs: 250 });
+      const s = await low.eval(`(() => {
+        let tri = 0, calls = 0;
+        for (const v of window.__penn.viewpoints()) { window.__penn.view(v); const f = window.__penn.frameStats(); tri = Math.max(tri, f.triangles); calls = Math.max(calls, f.calls); }
+        return { tri, calls, errors: window.__penn.errors };
+      })()`);
+      await low.close?.();
+      console.log(`       low quality heaviest: ${s.tri} triangles, ${s.calls} draw calls`);
+      assert.deepEqual(s.errors, []);
+      assert.ok(s.tri <= BUDGETS.low.triangles, `${s.tri} triangles over ${BUDGETS.low.triangles}`);
+      assert.ok(s.calls <= BUDGETS.low.calls, `${s.calls} draw calls over ${BUDGETS.low.calls}`);
     });
 
     await check('no errors after walking', async () => {

@@ -195,6 +195,10 @@ function step(dt, render = true) {
   camera.rotation.set(controls.pitch, controls.yaw, 0);
 
   const zone = zoneForFloor(player.floorName) ?? 'street';
+  // The track level's steel can only be seen from below the concourse floor
+  // or near the stair openings at the gates (x 534 to 558 ft).
+  const showTracks = camera.position.y < LEVEL.concourse - 1 || (camera.position.x > 155 && camera.position.x < 178);
+  for (const o of station.trackLevel) o.visible = showTracks;
   const now = clock.instant();
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
@@ -338,6 +342,22 @@ Object.assign(api, {
     step(0, render);
     return api.state();
   },
+  // Triangles per mesh, largest first, and whether each casts shadows.
+  meshStats() {
+    const out = [];
+    scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      out.push({ name: o.name || o.material?.name || o.type, triangles: Math.round(n * (o.isInstancedMesh ? o.count : 1)), shadow: o.castShadow, instanced: !!o.isInstancedMesh });
+    });
+    return out.sort((a, b) => b.triangles - a.triangles).slice(0, 25);
+  },
+  // What the last frame drew: deterministic measures of rendering cost.
+  frameStats: () => ({
+    triangles: renderer.info.render.triangles,
+    calls: renderer.info.render.calls,
+    memory: { ...renderer.info.memory },
+  }),
   // The lighting blend now, and the target for each zone.
   lighting: () => ({ ...atmosphere.zoneBlend, zones: ZONES }),
   audio: () => (audio ? { state: audio.ctx.state, zone: audio.zone, sound: prefs.sound, people: prefs.people } : null),

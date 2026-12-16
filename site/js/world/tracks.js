@@ -15,9 +15,9 @@ export function buildTracks(kit, quality) {
   const centers = platformCentersZ();
   const x0 = 330, x1 = 860;                       // modeled length, ft
   const half = TRACKS.platformWidth / 2;
-  const steel = new BarSet(kit.mat('iron'), 'track-level steel');
-  const rails = new BarSet(kit.mat('railSteel'), 'rails');
-  const ties = new BarSet(kit.mat('sleeper'), 'ties');
+  const steel = new BarSet(kit.mat('iron'), 'track-level steel', { shadow: false });
+  const rails = new BarSet(kit.mat('railSteel'), 'rails', { shadow: false, caps: true });
+  const ties = new BarSet(kit.mat('sleeper'), 'ties', { shadow: false, caps: true });
 
   // Ceiling: the underside of the concourse and waiting-room floors.
   const ceiling = yC - m(3);
@@ -74,9 +74,12 @@ export function buildTracks(kit, quality) {
   // A train standing on the north track of the central platform (E23).
   train(kit, m(centers[(centers.length - 1) / 2] + half + TRACKS.edgeToTrack), yR, m(400), m(820));
 
-  kit.object(steel.build());
-  kit.object(rails.build());
-  kit.object(ties.build());
+  // Tagged so the walk can skip drawing them while the visitor is upstairs.
+  for (const set of [steel, rails, ties]) {
+    const mesh = set.build();
+    mesh.userData.level = 'tracks';
+    kit.object(mesh);
+  }
 }
 
 // Platforms are numbered 1 to 11 from the south (31st Street) side; the

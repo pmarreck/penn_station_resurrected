@@ -10,8 +10,8 @@ const v = (x, y, z) => ({ x, y, z });
 
 export function buildConcourseSteel(kit, quality) {
   const fine = quality !== 'low';
-  const steel = new BarSet(kit.mat('iron'), 'concourse steel');
-  const grid = new BarSet(kit.mat('ironLight'), 'roof grid');
+  const steel = new BarSet(kit.mat('iron'), 'concourse steel', { shadow: false });
+  const grid = new BarSet(kit.mat('ironLight'), 'roof grid', { shadow: false });
   const y = LEVEL.concourse;
   const cap = y + m(C.headLine);
   const spring = G.SPRING;

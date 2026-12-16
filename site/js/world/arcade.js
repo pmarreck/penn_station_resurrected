@@ -89,7 +89,7 @@ export function buildArcade(kit) {
       const zl = face - s * 0.75, yl = yf(15);
       kit.bar('bronze', { x: xp, y: yl, z: face - s * 0.3 }, { x: xp, y: yl, z: zl }, 0.05, 0.05);
       for (const dx of [-0.18, 0.18]) {
-        const g = new THREE.SphereGeometry(0.13, 12, 10);
+        const g = new THREE.SphereGeometry(0.13, 8, 6);
         g.translate(xp + dx, yl - 0.12, zl);
         kit.add('lampGlobe', g, { shadow: false });
       }

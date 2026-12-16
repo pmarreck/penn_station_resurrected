@@ -264,7 +264,7 @@ export function lampStandard(kit, x, z, y) {
   kit.box('travertine', x - 0.55, y, z - 0.55, x + 0.55, y + 1.3, z + 0.55, { name: 'lamp pedestal' });
   lathe(kit, 'bronze', x, z, [[0.35, 0], [0.32, 0.2], [0.12, 0.5], [0.09, 3.2], [0.14, 3.4], [0.08, 3.6]].map(([rr, yy]) => [rr, yy + y + 1.3]), 16);
   const top = y + 1.3 + 3.6;
-  const g = new THREE.SphereGeometry(0.22, 16, 12);
+  const g = new THREE.SphereGeometry(0.22, 10, 7);
   // A center globe above four on short arms: [dx, dy, dz].
   const globes = [[0, 0.4, 0], [0.45, 0, 0], [-0.45, 0, 0], [0, 0, 0.45], [0, 0, -0.45]];
   for (const [dx, dy, dz] of globes) {

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { m } from './plan.js';
 
 function globe(kit, x, y, z, r) {
-  const g = new THREE.SphereGeometry(r, 12, 9);
+  const g = new THREE.SphereGeometry(r, 10, 6);
   g.translate(x, y, z);
   kit.add('lampGlobe', g, { shadow: false });
 }

@@ -9,9 +9,14 @@ const _m = new THREE.Matrix4();
 const _s = new THREE.Matrix4();
 
 export class BarSet {
-  constructor(material, name) {
+  // shadow: whether the members cast sun shadows. caps: keep the end faces;
+  // long thin members almost never show them, so by default they are dropped
+  // (a third of the triangles).
+  constructor(material, name, { shadow = true, caps = false } = {}) {
     this.material = material;
     this.name = name;
+    this.shadow = shadow;
+    this.caps = caps;
     this.matrices = [];
   }
   add(a, b, w, d) {
@@ -26,10 +31,16 @@ export class BarSet {
   }
   build() {
     const geo = new THREE.BoxGeometry(1, 1, 1);
+    if (!this.caps) {
+      // BoxGeometry faces run +x, -x, +y, -y, +z, -z; members lie along y.
+      const idx = Array.from(geo.index.array);
+      geo.setIndex([...idx.slice(0, 12), ...idx.slice(24)]);
+      geo.clearGroups();
+    }
     const mesh = new THREE.InstancedMesh(geo, this.material, this.matrices.length);
     this.matrices.forEach((mm, i) => mesh.setMatrixAt(i, mm));
     mesh.instanceMatrix.needsUpdate = true;
-    mesh.castShadow = true;
+    mesh.castShadow = this.shadow;
     mesh.receiveShadow = true;
     mesh.name = this.name;
     mesh.computeBoundingSphere();

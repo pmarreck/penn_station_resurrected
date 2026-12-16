@@ -65,7 +65,9 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
   }
   const group = kit.build();
   group.add(kit.clocks.build());
-  return { group, walk, materials, clocks: kit.clocks, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
+  const trackLevel = [];
+  group.traverse((o) => { if (o.userData.level === 'tracks') trackLevel.push(o); });
+  return { group, walk, materials, trackLevel, clocks: kit.clocks, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.
