@@ -8,6 +8,8 @@ import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from 
 import { Atmosphere } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { ABOUT_HTML } from './about.js';
+import { LEVEL } from './world/plan.js';
+import { resolvePlacards, nearestPlacard, PlacardPanel } from './ui/placards.js';
 
 const params = new URLSearchParams(location.search);
 const TEST = params.has('test');
@@ -53,6 +55,9 @@ if (params.get('t')) {
 let station = null;
 let atmosphere = null;
 let weather = null;
+let placards = [];
+let placardPanel = null;
+let entered = false;
 let hud = null;
 let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
@@ -74,6 +79,15 @@ function setWeather(kind) {
   atmosphere.setWeather(kind);
   hud.showWeather(kind);
   api.weather = kind;
+}
+
+function safeStorage() {
+  try {
+    localStorage.getItem('penn.placards');
+    return localStorage;
+  } catch {
+    return null;   // storage blocked: the preference lasts for this visit only
+  }
 }
 
 function resize() {
@@ -117,6 +131,9 @@ function step(dt, render = true) {
   weather.update(now.getTime() / 1000 % 3600, camera.position);
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
   hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
+  const near = entered && !hud.hidden ? nearestPlacard(placards, player.x, player.y, player.z) : null;
+  placardPanel.show(near);
+  api.placard = near ? near.id : null;
   if (render) {
     renderer.render(scene, camera);
     api.frames++;
@@ -133,6 +150,7 @@ function loop(now) {
 
 async function start() {
   const buildInfo = await fetch('./build-info.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const placardData = await fetch('./data/placards.json').then((r) => (r.ok ? r.json() : { placards: [] })).catch(() => ({ placards: [] }));
   loading.textContent = 'Building the station…';
   await new Promise((r) => setTimeout(r, 30));
   const t0 = performance.now();
@@ -141,10 +159,19 @@ async function start() {
   atmosphere = new Atmosphere(scene, renderer, { quality: QUALITY });
   atmosphere.setLamps(station.lamps);
   weather = new Weather(scene, station.materials, { quality: QUALITY });
+  placards = resolvePlacards(placardData, LEVEL, (x, z, guess) => station.walk.highestFloorAt(x, z, guess + 0.5));
+  placardPanel = new PlacardPanel(document.getElementById('placard'), { storage: TEST ? null : safeStorage() });
+  const toggle = document.getElementById('placards-toggle');
+  toggle.checked = placardPanel.enabled;
+  toggle.addEventListener('change', () => placardPanel.setEnabled(toggle.checked));
   controls = new Controls(renderer.domElement, {
     onToggleMenu: () => hud.toggleMenu(),
     onToggleMap: () => {},
     onToggleHud: () => hud.toggleHidden(),
+    onTogglePlacards: () => {
+      placardPanel.setEnabled(!placardPanel.enabled);
+      document.getElementById('placards-toggle').checked = placardPanel.enabled;
+    },
   });
   hud = new Hud({
     clock,
@@ -176,6 +203,7 @@ async function start() {
 
 function enter() {
   document.getElementById('intro').hidden = true;
+  entered = true;
   controls.enabled = true;
   hud.show();
   renderer.domElement.focus();
@@ -204,6 +232,16 @@ Object.assign(api, {
     };
   },
   view(name) { placeAt(name); step(0); return api.state(); },
+  // Stand at a spot given in feet on a named level (for placard checks).
+  visit(xFt, zFt, level, render = false) {
+    const x = xFt * 0.3048, z = zFt * 0.3048;
+    const f = station.walk.highestFloorAt(x, z, LEVEL[level] + 0.5);
+    if (!f) throw new Error(`no floor at ${xFt}, ${zFt} on ${level}`);
+    Object.assign(player, { x, z, y: f.y, eyeY: f.y, vx: 0, vz: 0, floorName: f.floor.name });
+    step(0, render);
+    return api.state();
+  },
+  placards: () => placards.map(({ id, level, at, y }) => ({ id, level, at, y })),
   look(yaw, pitch, render = true) { controls.setLook(yaw, pitch); if (render) step(0); },
   setTime(iso) {
     clock.resetToNow();

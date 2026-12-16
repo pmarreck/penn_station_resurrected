@@ -27,7 +27,7 @@
   <div id="loading" class="loading" role="status" aria-live="polite">Building the station…</div>
   <button id="enter" class="enter" type="button" disabled>Enter</button>
   <div class="help">
-    <p class="desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk · mouse to look · <kbd>Shift</kbd> to hurry · <kbd>M</kbd> map · <kbd>H</kbd> hide everything · <kbd>Esc</kbd> menu</p>
+    <p class="desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk · mouse to look · <kbd>Shift</kbd> to hurry · <kbd>M</kbd> map · <kbd>P</kbd> placards · <kbd>H</kbd> hide everything · <kbd>Esc</kbd> menu</p>
     <p class="touch">Left thumb walks, right thumb looks. Tap ☰ for the menu.</p>
   </div>
 </section>
@@ -35,6 +35,14 @@
 <button id="menu-button" class="corner-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden>☰</button>
 <div id="where" class="where" aria-live="polite" hidden></div>
 <div id="touch-hint" class="touch-hint" hidden></div>
+<aside id="placard" class="placard" aria-label="Museum placard" aria-live="polite" hidden>
+  <details open>
+    <summary class="placard-title"></summary>
+    <p class="placard-text"></p>
+    <p class="placard-note" hidden></p>
+    <p class="placard-sources"></p>
+  </details>
+</aside>
 
 <section id="menu" class="panel menu" aria-label="Settings" hidden>
   <div class="menu-row">
@@ -45,6 +53,9 @@
       <button id="time-pause" type="button" aria-pressed="false">Pause time</button>
     </div>
     <p id="clock-note" class="note"></p>
+  </div>
+  <div class="menu-row">
+    <label class="check"><input id="placards-toggle" type="checkbox" checked> Museum placards near what they describe</label>
   </div>
   <div class="menu-row">
     <span class="label" id="weather-label">Weather</span>

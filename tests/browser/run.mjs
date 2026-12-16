@@ -172,6 +172,29 @@ async function main() {
       assert.deepEqual(await page.eval('window.__penn.errors'), []);
     });
 
+    await check('placards: each stands on a floor and appears where it stands', async () => {
+      const ps = await page.eval('window.__penn.placards()');
+      assert.ok(ps.length >= 20, `only ${ps.length} placards loaded`);
+      const floating = ps.filter((p) => p.y === null).map((p) => p.id);
+      assert.deepEqual(floating, [], 'placards without a floor');
+      for (const p of ps) {
+        await page.eval(`window.__penn.visit(${p.at[0]}, ${p.at[1]}, '${p.level}')`);
+        assert.equal(await page.eval('window.__penn.placard'), p.id, `at ${p.id}`);
+        assert.equal(await page.eval("document.getElementById('placard').hidden"), false);
+      }
+      // P hides the card at a placard's own spot, and P again restores it.
+      const hiddenAfterP = async () => {
+        await page.key('keyDown', 'p', 'KeyP', 80);
+        await page.key('keyUp', 'p', 'KeyP', 80);
+        await page.eval('window.__penn.advance(0.05, 1, false)');
+        return page.eval("document.getElementById('placard').hidden");
+      };
+      await page.eval("window.__penn.visit(640, -40, 'concourse')");
+      assert.equal(await page.eval("document.getElementById('placard').hidden"), false);
+      assert.equal(await hiddenAfterP(), true, 'P hides placards');
+      assert.equal(await hiddenAfterP(), false, 'P shows placards again');
+    });
+
     await check('no errors after walking', async () => {
       assert.deepEqual(await page.eval('window.__penn.errors'), []);
       assert.deepEqual(page.exceptions, []);

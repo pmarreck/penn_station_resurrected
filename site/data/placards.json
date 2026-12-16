@@ -1,0 +1,398 @@
+{
+	"schema": 1,
+	"note": "Museum placards. Positions are in feet in the model frame (x west from the Seventh Avenue facade, z north from the 32nd Street axis); level names a floor in plan.js. Texts were checked against R1, H1 and ASCE Transactions vol. 69; see docs/evidence.md.",
+	"placards": [
+		{
+			"id": "street-site",
+			"title": "A building over the tracks",
+			"text": "The station fills the blocks between Seventh and Eighth Avenues and 31st and 33rd Streets. The railroad's 1910 booklet gives the building as 788 feet 9 inches long and 430 feet 6 inches from street to street, with extra-wide sidewalks on the side streets. The architects, McKim, Mead & White, chose a Roman Doric design faced in granite. Because the tracks lie below the street, they set out to give a railway station the look of a monumental gateway to the city, without the conventional train shed.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 8-9 (section IV)",
+				"ASCE Trans. 69, Gibbs (paper 1165), p. 249, architects' statement by W. S. Richardson"
+			],
+			"at": [
+				-45,
+				70
+			],
+			"level": "sidewalk"
+		},
+		{
+			"id": "colonnade",
+			"title": "The Doric colonnade",
+			"text": "The Seventh Avenue facade is a Roman Doric colonnade, doubled at the two carriage entrances and at the central entrance for pedestrians. The railroad's booklet gives each column as 4 feet 6 inches in diameter and 35 feet high. The engineers add that the shafts are built of granite drums averaging 6 feet deep, each weighing 4 to 6 tons, and that the stone is pink Milford granite. The exterior walls, nearly half a mile in all, are of the same granite.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 10 (columns); p. 19 (granite, 2458 ft of wall)",
+				"ASCE Trans. 69, Gibbs, p. 254 (granite drums, 4 ft 6 in diameter, average depth 6 ft, 4 to 6 tons)"
+			],
+			"at": [
+				6,
+				-60
+			],
+			"level": "arcade"
+		},
+		{
+			"id": "clock",
+			"title": "The clock above the entrance",
+			"text": "Above the central colonnade an entablature carries a clock. The railroad's booklet gives its dial as 7 feet across, centered on the line of 32nd Street and 61 feet above the sidewalk. The engineers' list of clocks gives 6 feet for the four on the outside of the building, so the two sources differ. The clocks were electrically synchronized from a master clock in the train dispatcher's office, itself corrected every 24 hours by a signal from the Observatory at Washington. The architects gave the sculptor A. A. Weinman the clocks, eagles and relief panels.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 10 (7 ft dial, 61 ft)",
+				"ASCE Trans. 69, Gibbs, p. 267 (Clock System: four exterior clocks 6 ft in diameter; master clock; daily correction)",
+				"ASCE Trans. 69, Gibbs, p. 251 (sculpture by Weinman), architects' statement"
+			],
+			"at": [
+				-20,
+				8
+			],
+			"level": "sidewalk"
+		},
+		{
+			"id": "gateway-and-drives",
+			"title": "A gate for the city, and carriage drives",
+			"text": "The railroad's booklet compares the Seventh Avenue front, allowing for its heavier proportions, to the Brandenburg Gate in Berlin. The architects add that carriages pass between the columns of the two end porticos as they do at that gate. Each of these drives is about 63 feet wide and slopes down to the baggage room. Paving is vitrified clinker brick, laid over sand and concrete ribs to deaden the noise of vehicles and give horses a foothold on the slope.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 10 (Brandenburg Gate; drives about 63 ft wide)",
+				"ASCE Trans. 69, Gibbs, p. 249 (porticos, Brandenburg Gate), architects' statement",
+				"ASCE Trans. 69, Gibbs, p. 254 (clinker brick paving, sand trays, noise)",
+				"ASCE Trans. 69, Francis and O'Brien (paper 1164), p. 193 (inclined floors, grade of more than 6 percent)"
+			],
+			"at": [
+				-25,
+				-135
+			],
+			"level": "sidewalk"
+		},
+		{
+			"id": "arcade",
+			"title": "The arcade and its shops",
+			"text": "The central entrance leads west through an arcade, flanked on both sides by shops. The railroad's booklet gives it as 225 feet long and 45 feet wide; the engineers' table says 220 by 40. At the far end are the restaurants, lunch rooms and cafe. The ceiling is a long vault with lunettes, and the architects compared the arcade, in scale and idea, to the famous arcades of Milan and Naples. Floors are marble, and clusters of Nernst lamps on side brackets lit it by night.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 10 (225 by 45 ft, shops, restaurants)",
+				"ASCE Trans. 69, Gibbs, p. 252 (dimension table: arcade 220 by 40 ft)",
+				"ASCE Trans. 69, Gibbs, p. 249 (Milan and Naples); p. 256 (marble floors); p. 269 (Nernst lamps)",
+				"ASCE Trans. 69, Francis and O'Brien, p. 193 (vaulted ceiling with lunettes)"
+			],
+			"at": [
+				95,
+				0
+			],
+			"level": "arcade"
+		},
+		{
+			"id": "loggia",
+			"title": "The loggia",
+			"text": "The arcade ends at the loggia, the landing at the head of the grand stairway. The surviving descriptions give no dimensions for it, so the proportions in this model are estimated from photographs. The railroad's booklet pictures it in two views, titled 'Arcade Entrance to Loggia and Main Waiting Room' and 'Corner of Loggia at the head of Grand Stairway, looking through the Arcade to Seventh Avenue.' The engineers describe the stairway as lying at the entrance to the waiting room.",
+			"confidence": "interpretive",
+			"sources": [
+				"R1 plates between printed pp. 12-15 (captions quoted exactly)",
+				"ASCE Trans. 69, Gibbs, p. 249 ('At the entrance to the waiting-room is a stairway 40 ft. wide')"
+			],
+			"at": [
+				300,
+				25
+			],
+			"level": "arcade"
+		},
+		{
+			"id": "cassatt-statue",
+			"title": "Alexander Johnston Cassatt",
+			"text": "At the head of the grand stairway, set in the travertine wall, is a statue of Alexander Johnston Cassatt, by the sculptor Adolph Alexander Weinman. The railroad's booklet prints the inscription at its base as follows, with slashes marking line breaks: 'Alexander Johnston Cassatt / President Pennsylvania Railroad Company / 1899 1906 / Whose Foresight, Courage and Ability / Achieved the Extension of the / Pennsylvania Railroad System into / New York City'. Cassatt died on December 28, 1906.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 13 (statue, Weinman, inscription)",
+				"R1 printed p. 21 (Cassatt died December 28, 1906)",
+				"ASCE Trans. 69, Gibbs, p. 249 (niche containing the statue)"
+			],
+			"at": [
+				316,
+				-25
+			],
+			"level": "arcade"
+		},
+		{
+			"id": "grand-stair",
+			"title": "The grand stairway and Roman travertine",
+			"text": "The grand stairway leads from the arcade into the general waiting room. The railroad gives its width as 39 feet 6 inches; the engineers say 40 feet. The railroad reports that the stairs, columns, pilasters and walls of the arcade and waiting room are Roman travertine from quarries near Tivoli, imported into this country for the first time. The engineers add that part of the interior is a cast artificial travertine of cement and sand, made to match the real stone, and the sources do not say which surfaces.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 13-14 (width, travertine, Tivoli, first import)",
+				"ASCE Trans. 69, Gibbs, p. 249 (40 ft stairway), p. 250 (travertine), pp. 254-255 (artificial composition)",
+				"HABS NY-5471, Part I, A.4 (Batterson & Eisele, travertine and marble; Deneville Hydraulic Composite Stone Co., artificial travertine)"
+			],
+			"at": [
+				378,
+				0
+			],
+			"level": "waitingRoom"
+		},
+		{
+			"id": "waiting-room-rome",
+			"title": "Rome in New York",
+			"text": "The architects studied the great halls of ancient Rome. The railroad's booklet names the baths of Caracalla, Titus and Diocletian and the basilica of Constantine, and the Historic American Buildings Survey says the waiting room was based on the baths of Caracalla. The architects themselves call the result a development from Roman models, not a copy. Ornament is sparing: the interior is nearly a monotone of light buff travertine, with color from six painted maps by Jules Guerin on the panels under the great windows.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 12",
+				"HABS NY-5471, Statement of Significance, p. 1",
+				"ASCE Trans. 69, Gibbs, p. 248-249 (architects' statement: development from Roman models), pp. 250-251 (Guerin maps in six panels; monotone)"
+			],
+			"at": [
+				400,
+				-55
+			],
+			"level": "waitingRoom"
+		},
+		{
+			"id": "waiting-room-size",
+			"title": "The great room and its windows",
+			"text": "The general waiting room runs from 31st Street to 33rd Street. The railroad's booklet gives it as 314 feet 4 inches by 108 feet 8 inches and 150 feet high. The engineers measure 320 feet by 112 feet 10 inches between wall-column centers, with the ceiling 143 feet above the floor at its highest. Three semicircular windows light each side and one each end. The booklet gives each a radius of 33 feet 4 inches; the architects describe them as nearly 75 feet across.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 12 (314 ft 4 in, 108 ft 8 in, 150 ft; windows)",
+				"ASCE Trans. 69, Francis and O'Brien, p. 194 (320 ft, 112 ft 10 in, 143 ft to ceiling, 167 ft to roof)",
+				"ASCE Trans. 69, Gibbs, p. 249 ('eight large semicircular openings ... nearly 75 ft. in diameter')"
+			],
+			"at": [
+				415,
+				55
+			],
+			"level": "waitingRoom"
+		},
+		{
+			"id": "waiting-room-columns",
+			"title": "Columns and coffers",
+			"text": "Eight Corinthian columns, each 7 feet in diameter and 60 feet high on a pedestal, support the coffered, vaulted ceiling. At the north and south ends, single Ionic columns 31 feet high form colonnades reached by bridges over the carriage drives. The octagonal plaster coffers are 10 feet in size, were cast in molds on the scaffolding, and hang from steel above; pigment in the plaster tints them to match the travertine. At night the room was lit near the floor, leaving the ceiling in semi-obscurity.",
+			"confidence": "documented",
+			"sources": [
+				"ASCE Trans. 69, Gibbs, p. 250 (columns)",
+				"ASCE Trans. 69, Gibbs, p. 255 (coffers, 'The coffers are 10 ft. in size')",
+				"ASCE Trans. 69, Gibbs, p. 269 (lighting)"
+			],
+			"at": [
+				440,
+				-20
+			],
+			"level": "waitingRoom"
+		},
+		{
+			"id": "tickets-baggage",
+			"title": "Tickets, baggage and the clock",
+			"text": "The railroad's booklet says the ticket offices, baggage-checking windows, and telephone and telegraph offices were arranged so that a passenger could go from one to the next with little effort and without retracing steps. The main baggage room, with 450 feet of frontage, lies on the waiting-room level beneath the arcade and restaurants, and the engineers say the east baggage room is the one the public uses. Pneumatic tubes carried messages and baggage checks. A 15-foot clock, driven by a motor, hung in the main waiting room.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 12 (ticket offices, baggage and telegraph arrangement); pp. 14-15 (baggage room, 450 ft)",
+				"ASCE Trans. 69, Gibbs, p. 264 (east baggage room open to the public)",
+				"ASCE Trans. 69, Gibbs, p. 268 (pneumatic tubes carry messages, baggage checks, tickets)",
+				"ASCE Trans. 69, Gibbs, p. 267 (15-ft dial in the main waiting room)"
+			],
+			"at": [
+				368,
+				-95
+			],
+			"level": "waitingRoom"
+		},
+		{
+			"id": "sub-waiting-rooms",
+			"title": "Rooms for women and for men",
+			"text": "Beside the main room, on its west side, are separate waiting rooms for women and for men. The railroad's booklet gives each as 58 by 100 feet, and each opens into a retiring room. The engineers say the openings between these rooms and the main room are as large as possible, often screens of clear glass, so that travelers can see across the spaces and find their way. Floors are marble, and the ticket offices and booths in these rooms are finished in Botticino marble.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 12-13",
+				"ASCE Trans. 69, Gibbs, p. 250 (clear glass screens); p. 255 (Botticino marble); p. 256 (marble floors)"
+			],
+			"at": [
+				495,
+				-80
+			],
+			"level": "waitingRoom"
+		},
+		{
+			"id": "concourse-roof",
+			"title": "A roof of iron and glass",
+			"text": "The concourse is a courtyard 340 feet by 210 feet, roofed in iron and glass. The architects tried to give structural steel a simple, ornament-free expression. The railroad's booklet says this had been done considerably abroad, notably at Frankfort and Dresden, but never in this country, and that this design, with intersecting arched vaults, is structurally more complicated than those examples. Three east-west barrels, 85 feet 10 inches, 95 feet 4 inches and 85 feet 10 inches wide, are crossed by a barrel 98 feet wide.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed p. 15 (340 by 210 ft; Frankfort and Dresden; intersecting arched vaults)",
+				"ASCE Trans. 69, Francis and O'Brien, p. 197 (spans)",
+				"ASCE Trans. 69, Gibbs, p. 250 (architects: 'suggestive in many ways of the train-sheds ... at Frankfort and Dresden')"
+			],
+			"at": [
+				640,
+				-40
+			],
+			"level": "concourse"
+		},
+		{
+			"id": "concourse-steel",
+			"title": "Steel without disguise",
+			"text": "The roof rests on steel columns 3 feet square, each built of four 8 by 8 inch angles with lattice on every face. Some are 68 feet 9 inches long between supports. The arch trusses are about 2 feet deep at the crown and about 6 feet 7 inches deep at the columns. The engineers first planned visible ties; the architects wanted none, so costlier cantilever arches, anchored to the surrounding structure, were used. The architects also accepted extra steel beyond what strength required, to get the proportions they wanted.",
+			"confidence": "documented",
+			"sources": [
+				"ASCE Trans. 69, Francis and O'Brien, pp. 197-198 (columns, trusses, exposed ties)",
+				"ASCE Trans. 69, Gibbs, p. 251 (excess of material; design by architects, Westinghouse, Church, Kerr & Co., and Purdy and Henderson)"
+			],
+			"at": [
+				610,
+				75
+			],
+			"level": "concourse"
+		},
+		{
+			"id": "vault-lights",
+			"title": "Daylight through the floor",
+			"text": "Part of the concourse floor is glass. The engineers record about 155,000 square feet of vault lights in and around the building, used to carry daylight under the sidewalks into the passageways, and under the concourse floor to the exit concourse and the platforms. Outside, round glass prisms are set in lead rings; inside, square glass is used. For night, the engineers found the glass-roofed, glass-floored concourse hard to light well, and settled on rings of Nernst lamps around the columns and ring chandeliers in the middle.",
+			"confidence": "documented",
+			"sources": [
+				"ASCE Trans. 69, Gibbs, p. 256 (Vault Lights)",
+				"ASCE Trans. 69, Gibbs, p. 269 (Lighting)"
+			],
+			"at": [
+				680,
+				30
+			],
+			"level": "concourse"
+		},
+		{
+			"id": "gates-indicators",
+			"title": "Gates and indicators",
+			"text": "At the head of the stairs to each platform stand a gate and illuminated signs for destination and departure time. The engineers count forty-four indicators, cast-iron columns 16 feet high, two at each gate. A crank key turns enameled steel tapes to show the time, and a card box displays the destination. Behind them a push-button system links the gateman, the train's conductor and the signal cabin: a lamp lights when the route is set, and the gateman, closing the gate at departure time, tells the conductor with a button.",
+			"confidence": "documented",
+			"sources": [
+				"ASCE Trans. 69, Gibbs, pp. 266-267 (Train Indicators; Train-Starting System)",
+				"R1 plate captioned 'Concourse, looking toward Thirty-third Street, showing Train Gates and Indicators' (between pp. 18 and 19)"
+			],
+			"at": [
+				570,
+				-20
+			],
+			"level": "concourse"
+		},
+		{
+			"id": "exit-concourse",
+			"title": "Separating arrivals and departures",
+			"text": "The railroad's booklet claims that this was the first American station planned to separate incoming and outgoing passengers completely above the platform level. Departing passengers use this concourse. Arriving passengers climb from the platforms, by stairs and elevator, to the exit concourse, 60 feet wide and for leaving only, with stairs to the side streets. The engineers left out platform escalators to this concourse so as not to mix the two flows. One escalator did rise from the exit concourse, under 33rd Street, toward 34th Street.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 16-17 (exit concourse, separation, 'first time in this country')",
+				"ASCE Trans. 69, Gibbs, p. 262 (elevators; escalators; the conflict of movements; north-side escalator)"
+			],
+			"at": [
+				545,
+				90
+			],
+			"level": "concourse"
+		},
+		{
+			"id": "platforms",
+			"title": "Raised platforms",
+			"text": "Eleven island platforms serve twenty-one tracks here. They are 20 to 40 feet wide and 750 to 1,170 feet long. Their edges stand 3 feet 10 inches above the rail, level with the car floor, following English practice instead of the usual American platform about 9 inches high. The railroad's booklet says this was the first use of raised platforms by an American trunk line. The engineers' reasons were easier loading, faster loading, and no crossing of tracks at grade.",
+			"confidence": "documented",
+			"sources": [
+				"ASCE Trans. 69, Gibbs, pp. 259-261 (platforms: 11, 21 tracks, 3 ft 10 in, reasons)",
+				"R1 printed p. 17 (raised platforms, first for a trunk line)"
+			],
+			"at": [
+				470,
+				-4
+			],
+			"level": "platform"
+		},
+		{
+			"id": "electric-traction",
+			"title": "Electric trains",
+			"text": "Trains entered the station through tunnels under electric power. Through trains from the west changed from steam to electric locomotives at Harrison, New Jersey. The current came from a third rail at 650 volts direct current. The engineers describe the locomotive as two articulated halves, each with the running gear of an eight-wheeled steam locomotive, driven by a motor above the frame through rods. Long Island suburban trains used multiple-unit electric cars.",
+			"confidence": "derived",
+			"sources": [
+				"R1 printed p. 26 (Harrison transfer, change from steam to electric)",
+				"ASCE Trans. 69, Gibbs, p. 259 (electric locomotives and multiple-unit cars); p. 294 (650 V D.C. third rail)",
+				"ASCE Trans. 69, Gibbs, pp. 362-363 (locomotive description, plain-text OCR)"
+			],
+			"at": [
+				400,
+				4
+			],
+			"level": "platform"
+		},
+		{
+			"id": "tunnels",
+			"title": "Under the Hudson and the East River",
+			"text": "Two tunnels under the North (Hudson) River and four under the East River were driven by shields from both banks. A tablet at the Seventh Avenue entrance records that the last tubes met on October 9, 1906, in the North River and March 18, 1908, in the East River, the first tunnels for standard railroad trains under those rivers. The tubes are cast-iron rings, each about 15 tons and advancing the tunnel 2 feet 6 inches. The greatest depth is 97 feet below mean high water.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 21-22 (tablet text: tunnel dates, 'first tunnels for standard railroad trains')",
+				"R1 printed p. 27 (rings, 15 tons, 2 1/2 ft, 97 ft depth)",
+				"HABS NY-5471, Part I, A.2 (dates of erection)"
+			],
+			"at": [
+				340,
+				0
+			],
+			"level": "platform"
+		},
+		{
+			"id": "construction",
+			"title": "Building the station",
+			"text": "Work on the station began on May 1, 1904. The engineers date the foundations to June 1, 1906, the first steel column to May 27, 1907, the first masonry stone to June 15, 1908, the end of exterior masonry to July 31, 1909, and substantial completion to August 1, 1910. The building took about 27,000 tons of structural steel and 490,000 cubic feet of cut granite outside, with 60,000 more inside. At its peak 4,940 men worked on it.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 18-19 (granite, steel, stone dates); p. 22 (station begun May 1, 1904)",
+				"ASCE Trans. 69, Gibbs, pp. 253-254 (steel, granite); p. 258 (Constructive Data)",
+				"HABS NY-5471, Part I, A.2"
+			],
+			"at": [
+				225,
+				0
+			],
+			"level": "arcade"
+		},
+		{
+			"id": "builders",
+			"title": "Who built it",
+			"text": "McKim, Mead & White were the architects; Charles Follen McKim died in 1909 and Stanford White in 1906. The railroad's tablet names Westinghouse, Church, Kerr & Co. for the steel structure and machinery, the George A. Fuller Company for erection, and the New York Contracting Company for excavation. The tunnels went to the O'Rourke company (North River), S. Pearson & Son (East River) and the United Engineering and Contracting Company (crosstown). George Gibbs was chief engineer for electric traction and station construction.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 20-23 (tablets: contractors, chief engineers)",
+				"HABS NY-5471, Part I, A.3-A.4 (architects' dates; Norcross Brothers granite, Batterson & Eisele travertine and marble, Guastavino concourse ceiling)"
+			],
+			"at": [
+				160,
+				0
+			],
+			"level": "arcade"
+		},
+		{
+			"id": "opening",
+			"title": "Opening day, and the day the trains came",
+			"text": "Dates differ by railroad. Regular Long Island Rail Road service began on September 8, 1910, and Pennsylvania Railroad service on November 27, 1910, according to the railroad's engineers. The entrance tablet and the railroad's October 1910 booklet record the opening as September 8, 1910, and say trains first ran on a regular schedule that day. The booklet was printed before the first through trains from New Jersey arrived. This model shows the station as it stood in about 1910 to 1913.",
+			"confidence": "documented",
+			"sources": [
+				"ASCE Trans. 69, Gibbs, p. 229 (Long Island service September 8, 1910; Pennsylvania service November 27, 1910)",
+				"R1 printed pp. 20 and 22 (tablet text: 'the completion and opening on the Eighth day of September, A.D. 1910'; 'trains were first operated from it on regular schedule September 8, 1910')",
+				"HABS NY-5471, Part I, A.2 (September 8, 1910)"
+			],
+			"at": [
+				25,
+				0
+			],
+			"level": "arcade"
+		},
+		{
+			"id": "demolition",
+			"title": "Demolition and a new law",
+			"text": "The original station was demolished beginning in 1963. The Historic American Buildings Survey, prepared in 1968, records that Madison Square Garden and a new station were built on the site. In 1965 the city created the Landmarks Preservation Commission, which the Commission says came in response to the loss of historically significant buildings, most notably Pennsylvania Station. What you walk through here is a reconstruction of the station as it stood in about 1910 to 1913.",
+			"confidence": "documented",
+			"sources": [
+				"HABS NY-5471, cover page ('Present Use: Demolished. Madison Square Garden and a new station ... were built on the site') and bibliography ('Pennsylvania Station: Finis', Progressive Architecture XLIV, December 1963, pp. 54-55; 'Penn Station Winds Up as Land Fill', Progressive Architecture XLV, November 1964)",
+				"NYC Landmarks Preservation Commission, About LPC"
+			],
+			"at": [
+				410,
+				-150
+			],
+			"level": "sidewalk"
+		}
+	]
+}

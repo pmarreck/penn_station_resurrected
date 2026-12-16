@@ -33,7 +33,8 @@ with procedural materials.
 ## Controls
 
 - Keyboard and mouse: click to look around, `W` `A` `S` `D` or the arrow
-  keys to walk, `Shift` to hurry, `Esc` for the menu, `H` to hide everything.
+  keys to walk, `Shift` to hurry, `Esc` for the menu, `P` to turn museum
+  placards off or on, `H` to hide everything.
 - Touch: the left thumb walks, the right thumb looks.
 
 ## Building and running

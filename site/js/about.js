@@ -16,9 +16,15 @@ Congress Prints and Photographs Division (no known restrictions on
 publication). No photograph is used as a surface: everything you see is
 modeled geometry with procedural materials.</p>
 <p>The sun and sky follow the real time over Seventh Avenue. The station's
-clocks keep Eastern Standard Time, as New York did all year in 1910.</p>
+clocks keep Eastern Standard Time, as New York did all year in 1910. The
+train indicators show illustrative departures, not a 1910 timetable. The
+weather is yours to choose in the menu.</p>
+<p>Museum placards appear near what they describe, each with its sources and,
+where the sources disagree, both figures. Turn them off and on with
+<kbd>P</kbd> or in the menu.</p>
 <p>Known approximations in this version: the arcade shops and restaurants are
 closed fronts; the street front and the buildings across the avenue are
 simplified; only three platforms are open; ornament is simplified throughout.</p>
-<p><a href="https://github.com/pmarreck/penn_station_resurrected">Source, sources and evidence register</a></p>
+<p><a href="https://github.com/pmarreck/penn_station_resurrected">Source code and sources</a> ·
+<a href="https://github.com/pmarreck/penn_station_resurrected/blob/yolo/docs/evidence.md">Evidence register</a></p>
 `;

@@ -19,7 +19,7 @@ const KEYMAP = {
 const PITCH_LIMIT = (89 * Math.PI) / 180;
 
 export class Controls {
-  constructor(element, { onToggleMenu, onToggleMap, onToggleHud } = {}) {
+  constructor(element, { onToggleMenu, onToggleMap, onToggleHud, onTogglePlacards } = {}) {
     this.el = element;
     this.yaw = 0;
     this.pitch = 0;
@@ -31,7 +31,7 @@ export class Controls {
     this.joystick = null;            // { id, x0, y0 }
     this.lookTouch = null;           // { id, x, y }
     this.drag = null;                // mouse drag-look without pointer lock
-    this.callbacks = { onToggleMenu, onToggleMap, onToggleHud };
+    this.callbacks = { onToggleMenu, onToggleMap, onToggleHud, onTogglePlacards };
     this.hint = document.getElementById('touch-hint');
     this._bind();
   }
@@ -56,6 +56,7 @@ export class Controls {
       if (!this.enabled) return;
       if (e.code === 'KeyM') { this.callbacks.onToggleMap?.(); return; }
       if (e.code === 'KeyH') { this.callbacks.onToggleHud?.(); return; }
+      if (e.code === 'KeyP') { this.callbacks.onTogglePlacards?.(); return; }
       const a = KEYMAP[e.code];
       if (a) {
         this.held.add(a);
