@@ -29,6 +29,9 @@ async function check(name, fn) {
 }
 
 const KEY = { w: ['w', 'KeyW', 87] };
+// Every page a check measures shows the same moment, a summer afternoon with
+// the sun up (the worst case for drawing, with shadows), never the clock's.
+const FIXED_TIME = process.env.PENN_TIME || '2026-06-21T20:00:00Z';
 
 // Walk through waypoints (meters) in straight lines with W held, from where
 // the visitor stands; returns the last state and the floors crossed, and
@@ -69,7 +72,7 @@ async function main() {
     page = await chrome.newPage();
     await page.init();
     // A fixed summer afternoon so screenshots are comparable between runs.
-    const query = '?test&quality=' + (process.env.PENN_QUALITY || 'medium') + '&t=' + (process.env.PENN_TIME || '2026-06-21T20:00:00Z') + '&view=street' + (process.env.PENN_WEATHER ? '&weather=' + process.env.PENN_WEATHER : '');
+    const query = '?test&quality=' + (process.env.PENN_QUALITY || 'medium') + '&t=' + FIXED_TIME + '&view=street' + (process.env.PENN_WEATHER ? '&weather=' + process.env.PENN_WEATHER : '');
     await page.goto(server.url + query);
 
     await check('page builds the station without errors', async () => {
@@ -381,7 +384,7 @@ async function main() {
       const p = await chrome.newPage();
       await p.init();
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "for (const C of [window.AudioContext, window.webkitAudioContext]) if (C) { C.prototype.resume = () => Promise.reject(new Error('audio refused')); C.prototype.suspend = () => Promise.reject(new Error('audio refused')); }" });
-      await p.goto(server.url + '?test&quality=low&view=street');
+      await p.goto(server.url + '?test&quality=low&t=' + FIXED_TIME + '&view=street');
       await p.waitFor('window.__penn && (window.__penn.ready || window.__penn.errors.length > 0)', { timeoutMs: 240000, intervalMs: 250 });
       const [x, y] = await p.eval("(() => { const r = document.getElementById('enter').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()");
       await p.mouse('mousePressed', x, y);
@@ -394,7 +397,7 @@ async function main() {
     await check('budgets: the low quality used on touch screens stays lighter', async () => {
       const low = await chrome.newPage();
       await low.init();
-      await low.goto(server.url + '?test&quality=low&view=street');
+      await low.goto(server.url + '?test&quality=low&t=' + FIXED_TIME + '&view=street');
       await low.waitFor('window.__penn && (window.__penn.ready || window.__penn.errors.length > 0)', { timeoutMs: 240000, intervalMs: 250 });
       const s = await low.eval(`(() => {
         let tri = 0, calls = 0;

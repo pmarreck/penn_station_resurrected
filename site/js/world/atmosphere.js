@@ -51,7 +51,10 @@ export class Atmosphere {
     scene.add(this.sky);
 
     this.sun = new THREE.DirectionalLight(0xfff1e0, 3);
-    this.sun.castShadow = true;
+    // The low quality, for phones and touch screens, casts no sun shadows: the
+    // shadow pass draws every shadow-casting mesh again, nearly doubling the
+    // triangles drawn in daylight.
+    this.sun.castShadow = quality !== 'low';
     const size = quality === 'high' ? 4096 : quality === 'low' ? 1024 : 2048;
     this.sun.shadow.mapSize.set(size, size);
     this.shadowHalf = quality === 'low' ? 45 : 70;
