@@ -47,6 +47,11 @@ Nix is the only requirement.
 ./test --unit    # unit tests only
 ```
 
+Every push to `yolo` publishes the site to GitHub Pages through
+`.github/workflows/pages.yml`, which builds `.#site` with Nix. Pushes are
+gated locally on the flake's checks: `checks.x86_64-linux.site`, `unit` and
+`browser` (the headless-browser walk), listed in `.push-checks`.
+
 The browser checks serve the build at the GitHub Pages project subpath, render
 every named viewpoint to `artifacts/screenshots/`, walk the whole route from
 Seventh Avenue to a platform with the keyboard, and drive mouse and touch

@@ -1,0 +1,47 @@
+# Publish the site to GitHub Pages from every pushed yolo commit. Pushes are
+# gated locally on the flake's checks (unit tests and the headless-browser
+# walk), so this job only builds the already-verified site with Nix and
+# deploys it. Full history gives the rN-abcdef build revision.
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [yolo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v32
+      - name: Build the site
+        run: |
+          nix build .#site --out-link result
+          cp -rL result _site
+          chmod -R u+w _site
+          cat _site/build-info.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
