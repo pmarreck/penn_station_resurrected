@@ -18,6 +18,7 @@ function latheAt(kit, F, d, u, profile, segments) {
 // An eagle with half-raised wings standing on a small pedestal. (d, y, u)
 // is the pedestal's foot in meters; `size` is the bird's height in meters.
 export function eagle(kit, F, d, y, u, size) {
+  kit.stats.eagles=(kit.stats.eagles??0)+1;
   const s = size;
   const p = 0.18 * s;   // pedestal height
   F.boxm(kit, KEY, d - 0.32 * s, y, u - 0.42 * s, d + 0.32 * s, y + p, u + 0.42 * s, { collide: false });
@@ -33,14 +34,26 @@ export function eagle(kit, F, d, y, u, size) {
   head.translate(hc.x, hc.y, hc.z);
   kit.add(KEY, head);
   kit.bar(KEY, F.pm(d - 0.1 * s, y0 + 0.84 * s, u), F.pm(d - 0.22 * s, y0 + 0.78 * s, u), 0.06 * s, 0.07 * s);
-  // Wings: from each shoulder up and out to the wrist, then down to the tip,
-  // broad faces toward the street.
-  for (const k of [-1, 1]) {
-    const shoulder = F.pm(d + 0.05 * s, y0 + 0.62 * s, u + k * 0.18 * s);
-    const wrist = F.pm(d + 0.08 * s, y0 + 1.0 * s, u + k * 0.62 * s);
-    const tip = F.pm(d + 0.1 * s, y0 + 0.42 * s, u + k * 0.95 * s);
-    kit.bar(KEY, shoulder, wrist, 0.07 * s, 0.34 * s);
-    kit.bar(KEY, wrist, tip, 0.06 * s, 0.3 * s);
+  // Broad, half-folded wings with separate drooping primaries, based
+  // on the surviving bird photographed at Seventh Avenue (E57).
+  for (const k of [-1,1]) {
+    const point=(depth,h,width)=>F.pm(d+depth*s,y0+h*s,u+k*width*s);
+    const shoulder=point(0.015,0.55,0.16);
+    const wrist=point(0.045,0.82,0.46);
+    kit.bar(KEY,shoulder,wrist,0.19*s,0.24*s);
+    for (let i=0;i<6;i++) {
+      const f=i/5;
+      const base=point(0.03,0.52+0.34*Math.sin(f*2.25),0.22+0.34*f);
+      const tip=point(0.12,0.025+0.33*f*f,0.25+0.51*f);
+      const shaft=new THREE.Vector3(tip.x-base.x,tip.y-base.y,tip.z-base.z);
+      const feather=new THREE.SphereGeometry(1,6,4);
+      feather.scale(0.088*s,shaft.length()*0.57,0.087*s);
+      feather.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),shaft.normalize()));
+      feather.translate((base.x+tip.x)/2,(base.y+tip.y)/2,(base.z+tip.z)/2);
+      kit.add(KEY,feather);
+    }
+    const talon=point(-0.19,0.055,0.11);
+    kit.bar(KEY,talon,point(0,0.18,0.11),0.13*s,0.10*s);
   }
   // Tail fanned down behind the feet.
   kit.bar(KEY, F.pm(d + 0.12 * s, y0 + 0.2 * s, u), F.pm(d + 0.3 * s, y0 + 0.02 * s, u), 0.3 * s, 0.05 * s);

@@ -98,7 +98,7 @@ function buildEntrance(kit, F) {
   F.box(kit, 'granite', -3, m(CORNER_H - 1), -ENTRANCE - 7, 10, m(CORNER_H + 2), ENTRANCE + 7, { collide: false });
   F.box(kit, 'granite', -2.35, m(H + 4.5), -3.8, -2, m(H + 11.5), 3.8, { collide: false });
   kit.clocks.add(F.pm(m(-2.35) - 0.04, m(H + 8), 0), F.outward, m(3));
-  for (const u of [-12, 12]) eagle(kit, F, m(-4), m(H), m(u), m(5));
+  for (const u of [-26, -12, 12, 26]) eagle(kit, F, m(-4), m(H), m(u), m(5));
 }
 
 // Eighth Avenue itself, seen from the side streets' ends: the station's

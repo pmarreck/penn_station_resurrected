@@ -101,6 +101,7 @@ async function main() {
       }
       assert.deepEqual(outside, [], 'requests outside the project subpath');
       const stats = await page.eval('window.__penn.stats');
+      assert.equal(stats.eagles,22,"the four fronts carry all 22 stone eagles");
       console.log(`       build ${Math.round(await page.eval('window.__penn.buildMs'))} ms, ${stats.triangles} triangles, ${stats.calls} draw calls, ${stats.steelBars} steel members`);
     });
 

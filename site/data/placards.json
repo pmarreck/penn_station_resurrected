@@ -47,7 +47,7 @@
 		{
 			"id": "clock",
 			"title": "The clock above the entrance",
-			"text": "Above the central colonnade an entablature carries a clock. The railroad's booklet gives its dial as 7 feet across, centered on the line of 32nd Street and 61 feet above the sidewalk. The engineers' list of clocks gives 6 feet for the four on the outside of the building, so the two sources differ. The clocks were electrically synchronized from a master clock in the train dispatcher's office, itself corrected every 24 hours by a signal from the Observatory at Washington. The architects gave the sculptor A. A. Weinman the clocks, eagles and relief panels.",
+			"text": "Above the central colonnade an entablature carries a clock. The railroad's booklet gives its dial as 7 feet across, centered on the line of 32nd Street and 61 feet above the sidewalk. The engineers' list of clocks gives 6 feet for the four on the outside of the building, so the two sources differ. The clocks were electrically synchronized from a master clock in the train dispatcher's office, itself corrected every 24 hours by a signal from the Observatory at Washington. The architects gave the sculptor A. A. Weinman the clocks, relief panels and twenty-two stone eagles.",
 			"confidence": "documented",
 			"sources": [
 				{
@@ -61,6 +61,10 @@
 				{
 					"label": "ASCE Trans. 69, Gibbs, p. 251 (sculpture by Weinman), architects' statement",
 					"href": "https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n470/mode/1up"
+				},
+				{
+					"label": "Untapped Cities, original ironwork and the surviving stone eagles",
+					"href": "https://www.untappedcities.com/remnants-original-penn-station-nyc/"
 				}
 			],
 			"at": [
@@ -672,7 +676,7 @@
 		{
 			"id": "west-approach",
 			"title": "The way in from Eighth Avenue",
-			"text": "The engineers' plan of the main floor shows the concourse's west bays open to the tracks, except the central one: it is floored over as a causeway between railings, and the central platform's stair runs on beneath it through a well. At the west wall the causeway rises by two side flights to a landing and by a broad flight to the wall, which this model opens with three doorways to a hall at street level and the Eighth Avenue entrance. The railroad's booklet gives that front columns only at its entrances. The doorways, the hall and its height are this model's reading.",
+			"text": "The raised path under your feet divides two openings to the tracks. Walk toward Eighth Avenue and you’ll see stairs on either side leading to a single broad flight. The plan shows this route to the street. Look up at the glass above the Atlantic City gate. We’ve extended the central arch to the west wall to explore how the light might have reached the stair. The engineers describe a lower roof along this side. The extent of the glass here is uncertain.",
 			"confidence": "interpretive",
 			"sources": [
 				{
@@ -686,6 +690,10 @@
 				{
 					"label": "Detroit Publishing Co. photograph, The Pennsylvania Station, west facade (LOC 2016815986)",
 					"href": "https://tile.loc.gov/storage-services/service/pnp/det/4a20000/4a25000/4a25600/4a25615v.jpg"
+				},
+				{
+					"label": "Francis and O'Brien, p. 197 (roof construction)",
+					"href": "https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n394/mode/1up"
 				}
 			],
 			"at": [
@@ -739,6 +747,27 @@
 				-137
 			],
 			"level": "concourse"
+		},
+		{
+			"id": "surviving-iron",
+			"title": "A handrail you can still touch",
+			"text": "Where the thin rods cross below the brass handrail, look for a round iron joint. Details like this survived the demolition on several of the platform stairs. Elsewhere in the station a wall concealed a cast-iron partition for decades. Today its red frame, repeating leaves and beveled glass mark the entrance to the Long Island Rail Road waiting room. The photographs below show both kinds of ironwork.",
+			"confidence": "interpretive",
+			"sources": [
+				{
+					"label": "Ephemeral New York, surviving handrails and their joints",
+					"href": "https://ephemeralnewyork.wordpress.com/2022/08/12/the-staircases-left-behind-after-the-original-penn-station-was-demolished/"
+				},
+				{
+					"label": "Untapped Cities, original ironwork and the surviving stone eagles",
+					"href": "https://www.untappedcities.com/remnants-original-penn-station-nyc/"
+				}
+			],
+			"at": [
+				605,
+				-111
+			],
+			"level": "exitConcourse"
 		}
 	]
 }
