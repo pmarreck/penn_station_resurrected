@@ -2,13 +2,14 @@
 // where a visitor can go: floors are filled, walls and columns outlined.
 // Seventh Avenue is at the bottom and Eighth Avenue at the top, so the walk
 // from the street reads upward; north along the Manhattan grid (33rd Street)
-// is to the right. Two levels: the street and station floors, and the tracks.
+// is to the right. Separate the exit concourse from the tracks and the station above.
 
 const FT = 0.3048;
 // Plan extent in meters: x runs west from the Seventh Avenue facade, z north.
-export const PLAN_BOUNDS = Object.freeze({ x0: -42, x1: 268, z0: -70, z1: 70 });
+export const PLAN_BOUNDS = Object.freeze({ x0: -42, x1: 268, z0: -93, z1: 129 });
 // Floors below this height belong to the track level.
 export const TRACK_LEVEL_BELOW = -10;
+export const EXIT_LEVEL_BELOW = -8;
 
 // Screen transform for a canvas of w by h pixels. Returns forward and
 // inverse functions; up on the screen is west (+x), right is north (+z).
@@ -23,7 +24,7 @@ export function planTransform(w, h, b = PLAN_BOUNDS, pad = 14) {
   };
 }
 
-export const levelOf = (y) => (y < TRACK_LEVEL_BELOW ? 'tracks' : 'station');
+export const levelOf = (y) => (y < TRACK_LEVEL_BELOW ? 'tracks' : y < EXIT_LEVEL_BELOW ? 'exit' : 'station');
 
 // Representative height of a floor: its height at the polygon's centroid.
 function floorHeight(f) {
@@ -36,11 +37,14 @@ const LABELS = [
   // [text, x ft, z ft, level, rotate]
   ['SEVENTH AVENUE', -95, 0, 'station', false],
   ['EIGHTH AVENUE', 850, 0, 'station', false],
-  ['31st STREET', 400, -205, 'station', true],
-  ['33rd STREET', 400, 205, 'station', true],
+  ['31st STREET', 265, -258, 'station', true],
+  ['33rd STREET', 265, 258, 'station', true],
   ['Arcade', 170, 0, 'station', true],
   ['Waiting room', 407, 0, 'station', true],
   ['Concourse', 640, 0, 'station', true],
+  ['Exit concourse', 602, 0, 'exit', false],
+  ['Moving stair', 407, 334, 'exit', true],
+  ['Moving stair', 407, 334, 'station', true],
   ['Platforms and tracks', 600, 0, 'tracks', true],
 ];
 
@@ -89,7 +93,7 @@ export class PlanMap {
         g.fill();
       }
     }
-    const inLevel = (y0, y1) => (level === 'tracks' ? y0 < TRACK_LEVEL_BELOW : y1 > TRACK_LEVEL_BELOW + 2);
+    const inLevel = (y0, y1) => (level === 'tracks' ? y0 < TRACK_LEVEL_BELOW : level === 'exit' ? y0 < EXIT_LEVEL_BELOW && y1 > TRACK_LEVEL_BELOW : y1 > EXIT_LEVEL_BELOW);
     g.strokeStyle = '#efe6d2';
     g.lineWidth = 1.2;
     for (const wl of this.walk.walls) {

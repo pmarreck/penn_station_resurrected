@@ -12,6 +12,7 @@ import { buildConcourseSteel } from './concourse-steel.js';
 import { lampStandard } from './waitingroom.js';
 import { columnRing, ringChandelier, pipeRail } from './fixtures.js';
 import { eastScreen, letteredBand } from './east-screen.js';
+import { streetStairs } from './street-stairs.js';
 import { buildApproach } from './approach.js';
 
 export function buildConcourse(kit, quality) {
@@ -85,10 +86,8 @@ export function buildConcourse(kit, quality) {
       ],
       name: 'concourse end wall',
     });
-    // What lies beyond the openings, closed in this version: the stair
-    // vestibule behind glazed doors, the cab stand and the west passage.
+    streetStairs(kit, s, yf(RISE));
     const [d0, d1] = span(ze + 4, ze + 12);
-    kit.box('travertine', m(SC - 8), yf(RISE), d0, m(SC + 8), yf(RISE + 24), d1, { name: 'street stair vestibule' });
     // The cab stand opens onto the carriage drive beside it (sides.js), at
     // the waiting room's level, as Gibbs describes ("Motor cabs will also be
     // stationed on this level", R1 p. 15).
@@ -102,10 +101,10 @@ export function buildConcourse(kit, quality) {
       kit.box('iron', m(w.u) - 0.05, yf(w.rect[0]), i0, m(w.u) + 0.05, yf(w.arch[1]), i1, { collide: false });
       for (const h of [(w.rect[0] * 2 + w.rect[1]) / 3, (w.rect[0] + w.rect[1] * 2) / 3]) kit.box('iron', m(w.u - 5), yf(h) - 0.05, i0, m(w.u + 5), yf(h) + 0.05, i1, { collide: false });
     }
-    // Glazed doors at the landing: bronze frames, four leaves and a fanlight.
+    // Glazed doors at the landing: bronze frames, open leaves under a fanlight.
     const [g0, g1] = span(ze + 1.4, ze + 1.55);
-    kit.box('windowGlass', m(SC - 8), yf(RISE), g0, m(SC + 8), yf(RISE + 24), g1, { collide: false, shadow: false });
-    for (const u of [-6, -2, 2, 6]) kit.box('bronze', m(SC + u) - 0.05, yf(RISE), g0 - 0.06, m(SC + u) + 0.05, yf(RISE + 10), g1 + 0.06, { collide: false });
+    kit.box('windowGlass', m(SC - 8), yf(RISE + 10), g0, m(SC + 8), yf(RISE + 24), g1, { collide: false, shadow: false });
+    for (const u of [-7, 7]) kit.box('bronze', m(SC + u) - 0.05, yf(RISE), g0 - 0.06, m(SC + u) + 0.05, yf(RISE + 10), g1 + 0.06, { collide: false });
     kit.box('bronze', m(SC - 8), yf(RISE + 10) - 0.06, g0 - 0.06, m(SC + 8), yf(RISE + 10) + 0.06, g1 + 0.06, { collide: false });
     // The two flights and the landing (stone treads; sides as parapets).
     const [l0, l1] = span(ze - LAND, ze);

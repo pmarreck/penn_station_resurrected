@@ -14,7 +14,7 @@ import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel, StoryFinder } from './ui/placards.js';
-import { PlanMap, levelOf, planTransform, TRACK_LEVEL_BELOW } from './ui/map.js';
+import { PlanMap, levelOf, planTransform, EXIT_LEVEL_BELOW, TRACK_LEVEL_BELOW } from './ui/map.js';
 import { Soundscape } from './audio/soundscape.js';
 import { StepCounter } from './audio/acoustics.js';
 
@@ -107,7 +107,7 @@ function setWeather(kind) {
 // Go to a point chosen on the plan, on the level the plan shows. Returns
 // false, and stays put, where that level has no floor.
 function goTo(x, z, level) {
-  const f = station.walk.highestFloorAt(x, z, level === 'tracks' ? TRACK_LEVEL_BELOW : 2);
+  const f = station.walk.highestFloorAt(x, z, level === 'tracks' ? TRACK_LEVEL_BELOW : level === 'exit' ? EXIT_LEVEL_BELOW : 2);
   if (!f || levelOf(f.y) !== level) return false;
   standAt(x, z, f);
   planMap.toggle(false);
@@ -227,6 +227,13 @@ function step(dt, render = true) {
     if (audio) for (let n = footsteps.advance(moved, intent.brisk); n > 0; n--) audio.step(footsteps.foot, intent.brisk);
   } else {
     footsteps.rest();
+  }
+  if (!hud.paused && !reducedMotion && !api.reducedMotion && entered && !hud.menuOpen && !planMap.open && dt > 0) {
+    const distance = station.movingStair.advance(dt);
+    if (player.floorName.startsWith('moving stair')) {
+      const next = station.walk.move(player, 0, distance);
+      player.x = next.x; player.y = next.y; player.z = next.z;
+    }
   }
   const f = station.walk.floorAt(player.x, player.z, player.y, 0.05, 0.05);
   if (f) player.floorName = f.floor.name;

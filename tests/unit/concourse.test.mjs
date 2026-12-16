@@ -101,3 +101,25 @@ for (const quality of ['low', 'medium']) test(quality + ' roof has no open seams
   for (const [edge, n] of edges) assert.equal(n, 2, edge);
   assert.ok(Math.abs(area - (G.XW-G.XWALL)*(G.MAIN_Z[3]-G.MAIN_Z[0])) < 0.002);
 });
+
+test('both street signs and pilasters stand in front of the side masonry', async () => {
+  const { storiedFront } = await siteModule('js/world/sides.js');
+  const { streetStairs } = await siteModule('js/world/street-stairs.js');
+  const { SIDE_ENTRANCE, BUILDING, STREET_STAIRS } = await siteModule('js/world/plan.js');
+  for (const s of [-1,1]) {
+    const kit = new Kit(new WalkWorld(4), new Proxy({}, { get: () => new THREE.MeshBasicMaterial({side: THREE.DoubleSide}) }));
+    storiedFront(kit, s, SIDE_ENTRANCE.courtEnd, BUILDING.x1, 'front');
+    streetStairs(kit, s, LEVEL.concourse+m(10));
+    const sign = kit.notices.find(n => n.text === 'CONCOURSE');
+    const wall = kit.build().children.filter(o => o.name === 'granite');
+    function frontAt(x,y) {
+      const p = new THREE.Vector3(m(x),y,m(s*240));
+      const hits = new THREE.Raycaster(p,new THREE.Vector3(0,0,-s)).intersectObjects(wall);
+      return hits[0] && hits[0].point.z*s;
+    }
+    assert.ok(frontAt(sign.x, sign.y) < m(s*sign.z), 'sign buried in wall on side ' + s);
+    const jamb = STREET_STAIRS.axis + STREET_STAIRS.half;
+    assert.ok(frontAt(jamb+0.7,m(6)) > frontAt(jamb+3,m(6)));
+    assert.equal(frontAt(sign.x,m(5)), undefined, 'passage is clear at eye level');
+  }
+});

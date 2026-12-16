@@ -11,7 +11,7 @@
 // colonnade (Gibbs p. 242); over it, from the portico, the bridge leads to
 // the arched doorway at the end of the waiting room.
 import * as THREE from 'three';
-import { m, FRONT, BUILDING, LEVEL, SIDE_ENTRANCE as S, WAITING_ROOM as W } from './plan.js';
+import { m, FRONT, BUILDING, LEVEL, STREET_STAIRS as stairs, SIDE_ENTRANCE as S, WAITING_ROOM as W } from './plan.js';
 import { makeFrame } from './frame.js';
 import { buildFront, balustrade } from './front.js';
 import { wallWithOpenings } from './shapes.js';
@@ -73,20 +73,24 @@ function pair([z0, z1], x1, y1) {
 
 // West of the court: four stories of windows between pilasters, with a
 // base course and a cornice (R1 p. 11; the rhythm and openings estimated).
-function storiedFront(kit, s, xa, xb, name) {
+export function storiedFront(kit, s, xa, xb, name) {
   const H = 60, bay = FRONT.columnSpacing;
   const face = s * BUILDING.halfWidth;
-  const openings = [];
+  const left = stairs.axis - stairs.half, right = stairs.axis + stairs.half;
+  const openings = [{ u0: m(left), u1: m(right), y0: 0, y1: m(14), arch: false }];
   for (let x = xa + bay; x + bay / 2 < xb; x += 2 * bay) {
+    if (x - 4 < right) continue;
     openings.push({ u0: m(x - 4), u1: m(x + 4), y0: m(8), y1: m(32), arch: false });
     openings.push({ u0: m(x - 3), u1: m(x + 3), y0: m(40), y1: m(50), arch: false });
   }
   wallWithOpenings(kit, 'granite', {
-    axis: 'z', at: s > 0 ? m(face) : m(face - 3), u0: m(xa), u1: m(xb), y0: 0, y1: m(H), thickness: m(3), openings, name,
+    axis: 'z', at: s > 0 ? m(face - 3) : m(face), u0: m(xa), u1: m(xb), y0: 0, y1: m(H), thickness: m(3), openings, name,
   });
-  for (const o of openings) kit.box('facadeGlass', o.u0, o.y0, ...pair(zspan(s, -1.6, -1.5), o.u1, o.y1));
-  for (let x = xa; x <= xb; x += bay) kit.box('granite', m(x - 1.6), 0, ...pair(zspan(s, 0, 1.1), m(x + 1.6), m(H - 6)));
-  kit.box('granite', m(xa), 0, ...pair(zspan(s, 0, 1.4), m(xb), m(3)));
+  for (const o of openings.slice(1)) kit.box('facadeGlass', o.u0, o.y0, ...pair(zspan(s, -1.6, -1.5), o.u1, o.y1));
+  for (let x = xa; x <= xb; x += bay) if (x - 1.6 > right || x + 1.6 < left) kit.box('granite', m(x - 1.6), 0, ...pair(zspan(s, 0, 1.1), m(x + 1.6), m(H - 6)));
+  for (const [a,b] of [[xa,left],[right,xb]]) kit.box('granite', m(a), 0, ...pair(zspan(s, 0, 1.4), m(b), m(3)));
+  for (const x of [left - 0.7,right + 0.7]) kit.box('granite', m(x - 0.7), 0, ...pair(zspan(s, 0, 1.4), m(x + 0.7), m(17)));
+  kit.box('granite', m(left - 2), m(14), ...pair(zspan(s, 0, 2), m(right + 2), m(17)));
   kit.box('granite', m(xa), m(H - 6), ...pair(zspan(s, 0, 2.2), m(xb), m(H - 3.5)));
   kit.box('granite', m(xa), m(H - 3.5), ...pair(zspan(s, -0.5, 1.2), m(xb), m(H)));
 }

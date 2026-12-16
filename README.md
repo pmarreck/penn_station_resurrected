@@ -21,6 +21,7 @@ stand under the glass and steel of the concourse.
   the groin trusses, the east screen, lower roofs and glazed end walls, the platform stairs
   with their gates and indicators.
 - The track level: platforms, tracks, the exit-concourse bridge and three scheduled trains.
+- Walk from the glass hall to either side street. From the exit concourse, follow the sign toward 34th Street or start at the [moving stair](https://pmarreck.github.io/penn_station_resurrected/?view=movingStair). Step on to ride up. With time paused or reduced motion enabled, walk up.
 - Adjustable New York time, dusk lamps, clouds, rain and snow.
 
 Dimensions and levels come from primary sources: the Pennsylvania Railroad's

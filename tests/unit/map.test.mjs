@@ -15,7 +15,7 @@ test('the plan puts Seventh Avenue at the bottom and 33rd Street to the right', 
 
 test('the plan transform inverts exactly and keeps the station on the canvas', () => {
   const t = planTransform(520, 900);
-  for (const [x, z] of [[0, 0], [190, -40], [-30, 65], [260, 10]]) {
+  for (const [x, z] of [[0, 0], [124, 126], [190, -40], [-30, 65], [260, 10]]) {
     const [px, py] = t.toScreen(x, z);
     const [x2, z2] = t.toPlan(px, py);
     assert.ok(Math.abs(x2 - x) < 1e-9 && Math.abs(z2 - z) < 1e-9);
@@ -28,6 +28,7 @@ test('the plan transform inverts exactly and keeps the station on the canvas', (
 
 test('track level begins below the concourse', () => {
   assert.equal(levelOf(-6.4), 'station');
+  assert.equal(levelOf(-9.6), 'exit');
   assert.equal(levelOf(0.5), 'station');
   assert.equal(levelOf(-13.5), 'tracks');
 });

@@ -306,3 +306,15 @@ export const SIDE_ENTRANCE = Object.freeze({
   driveLevel: 314,                       // x where it reaches the waiting room's level (Gibbs Fig. 2: the carriage court beside the room)
   courtEnd: 590,
 });
+
+// E49. The upper stair axis is the middle of the end bay. Below, the
+// arriving passenger passage crosses under 33rd Street to the private
+// street opposite the side portico (R1 p. 16, Gibbs Fig. 3 and p. 262).
+export const STREET_STAIRS = Object.freeze({
+  axis: (XE + XW) / 2, half: 7, start: 172, end: 192,
+});
+export const MOVING_STAIR = Object.freeze({
+  axis: SIDE_ENTRANCE.axisX, half: 3.5, foot: 298, head: 354,
+  streetHalf: 26, streetEnd: 416, passageSouth: 244, passageNorth: 282,
+  steps: 48, speed: 0.42, // horizontal m/s
+});

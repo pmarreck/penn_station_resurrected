@@ -441,6 +441,21 @@
 				12
 			],
 			"level": "concourse"
+		},
+		{
+			"id": "moving-stair",
+			"title": "A ride to the street",
+			"text": "Commuters could leave the station without crossing the great waiting room. Follow the sign toward 34th Street and step onto the moving stair. It carried arrivals to a private street opposite the 33rd Street entrance, near the crosstown streetcars. We estimated the slope, tread pattern and speed. With time paused or reduced motion on, you can walk up instead.",
+			"confidence": "interpretive",
+			"sources": [
+				"R1 printed p. 16 (private street and moving stair)",
+				"ASCE Trans. 69, Gibbs, Fig. 3 and p. 262 (escalator for commuters)"
+			],
+			"at": [
+				407.3,
+				274
+			],
+			"level": "exitConcourse"
 		}
 	]
 }

@@ -4,8 +4,10 @@
 // both edges over the tracks; on each open platform's center line a stair
 // rises to it from either side, 24 risers, and every platform has an
 // elevator between its stairs (Gibbs Fig. 3). The ends toward 31st and 33rd
-// Streets are closed glazed doors in this version.
-import { m, LEVEL, EXIT_CONCOURSE as E } from './plan.js';
+// Streets have closed doors. The north side opens east toward 34th Street.
+import { m, LEVEL, MOVING_STAIR as M, EXIT_CONCOURSE as E } from './plan.js';
+
+import { buildMovingStair } from './moving-stair.js';
 
 // centers: the platforms' center lines (ft); open: those with walkable
 // stairs; yP: the platforms' level (m).
@@ -22,7 +24,8 @@ export function buildExitConcourse(kit, centers, open, yP) {
   const H = E.stairHalfWidth;
   const gaps = open.map((zc) => [zc - H - 0.3, zc + H + 0.3]);
   for (const x of [ex0, ex1]) {
-    const cuts = [-zEnd, ...gaps.flat(), zEnd];
+    const turn = x === ex0 ? [M.passageSouth, M.passageNorth] : [];
+    const cuts = [-zEnd, ...gaps.flat(), ...turn, zEnd];
     for (let i = 0; i + 1 < cuts.length; i += 2) {
       const za = cuts[i], zb = cuts[i + 1];
       if (zb - za < 0.5) continue;
@@ -39,6 +42,7 @@ export function buildExitConcourse(kit, centers, open, yP) {
       kit.stairs('concrete', 'x', m(foot), m(top), yP, yE, m(zc - H), m(zc + H), 24, { name: 'stair to the exit concourse', sideKey: 'iron' });
     }
   }
+  kit.movingStair = buildMovingStair(kit, zEnd);
   for (const zc of centers) elevator(kit, zc, yP, yE);
 
   for (const s of [-1, 1]) {

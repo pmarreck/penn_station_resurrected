@@ -2,7 +2,7 @@
 // tracks and the columns that carry the building, the exit concourse bridge
 // overhead and trains serving the three open platforms. Sources: R1 pp. 16-17;
 // Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
-import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, WEST_OPENING as WO, platformCentersZ, stairPlatforms, CONCOURSE as C, EXIT_CONCOURSE as EC } from './plan.js';
+import { m, LEVEL, MOVING_STAIR as M, TRACKS, PLATFORM_STAIR as PS, WEST_OPENING as WO, platformCentersZ, stairPlatforms, CONCOURSE as C, EXIT_CONCOURSE as EC } from './plan.js';
 import { BarSet } from './ironwork.js';
 import { Trains } from './trains.js';
 import { buildExitConcourse } from './exitconcourse.js';
@@ -42,7 +42,13 @@ export function buildTracks(kit, quality) {
   }
   for (const s of [-1, 1]) {
     const zw = s * (Math.abs(centers[0]) + 40);
-    kit.box('concrete', m(x0), yR - m(3), m(zw) - (s < 0 ? 0.6 : 0), m(x1), ceiling, m(zw) + (s > 0 ? 0.6 : 0), { name: 'retaining wall' });
+    const retaining = (xa, xb, top) => kit.box('concrete', m(xa), yR - m(3), m(zw) - (s < 0 ? 0.6 : 0), m(xb), top, m(zw) + (s > 0 ? 0.6 : 0), { name: 'retaining wall' });
+    if (s < 0) retaining(x0, x1, ceiling);
+    else {
+      retaining(x0, M.axis - M.half, ceiling);
+      retaining(M.axis - M.half, M.axis + M.half, LEVEL.exitConcourse);
+      retaining(M.axis + M.half, x1, ceiling);
+    }
   }
 
   centers.forEach((zc, idx) => {
@@ -61,6 +67,7 @@ export function buildTracks(kit, quality) {
       const tieStep = quality === 'low' ? m(4) : m(2);
       for (let x = m(x0); x < m(x1); x += tieStep) ties.add(v(x, yR - m(0.6), m(tz) - 1.3), v(x, yR - m(0.6), m(tz) + 1.3), 0.22, 0.16);
     }
+    const underPassage = x => zc > M.passageSouth && x >= M.axis-13 && x <= EC.x0;
     // Columns along the platform center line carrying the floors above.
     for (let x = 360; x < x1; x += 27.67) {
       if (PS.rows.some((r) => stairPlatforms(r).includes(zc) && Math.abs(x - (r.top + r.dir * PS.run / 2)) < PS.run / 2 + 4)) continue;
@@ -69,14 +76,16 @@ export function buildTracks(kit, quality) {
       if (WALKABLE_PLATFORMS.includes(k) && (Math.abs(x - (EC.x0 - EC.stairRun / 2)) < EC.stairRun / 2 + 2 || Math.abs(x - (EC.x1 + EC.stairRun / 2)) < EC.stairRun / 2 + 2)) continue;
       // Solid built-up steel columns, riveted plate (2016815393), with a
       // base and a cap under the floor beams.
-      kit.box('iron', m(x) - 0.22, yP, m(zc) - 0.22, m(x) + 0.22, ceiling, m(zc) + 0.22, { collide: false });
+      const soffit = underPassage(x) ? LEVEL.exitConcourse-m(1.6) : ceiling;
+      kit.box('iron', m(x) - 0.22, yP, m(zc) - 0.22, m(x) + 0.22, soffit, m(zc) + 0.22, { collide: false });
       kit.box('iron', m(x) - 0.32, yP, m(zc) - 0.32, m(x) + 0.32, yP + 0.35, m(zc) + 0.32, { collide: false });
-      kit.walk.addCircle(m(x), m(zc), m(1.1), yP, ceiling, 'platform column');
-      kit.box('iron', m(x) - 0.35, ceiling - 0.3, m(zc) - 0.35, m(x) + 0.35, ceiling, m(zc) + 0.35, { collide: false });
+      kit.walk.addCircle(m(x), m(zc), m(1.1), yP, soffit, 'platform column');
+      kit.box('iron', m(x) - 0.35, soffit - 0.3, m(zc) - 0.35, m(x) + 0.35, soffit, m(zc) + 0.35, { collide: false });
     }
     // Nernst units about 20 ft apart, as high as the ceiling allows (Gibbs
     // p. 269).
     for (let x = 340; x < x1; x += 20) {
+      if (underPassage(x)) continue;
       kit.lamps = kit.lamps || [];
       kit.box('lampGlobe', m(x) - 0.15, ceiling - 0.6, m(zc) - 0.15, m(x) + 0.15, ceiling - 0.3, m(zc) + 0.15, { collide: false, shadow: false });
       if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });

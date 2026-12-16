@@ -18,3 +18,40 @@ export async function serviceBays(page, walkRoute) {
     assert.ok(end.x > ft(351,0).x && end.x < ft(353,0).x, JSON.stringify(end));
   }
 }
+
+export async function streetStairs(page, walkRoute) {
+  for (const side of [-1,1]) {
+    const point = (x,z) => ft(x,side*z);
+    await page.eval(`window.__penn.visit(597, ${side * 132}, 'concourse')`);
+    const climb = await walkRoute(page, [point(597,158),point(605,158),point(605,226)]);
+    assert.ok(climb.floors.has('upper street stair'));
+    assert.equal(climb.s.floor, 'West ' + (side > 0 ? '33rd' : '31st') + ' Street sidewalk');
+    assert.equal(climb.s.y,0);
+    const back = await walkRoute(page, [point(605,158),point(597,158),point(597,132)]);
+    assert.equal(back.s.floor, 'concourse');
+  }
+}
+
+export async function movingStair(page, walkRoute) {
+  await page.eval("window.__penn.visit(588, 30, 'exitConcourse')");
+  const trip = await walkRoute(page,[ft(588,263),ft(407.3,263),ft(407.3,305)]);
+  assert.ok(trip.floors.has('exit concourse, 34th Street'));
+  assert.match(trip.s.floor,/moving stair/);
+  const advance = t => page.eval(`window.__penn.advance(${t}, ${t*12}, false)`);
+  const start = await advance(3); // coast to rest
+  const stopped = await advance(2);
+  assert.ok(Math.abs(stopped.z-start.z)<0.001, 'paused stair carries nobody');
+  const toggle = () => page.eval("document.getElementById('time-pause').click()");
+  await toggle();
+  try {
+    const riding = await advance(5);
+    assert.ok(Math.abs(riding.z-stopped.z-2.1)<0.005 && riding.y > stopped.y+1.1, JSON.stringify(riding));
+    const top = await advance(35);
+    assert.equal(top.floor, 'private street sidewalk');
+    assert.equal(top.y, 0);
+  } finally {
+    await toggle();
+  }
+  const outside = await walkRoute(page, [ft(407.3,362),ft(420,362),ft(420,287)]);
+  assert.equal(outside.s.floor, 'West 33rd Street sidewalk');
+}
