@@ -49,6 +49,11 @@ async function main() {
       const errors = await page.eval('window.__penn.errors');
       assert.deepEqual(errors, [], 'page errors');
       assert.deepEqual(page.exceptions, [], 'uncaught exceptions');
+      // Every floor belongs to a lighting and acoustic zone.
+      const zones = await page.eval('window.__penn.floorZones()');
+      const unzoned = Object.entries(zones).filter(([, z]) => z === null).map(([n]) => n);
+      assert.deepEqual(unzoned, [], 'floors without a zone');
+      assert.equal(zones['general waiting room, raised end'], 'waitingRoom');
       const failed = page.failedRequests.filter((r) => !String(r.url || '').endsWith('favicon.ico'));
       assert.deepEqual(failed, [], 'failed requests (missing files or paths outside the project subpath)');
       const outside = server.requests.filter((p) => !p.startsWith('/penn_station_resurrected/') && p !== '/favicon.ico');

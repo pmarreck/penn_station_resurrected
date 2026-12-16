@@ -41,7 +41,10 @@ export function zoneForFloor(name = '') {
   if (n.includes('platform') && !n.includes('stair')) return 'platform';
   if (n.includes('stair')) return 'stairs';
   if (n.includes('concourse')) return 'concourse';
-  return 'street';
+  // Standing on no floor at all (between steps) reads as the street; any
+  // other unrecognized name is an omission and has no zone (a browser
+  // check fails on it).
+  return n === '' ? 'street' : null;
 }
 
 export function buildStation({ quality = 'medium', onProgress = () => {} } = {}) {

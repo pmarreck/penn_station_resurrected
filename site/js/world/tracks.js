@@ -67,7 +67,7 @@ export function buildTracks(kit, quality) {
       kit.box('lampGlobe', m(x) - 0.15, ceiling - 0.6, m(zc) - 0.15, m(x) + 0.15, ceiling - 0.3, m(zc) + 0.15, { collide: false, shadow: false });
       if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });
     }
-    platformStair(kit, zc, k, yC, yP);
+    platformStair(kit, zc, k, yC, yP, idx + 1);
   });
 
   // A train standing on the north track of the central platform (E23).
@@ -78,7 +78,9 @@ export function buildTracks(kit, quality) {
   kit.object(ties.build());
 }
 
-function platformStair(kit, zc, k, yC, yP) {
+// Platforms are numbered 1 to 11 from the south (31st Street) side; the
+// direction is assumed, as the sources read so far give numbers but no key.
+function platformStair(kit, zc, k, yC, yP, number) {
   // From the gate at the concourse (X 558) east and down to the platform,
   // two flights with a landing (Gibbs Fig. 2; F4). Only the central
   // platforms' stairs are walkable; the others are visible below their wells.
@@ -88,9 +90,9 @@ function platformStair(kit, zc, k, yC, yP) {
   const yMid = yC + (yP - yC) * ((top - land0) / (PS.run - PS.landingLength));
   const risers = 44;
   const r1 = Math.round(risers * ((top - land0) / (PS.run - PS.landingLength)));
-  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${k}`, sideKey: 'iron' });
+  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${number}`, sideKey: 'iron' });
   kit.slab('concrete', m(land1), c0, m(land0), c1, yMid, 0.4, { name: 'stair landing', walk: true });
-  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${k}`, sideKey: 'iron' });
+  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${number}`, sideKey: 'iron' });
   kit.walk.addWall(m(land1), c0, m(land0), c0, yMid - 1, yMid + 2, 'landing side');
   kit.walk.addWall(m(land1), c1, m(land0), c1, yMid - 1, yMid + 2, 'landing side');
   if (!WALKABLE_PLATFORMS.includes(k)) {

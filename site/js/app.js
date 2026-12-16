@@ -140,7 +140,7 @@ function step(dt, render = true) {
   camera.position.set(player.x, player.eyeY + eyeHeight + bob, player.z);
   camera.rotation.set(controls.pitch, controls.yaw, 0);
 
-  const zone = zoneForFloor(player.floorName);
+  const zone = zoneForFloor(player.floorName) ?? 'street';
   const now = clock.instant();
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials);
   station.clocks.update(stationClock(now));
@@ -273,6 +273,8 @@ Object.assign(api, {
     const c = document.getElementById('map-canvas');
     return planTransform(c.width, c.height).toScreen(xFt * 0.3048, zFt * 0.3048);
   },
+  // Every distinct floor name with the zone it lights and sounds as.
+  floorZones: () => Object.fromEntries([...new Set(station.walk.floors.map((f) => f.name))].map((n) => [n, zoneForFloor(n)])),
   placards: () => placards.map(({ id, level, at, y }) => ({ id, level, at, y })),
   look(yaw, pitch, render = true) { controls.setLook(yaw, pitch); if (render) step(0); },
   setTime(iso) {

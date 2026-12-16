@@ -107,10 +107,10 @@ export function buildWaitingRoom(kit) {
     const sx0 = END.stairX0, sx1 = END.stairX1;
     for (const [xa, xb] of [[x0, sx0], [sx1, x1]]) {
       kit.box('travertine', m(xa), y, m(za), m(xb), yTop, m(zb), { collide: false });
-      kit.walk.addRectFloor(m(xa), m(za), m(xb), m(zb), yTop, 'end platform');
+      kit.walk.addRectFloor(m(xa), m(za), m(xb), m(zb), yTop, 'general waiting room, raised end');
     }
     kit.box('travertine', m(sx0), y, s > 0 ? m(edge) : m(-hl), m(sx1), yTop, s > 0 ? m(hl) : m(-edge), { collide: false });
-    kit.walk.addRectFloor(m(sx0), m(za), m(sx1), m(zb), yTop, 'end platform');
+    kit.walk.addRectFloor(m(sx0), m(za), m(sx1), m(zb), yTop, 'general waiting room, raised end');
     // Face of the platform toward the room, with dark doorways beneath.
     for (const xc of [x0 + 18, sx0 - 14, sx1 + 14, x1 - 18]) {
       kit.box('tunnelDark', m(xc - 3.5), y, m(zEdge) - s * 0.05, m(xc + 3.5), y + m(11), m(zEdge) + s * 0.02, { collide: false });
@@ -121,7 +121,7 @@ export function buildWaitingRoom(kit) {
     for (const [xa, xb] of [[x0, sx0], [sx1, x1]]) balustrade(kit, m(xa), m(xb), m(zEdge), yTop);
     // The stair itself.
     const zs1 = s * END.stairFoot;
-    kit.stairs('travertine', 'z', m(zEdge), m(zs1), yTop, y, m(sx0), m(sx1), 40, { name: 'end stair', sideKey: 'travertineDark' });
+    kit.stairs('travertine', 'z', m(zEdge), m(zs1), yTop, y, m(sx0), m(sx1), 40, { name: 'general waiting room, end stair', sideKey: 'travertineDark' });
     // Ionic colonnade on the platform before the end wall (eight columns).
     const zc = s * (hl - 5);
     for (let i = 0; i < 8; i++) ionic(kit, m(W.centerX - 35 + i * 10), m(zc), yTop, m(W.ionicHeight), m(3));
