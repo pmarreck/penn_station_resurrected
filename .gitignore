@@ -1,0 +1,8 @@
+/.local/
+/inbox/
+/result
+/result-*
+/node_modules/
+/dist/
+/.zig-cache/
+/zig-out/
