@@ -8,6 +8,7 @@ import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from 
 import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { People } from './world/people.js';
+import { Traffic } from './world/traffic.js';
 import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
@@ -66,6 +67,7 @@ const finder = new StoryFinder();
 let entered = false;
 let planMap = null;
 let people = null;
+let traffic = null;
 let audio = null;
 // Set by every jump (viewpoint, map, test placement) so the light of the new
 // place applies at once instead of adapting from the old one.
@@ -235,15 +237,17 @@ function step(dt, render = true) {
   // or near the stair openings at the gates (x 534 to 558 ft).
   const showTracks = camera.position.y < LEVEL.concourse - 1 || (camera.position.x > 155 && camera.position.x < 178);
   for (const o of station.trackLevel) o.visible = showTracks;
-  people.update(dt, player, stationClock(now).secondsOfDay / 3600, showTracks);
+  const stationTime = stationClock(now);
+  people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks);
+  const passing = traffic.update(stationTime.secondsOfDay, player, prefs.people && !reducedMotion);
   station.shine.occupants.visible = prefs.people;
   station.shine.brush.rotation.y = reducedMotion ? 0 : 0.24 * Math.sin(now.getTime() * 0.021);
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
-  station.clocks.update(stationClock(now));
-  station.indicators.update(stationClock(now).secondsOfDay, sky.lampsOn);
+  station.clocks.update(stationTime);
+  station.indicators.update(stationTime.secondsOfDay, sky.lampsOn);
   if (audio) {
-    audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationClock(now).secondsOfDay / 3600 });
+    audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationTime.secondsOfDay / 3600, passing: hud.paused ? [] : passing });
   }
   weather.update(now.getTime() / 1000 % 3600, camera.position);
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
@@ -316,6 +320,8 @@ async function start() {
   people = new People(station.walk, LEVEL, { count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
   people.setEnabled(prefs.people);
   scene.add(people.group);
+  traffic = new Traffic();
+  scene.add(traffic.group);
   atmosphere.prepareMaterials();
   document.getElementById('open-map').addEventListener('click', () => {
     hud.toggleMenu(false);

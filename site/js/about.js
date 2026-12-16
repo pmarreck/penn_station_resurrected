@@ -22,7 +22,7 @@ weather is yours to choose in the menu.</p>
 <p>Footsteps, voices, street sounds and trains echo differently in each room.
 The voices come from a modern recording of indistinct conversation,
 <a href="https://freesound.org/people/IENBA/sounds/653920/">Small Crowd Walla</a>
-by IENBA (CC0). Other sounds are synthesized. The organ grinder up the avenue
+by IENBA (CC0). Other sounds are synthesized. The horse cabs and motorcars on Seventh Avenue follow an imagined rush-hour pattern. The organ grinder up the avenue
 plays a waltz written for this walk. Turn conversation and music on or off
 separately, mute all sound or switch off people for a solitary walk.</p>
 <p>Tap the time or press <kbd>T</kbd> to change the time and weather.

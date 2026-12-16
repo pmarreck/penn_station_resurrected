@@ -104,7 +104,7 @@ export class Soundscape {
     const stepSend = new GainNode(ctx, { gain: 1.2 });
     this.stepBus.connect(stepSend).connect(this.wet);
     this.hooves = [1, 2, 3].map((k) => buffer(ctx, [hoofSamples(sr, k * 31)]));
-    this.nextCarriage = 2;
+    this.passing = new Map();
     // The organ grinder, about 100 ft up the avenue toward 33rd Street, heard through
     // the same muffling as the rest of the street.
     const organAt = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 3, rolloffFactor: 1 });
@@ -167,7 +167,7 @@ export class Soundscape {
   }
 
   // Called every frame with where the visitor is and what is around.
-  update({ zone, x, y, z, yaw, pitch, hour, horizon = 0.4 }) {
+  update({ zone, x, y, z, yaw, pitch, hour, passing = [], horizon = 0.4 }) {
     const ctx = this.ctx, t = ctx.currentTime;
     this._enterZone(zone, t);
     const l = ctx.listener;
@@ -192,7 +192,7 @@ export class Soundscape {
     this.wind.gain.setTargetAtTime(w === 'snow' || w === 'overcast' ? 0.25 : 0.03, t, 1.5);
     this.patter.gain.setTargetAtTime(w === 'rain' ? 0.3 * (RAIN_ON_GLASS[zone] ?? 0.02) : 0, t, 0.8);
     this.trains.gain.setTargetAtTime(0.3 * (TRAINS[zone] ?? 0), t, 0.8);
-    if (this.outdoor.gain.value > 0.1 && this.people && t > this.nextCarriage) this._carriage(t, density);
+    this._street(this.people && this.enabled ? passing : [], x, z, t);
   }
 
   // One footstep on the current surface, now or at time `at`.
@@ -207,36 +207,52 @@ export class Soundscape {
     src.start(t);
   }
 
-  // A horse-drawn carriage passes along Seventh Avenue: hooves at a trot
-  // and the rumble of iron tires, moving through space.
-  _carriage(t, density) {
-    const ctx = this.ctx, r = this.r;
-    const dir = r() < 0.5 ? -1 : 1;
-    const x = -24 - r() * 8, z0 = -70 * dir, z1 = 70 * dir;
-    const dur = 140 / (3.5 + r() * 2);
-    const p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 4, rolloffFactor: 1.2 });
-    if (p.positionX) {
-      p.positionX.setValueAtTime(x, t); p.positionY.setValueAtTime(0.5, t);
-      p.positionZ.setValueAtTime(z0, t); p.positionZ.linearRampToValueAtTime(z1, t + dur);
-    } else {
-      p.setPosition(x, 0.5, 0);
+  // Anchor the tires, engines and hoof strikes to the same passing traffic
+  // the visitor sees. Retire old voices on a time jump or a solitary walk.
+  _street(vehicles, x, z, t) {
+    const ctx = this.ctx;
+    const near = new Set();
+    for (const v of vehicles) {
+      const d = Math.hypot(v.x-x,v.z-z);
+      if (d > 45) continue;
+      near.add(v.id);
+      let sound = this.passing.get(v.id);
+      if (!sound) {
+        const pan = new PannerNode(ctx, {panningModel:'equalpower', distanceModel:'inverse', refDistance:3});
+        const gain = new GainNode(ctx, {gain:0});
+        pan.connect(gain).connect(this.outdoorFilter);
+        const rumble = new AudioBufferSourceNode(ctx,{buffer:this._rumble(),loop:true});
+        const filter = new BiquadFilterNode(ctx,{type:'bandpass',frequency:v.horse ? 160 : 92,Q:0.7});
+        rumble.connect(filter).connect(pan);
+        rumble.start(t);
+        let engine;
+        if (!v.horse) {
+          engine = new OscillatorNode(ctx,{type:'triangle',frequency:71});
+          engine.connect(new GainNode(ctx,{gain:0.065})).connect(pan);
+          engine.start(t);
+        }
+        sound = {pan,gain,rumble,engine,strike:-1};
+        this.passing.set(v.id,sound);
+      }
+      sound.gain.gain.setTargetAtTime(0.48*Math.min(1,(45-d)/12),t,0.06);
+      sound.pan.setPosition(v.x,0.42,v.z+(v.horse ? v.dir*2.74 : 0));
+      if (!v.horse) continue;
+      const strike = Math.floor(v.distance*1.94/Math.PI+0.5);
+      if (strike === sound.strike) continue;
+      sound.strike = strike;
+      for (const delay of [0,0.075]) {
+        const hoof = new AudioBufferSourceNode(ctx, {buffer:this.hooves[strike%3],playbackRate:0.93+0.14*this.r()});
+        hoof.connect(new GainNode(ctx,{gain:delay ? 0.45 : 0.81})).connect(sound.pan);
+        hoof.start(t+delay);
+      }
     }
-    const g = new GainNode(ctx, { gain: 0.7 });
-    p.connect(g).connect(this.outdoorFilter);
-    for (let k = 0, tt = t; tt < t + dur; k++) {
-      const src = new AudioBufferSourceNode(ctx, { buffer: this.hooves[k % this.hooves.length], playbackRate: 0.9 + r() * 0.2 });
-      const hg = new GainNode(ctx, { gain: 0.5 + r() * 0.5 });
-      src.connect(hg).connect(p);
-      src.start(tt);
-      tt += k % 2 ? 0.24 + r() * 0.03 : 0.12 + r() * 0.03;
+    for (const [id,s] of this.passing) {
+      if (near.has(id)) continue;
+      s.gain.gain.setTargetAtTime(0,t,0.03);
+      s.rumble.stop(t+0.2);
+      s.engine?.stop(t+0.2);
+      this.passing.delete(id);
     }
-    const wheels = new AudioBufferSourceNode(ctx, { buffer: this._rumble(), loop: true });
-    const wf = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 160, Q: 0.7 });
-    const wg = new GainNode(ctx, { gain: 0.5 });
-    wheels.connect(wf).connect(wg).connect(p);
-    wheels.start(t);
-    wheels.stop(t + dur);
-    this.nextCarriage = t + dur * (0.4 + r() * 0.5) + (1 - density) * 25;
   }
 
   _rumble() {

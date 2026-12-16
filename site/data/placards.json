@@ -68,9 +68,10 @@
 		{
 			"id": "arcade",
 			"title": "The arcade and its shops",
-			"text": "The central entrance leads west through an arcade, flanked on both sides by shops. The railroad's booklet gives it as 225 feet long and 45 feet wide; the engineers' table says 220 by 40. At the far end are the restaurants, lunch rooms and cafe. The ceiling is a long vault with lunettes, and the architects compared the arcade, in scale and idea, to the famous arcades of Milan and Naples. Floors are marble, and clusters of Nernst lamps on side brackets lit it by night.",
-			"confidence": "documented",
+			"text": "Shops line the arcade. A period photograph shows a Rented sign in a bare window. The shop names, displays and shoe stand here are imagined. The railroad's booklet gives it as 225 feet long and 45 feet wide; the engineers' table says 220 by 40. At the far end are the restaurants, lunch rooms and cafe. The ceiling is a long vault with lunettes, and the architects compared the arcade, in scale and idea, to the famous arcades of Milan and Naples. Floors are marble, and clusters of Nernst lamps on side brackets lit it by night.",
+			"confidence": "interpretive",
 			"sources": [
+				"Library of Congress, Detroit Publishing Company 2016815387 (shop fronts)",
 				"R1 printed p. 10 (225 by 45 ft, shops, restaurants)",
 				"ASCE Trans. 69, Gibbs, p. 252 (dimension table: arcade 220 by 40 ft)",
 				"ASCE Trans. 69, Gibbs, p. 249 (Milan and Naples); p. 256 (marble floors); p. 269 (Nernst lamps)",

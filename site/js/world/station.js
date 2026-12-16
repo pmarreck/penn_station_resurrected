@@ -16,7 +16,7 @@ import { m, LEVEL, TRACKS } from './plan.js';
 // Viewpoints in plan feet; heading is the direction looked toward (degrees,
 // 0 = toward Eighth Avenue/west, 90 = uptown/north), pitch in degrees.
 export const VIEWPOINTS = {
-  street: { label: 'Seventh Avenue', x: -88, z: -250, eye: 5.3, heading: 52, pitch: 5, level: 'sidewalk' },
+  street: { label: 'Seventh Avenue', x: -108, z: -250, eye: 5.3, heading: 49, pitch: 5, level: 'sidewalk' },
   entrance: { label: 'Main entrance', x: 6, z: 0, eye: 5.3, heading: 0, pitch: 4, level: 'arcade' },
   arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
   shoeshine: { label: "Shoe shine", x: 87, z: -8, eye: 5.3, heading: 270, pitch: -8, level: "arcade" },

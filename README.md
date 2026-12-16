@@ -11,6 +11,7 @@ stand under the glass and steel of the concourse.
 
 ## What is modeled
 
+- Passing horse cabs and motorcars on Seventh Avenue.
 - The Seventh and Eighth Avenue entrances, side streets, bridges, carriage drives and cab stands.
 - The vestibule, furnished arcade windows, [shoe stand](https://pmarreck.github.io/penn_station_resurrected/?view=shoeshine), loggia and grand stairway. Shop names and merchandise are imagined.
 - The general waiting room with its Corinthian columns, coffered vault and
