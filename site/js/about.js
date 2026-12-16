@@ -21,8 +21,8 @@ train indicators show illustrative departures, not a 1910 timetable. The
 weather is yours to choose in the menu.</p>
 <p>Sound begins when you enter: your footsteps, the murmur of people, the
 street and the trains, each heard in the reverberation of the room you
-stand in. All of it is synthesized. By day an organ grinder plays up the avenue, a waltz written for this
-reconstruction. The menu turns sound or music off, or turns the people
+stand in. All of it is synthesized. By day an organ grinder plays up the
+avenue, a waltz written for this reconstruction. The menu turns sound or music off, or turns the people
 off for a solitary walk: their voices and the figures walking the halls,
 who are simple forms in period dress.</p>
 <p>Museum placards appear near what they describe, each with its sources and,
