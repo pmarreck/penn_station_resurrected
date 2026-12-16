@@ -96,12 +96,27 @@ export function buildWaitingRoom(kit) {
       axis: 'z', at, u0: m(x0 - wallT), u1: m(x1 + wallT), y0: y, y1: yf(W.crown + 2), thickness: m(wallT),
       openings: [
         { u0: m(W.centerX - r), u1: m(W.centerX + r), y0: yf(spring), y1: yf(spring + r), arch: true },
-        { u0: m(W.centerX - 8), u1: m(W.centerX + 8), y0: yTop, y1: yTop + m(26), arch: true },
+        { u0: m(W.centerX - 7), u1: m(W.centerX + 7), y0: yTop, y1: yTop + m(27), arch: true },
       ],
       name: 'waiting room end wall',
     });
-    // The doorway leads to the bridge vestibule: lit, closed in this version.
-    kit.box('shopInterior', m(W.centerX - 8), yTop, s > 0 ? m(hl + wallT) : m(-hl - wallT - 0.5), m(W.centerX + 8), yTop + m(26), s > 0 ? m(hl + wallT + 0.5) : m(-hl - wallT), { name: 'bridge vestibule' });
+    // The arched, glazed doorway to the bridge over the carriage drive
+    // (F1), with a lamp on the wall to each side. Closed in this version.
+    const zFace = s * hl, zIn = s * (hl + 0.8);
+    const zLo = (a, b) => Math.min(m(a), m(b)), zHi = (a, b) => Math.max(m(a), m(b));
+    kit.box('shopInterior', m(W.centerX - 7), yTop, zLo(zIn + s * 1, s * (hl + wallT)), m(W.centerX + 7), yTop + m(27), zHi(zIn + s * 1, s * (hl + wallT)), { name: 'bridge vestibule' });
+    kit.box('windowGlass', m(W.centerX - 7), yTop, zLo(zIn, zIn + s * 0.15), m(W.centerX + 7), yTop + m(27), zHi(zIn, zIn + s * 0.15), { collide: false, shadow: false });
+    for (const dx of [-4.7, -2.3, 0, 2.3, 4.7]) kit.box('bronze', m(W.centerX + dx) - 0.05, yTop, m(zIn) - 0.12, m(W.centerX + dx) + 0.05, yTop + m(20), m(zIn) + 0.12, { collide: false });
+    for (const h of [9, 20]) kit.box('bronze', m(W.centerX - 7), yTop + m(h) - 0.07, m(zIn) - 0.12, m(W.centerX + 7), yTop + m(h) + 0.07, m(zIn) + 0.12, { collide: false });
+    for (const dx of [-11, 11]) {
+      const g = new THREE.SphereGeometry(0.22, 12, 9);
+      g.translate(m(W.centerX + dx), yTop + m(17), m(zFace) - s * 0.45);
+      kit.add('lampGlobe', g, { shadow: false });
+      kit.bar('bronze', { x: m(W.centerX + dx), y: yTop + m(16.3), z: m(zFace) }, { x: m(W.centerX + dx), y: yTop + m(16.6), z: m(zFace) - s * 0.45 }, 0.05, 0.05);
+    }
+    // One of Guerin's six map panels under the end lunette (Gibbs p. 250;
+    // F1). The frame and graticule are shown; the map is not reproduced.
+    mapPanel(kit, m(W.centerX), m(zFace) - s * 0.06, s, yTop + m(W.ionicHeight + 9), yf(spring - 3), m(88));
     const zEdge = s * edge, zWall = s * hl;
     const za = Math.min(zEdge, zWall), zb = Math.max(zEdge, zWall);
     // Platform mass and floor, leaving the stair opening.
@@ -118,15 +133,19 @@ export function buildWaitingRoom(kit) {
     }
     kit.walk.addWall(m(x0), m(zEdge), m(sx0), m(zEdge), y - 1, yTop - 0.3, 'platform face');
     kit.walk.addWall(m(sx1), m(zEdge), m(x1), m(zEdge), y - 1, yTop - 0.3, 'platform face');
-    // Balustrades along the edge on both sides of the stair.
+    // Balustrades along the edge on both sides of the stair (F1 shows turned
+    // balusters at the near edge).
     for (const [xa, xb] of [[x0, sx0], [sx1, x1]]) balustrade(kit, m(xa), m(xb), m(zEdge), yTop);
     // The stair itself.
     const zs1 = s * END.stairFoot;
     kit.stairs('travertine', 'z', m(zEdge), m(zs1), yTop, y, m(sx0), m(sx1), 40, { name: 'general waiting room, end stair', sideKey: 'travertineDark' });
-    // Ionic colonnade on the platform before the end wall (eight columns).
-    const zc = s * (hl - 5);
-    for (let i = 0; i < 8; i++) ionic(kit, m(W.centerX - 35 + i * 10), m(zc), yTop, m(W.ionicHeight), m(3));
-    kit.box('travertine', m(W.centerX - 38), yTop + m(W.ionicHeight), Math.min(m(zc - s * 2.5), m(s * hl)), m(W.centerX + 38), yTop + m(W.ionicHeight + 5), Math.max(m(zc - s * 2.5), m(s * hl)), { collide: false });
+    // Ionic colonnade on the platform, 31 ft high (Gibbs p. 250), eight
+    // columns with a wider middle bay before the doorway (spacing from F1).
+    const zc = s * (hl - 8);
+    for (const dx of [-50.8, -37.8, -24.8, -11.8, 11.8, 24.8, 37.8, 50.8]) ionic(kit, m(W.centerX + dx), m(zc), yTop, m(W.ionicHeight), m(3));
+    const ez0 = Math.min(m(zc - s * 2.2), m(s * hl)), ez1 = Math.max(m(zc - s * 2.2), m(s * hl));
+    kit.box('travertine', m(x0), yTop + m(W.ionicHeight), ez0, m(x1), yTop + m(W.ionicHeight + 3.5), ez1, { collide: false });
+    kit.box('travertine', m(x0), yTop + m(W.ionicHeight + 3.5), ez0 - (s > 0 ? 0.25 : 0), m(x1), yTop + m(W.ionicHeight + 5), ez1 + (s < 0 ? 0.25 : 0), { collide: false });
   }
   // The tympana above the springing at the ends are covered by the end
   // walls (which rise to the crown). Glazing for every lunette:
@@ -292,6 +311,38 @@ function buildSubRooms(kit, y, yf, x1, wallT) {
   kit.box('coffers', m(rx0), yf(PASSAGE.height), m(-PASSAGE.halfWidth), m(rx1 + 2), yf(PASSAGE.height + 1), m(PASSAGE.halfWidth), { collide: false });
 }
 
+// A framed panel for one of Jules Guerin's painted maps (Gibbs p. 250: six
+// panels below the lunette windows; F1 shows one at the end). Only the
+// frame, a muted field and a graticule are drawn: the maps themselves are
+// not reproduced, since no legible copy has been found (E25).
+function mapPanel(kit, x, z, s, y0, y1, width) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#c9b48c';
+  g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = 'rgba(92, 74, 48, 0.55)';
+  g.lineWidth = 2;
+  // Meridians and parallels of an equirectangular graticule, every 20 degrees.
+  for (let lon = 0; lon <= 360; lon += 20) {
+    const px = 48 + (lon / 360) * (c.width - 96);
+    g.beginPath(); g.moveTo(px, 40); g.lineTo(px, c.height - 40); g.stroke();
+  }
+  for (let lat = -80; lat <= 80; lat += 20) {
+    const py = c.height / 2 - (lat / 90) * (c.height / 2 - 40);
+    g.beginPath(); g.moveTo(48, py); g.lineTo(c.width - 48, py); g.stroke();
+  }
+  g.strokeStyle = 'rgba(70, 54, 34, 0.8)';
+  g.lineWidth = 10;
+  g.strokeRect(14, 14, c.width - 28, c.height - 28);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const geo = new THREE.PlaneGeometry(width, y1 - y0);
+  if (s > 0) geo.rotateY(Math.PI);
+  geo.translate(x, (y0 + y1) / 2, z);
+  kit.object(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })));
+}
 // Stone balustrade: rail, base and turned balusters, 3 ft 6 in high.
 function balustrade(kit, xa, xb, z, y) {
   const h = m(3.5);
