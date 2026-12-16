@@ -26,10 +26,12 @@ case "$revision" in
 esac
 
 # Build the tree from the store path with a private, disposable index.
-index="$(mktemp)"
+scratch="$(mktemp -d)"
+index="$scratch/index"   # git needs a path that does not exist yet
 GIT_INDEX_FILE="$index" git --work-tree="$site" add -A . || exit 1
 tree="$(GIT_INDEX_FILE="$index" git write-tree)" || exit 1
-rm -f "$index"
+# Disposable temp-directory scratch: only the index written above.
+rm -r -- "$scratch"
 
 git fetch -q origin gh-pages 2>/dev/null
 parent="$(git rev-parse -q --verify refs/remotes/origin/gh-pages)"
