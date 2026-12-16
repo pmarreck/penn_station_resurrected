@@ -69,3 +69,35 @@ test('straight purlins meet the groin instead of stopping a sample short', () =>
   assert.ok(bars.every(([a, b]) => b <= 3.302 || a >= 7.778));
   assert.equal(bars.at(-1)[1], 10);
 });
+
+const { vaultGlass } = await siteModule('js/world/vault-glass.js');
+const G = await siteModule('js/world/concourse-geometry.js');
+for (const quality of ['low', 'medium']) test(quality + ' roof has no open seams or panes twisted across a groin', () => {
+  const { position: pos, uv } = vaultGlass(quality).attributes;
+  const point = i => new THREE.Vector3().fromBufferAttribute(pos, i);
+  const near = (a, b) => Math.abs(a - b) < 0.0001;
+  const edges = new Map();
+  let area = 0;
+  for (let i = 0; i < pos.count; i += 3) {
+    const points = [point(i), point(i + 1), point(i + 2)];
+    const center = points.reduce((v, p) => v.add(p), new THREE.Vector3()).divideScalar(3);
+    const height = G.roofHeight(center.x, center.z);
+    assert.ok(height !== null && Math.abs(height - center.y) < 0.005, 'within 5 mm of the arch');
+    const cross = G.roofOwner(center.x, center.z) === 'cross';
+    const [a,b,c] = points;
+    const twice = (b.x-a.x)*(c.z-a.z) - (b.z-a.z)*(c.x-a.x);
+    assert.ok(twice > 0);
+    area += twice / 2;
+    points.forEach((p, j) => {
+      assert.ok(near(uv.getX(i+j), (cross ? p.z : p.x) / 0.55));
+      assert.ok(near(uv.getY(i+j), (cross ? p.x : p.z) / 2));
+      const q = points[(j+1)%3];
+      if ([G.XWALL, G.XW].some(x => near(p.x,x) && near(q.x,x)) ||
+          [G.MAIN_Z[0], G.MAIN_Z[3]].some(z => near(p.z,z) && near(q.z,z))) return;
+      const pair = [p,q].map(v => v.toArray().join(',')).sort().join('|');
+      edges.set(pair, (edges.get(pair) || 0) + 1);
+    });
+  }
+  for (const [edge, n] of edges) assert.equal(n, 2, edge);
+  assert.ok(Math.abs(area - (G.XW-G.XWALL)*(G.MAIN_Z[3]-G.MAIN_Z[0])) < 0.002);
+});

@@ -98,3 +98,37 @@ export async function sightlines(page, out) {
     await render();
   }
 }
+
+// Hold the weather, clock and people still. Sample the actual image on both
+// sides of the old hard reflection cutoff during a real keyboard approach.
+export async function threshold(page) {
+  await page.eval("__penn.setPeople(false); __penn.visit(-10,0,'sidewalk'); __penn.look(-Math.PI/2,0.18)");
+  await page.key('keyDown', 'w', 'KeyW', 87);
+  try {
+    const frames = await page.eval(`(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 80; canvas.height = 50;
+      const g = canvas.getContext('2d', { willReadFrequently: true });
+      const frames = [];
+      for (let i = 0; i < 80; i++) {
+        const sky = __penn.lighting().sky;
+        if (sky < 0.78) break;
+        __penn.advance(0.04, 2, sky < 0.83);
+        if (sky >= 0.83) continue;
+        g.drawImage(document.querySelector('#stage canvas'), 0, 0, 80, 50);
+        const pixels = g.getImageData(0,0,80,50).data;
+        let sum = 0;
+        for (let k = 0; k < pixels.length; k+=4) sum += pixels[k]+pixels[k+1]+pixels[k+2];
+        frames.push([__penn.lighting().sky, sum / 12000]);
+      }
+      return frames;
+    })()`);
+    assert.ok(frames.length > 5 && frames[0][0] > 0.8 && frames.at(-1)[0] < 0.8);
+    for (let i = 1; i < frames.length; i++) {
+      assert.ok(Math.abs(frames[i][1] - frames[i-1][1]) < 12, JSON.stringify(frames));
+    }
+  } finally {
+    await page.key('keyUp', 'w', 'KeyW', 87);
+    await page.eval('__penn.setPeople(true)');
+  }
+}

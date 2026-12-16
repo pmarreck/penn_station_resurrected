@@ -291,6 +291,7 @@ async function start() {
   people = new People(station.walk, LEVEL, { count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
   people.setEnabled(prefs.people);
   scene.add(people.group);
+  atmosphere.prepareMaterials();
   document.getElementById('open-map').addEventListener('click', () => {
     hud.toggleMenu(false);
     planMap.toggle(true);
@@ -405,7 +406,7 @@ Object.assign(api, {
     memory: { ...renderer.info.memory },
   }),
   // The lighting blend now, and the target for each zone.
-  lighting: () => ({ ...atmosphere.zoneBlend, zones: ZONES }),
+  lighting: () => ({ ...atmosphere.zoneBlend, zones: ZONES, skyMix: atmosphere.skyMix }),
   audio: () => (audio ? { state: audio.ctx.state, zone: audio.zone, sound: prefs.sound, people: prefs.people } : null),
   setSound, setPeople, setMusic,
   trimExposure: (f) => { atmosphere.trim = f; },

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { m, CONCOURSE as C, LEVEL, PLATFORM_STAIR as PS, WEST_OPENING as WO, WEST_APPROACH as A, TRACKS, stairPlatforms } from './plan.js';
 import { heightVault, wallWithOpenings } from './shapes.js';
 import * as G from './concourse-geometry.js';
+import { vaultGlass } from './vault-glass.js';
 import { buildConcourseSteel } from './concourse-steel.js';
 import { lampStandard } from './waitingroom.js';
 import { columnRing, ringChandelier, pipeRail } from './fixtures.js';
@@ -142,16 +143,7 @@ export function buildConcourse(kit, quality) {
   lowVaults(kit, tile, G.XW, m(x1), m(-ze), m(ze), y, lowTop);
 
   // ---- Glass vaults ---------------------------------------------------------
-  const step = quality === 'low' ? 0.9 : 0.5;
-  const roofUV = (x, z) => {
-    const owner = G.roofOwner(x, z);
-    return owner === 'cross' ? [z / 0.55, x / 2] : [x / 0.55, z / 2];
-  };
-  heightVault(kit, 'roofGlass', {
-    x0: G.XWALL, x1: G.XW, z0: G.MAIN_Z[0], z1: G.MAIN_Z[3], step,
-    height: (x, z) => G.roofHeight(x, z),
-    uv: roofUV, shadow: false,
-  });
+  kit.add('roofGlass', vaultGlass(quality), { uv: 'keep', shadow: false });
   sheathing(kit);
 
   // ---- Glazed walls between the lower roofs and the glass vaults --------

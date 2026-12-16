@@ -37,6 +37,35 @@ export function twilightFactor(elevation) {
   return t * t * (3 - 2 * t);
 }
 
+// Three's physical materials sample the filtered environment for both
+// diffuse and specular light. Mix the two cubes at the same direction and
+// roughness while crossing a threshold. Preserve custom glass and floor code.
+function blendReflections(material, room, weight) {
+  const chunk = THREE.ShaderChunk.envmap_physical_pars_fragment;
+  const mixed = chunk.replaceAll('textureLod( envMap,', 'stationLight(');
+  if (mixed === chunk) throw new Error('No physical environment samplers found');
+  const before = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '-station-light';
+  material.onBeforeCompile = function(shader, renderer) {
+    before.call(this, shader, renderer);
+    shader.uniforms.stationRoom = room;
+    shader.uniforms.skyShare = weight;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>', [
+      '#ifdef ENVMAP_TYPE_PMREM',
+      'uniform samplerCube stationRoom;',
+      'uniform float skyShare;',
+      'vec4 stationLight(vec3 direction, float lod) {',
+      '  if (skyShare == 1.) return textureLod(envMap, direction, lod);',
+      '  vec4 bounce = textureLod(stationRoom, direction, lod);',
+      '  if (skyShare == 0.) return bounce;',
+      '  return mix(bounce, textureLod(envMap, direction, lod), skyShare);',
+      '}',
+      '#endif', mixed,
+    ].join('\n'));
+  };
+}
+
 export class Atmosphere {
   constructor(scene, renderer, { quality = 'medium' } = {}) {
     this.scene = scene;
@@ -95,8 +124,19 @@ export class Atmosphere {
     this.lastEnvKey = '';
     // Interiors reflect a neutral, warm room rather than the blue sky.
     const room = new RoomEnvironment();
-    this.roomEnv = this.pmrem.fromScene(room, 0.04).texture;
+    this.room = { value: this.pmrem.fromScene(room, 0.04).texture };
+    this.skyShare = { value: 1 };
+    this.skyMix = 1;
+    room.dispose();
     this.weather = 'clear';
+  }
+
+  prepareMaterials() {
+    const materials = new Set();
+    this.scene.traverse(o => {
+      for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial && !m.envMap) materials.add(m);
+    });
+    for (const m of materials) blendReflections(m, this.room, this.skyShare);
   }
 
   setLamps(lamps) {
@@ -216,7 +256,11 @@ export class Atmosphere {
       if (this.envRT) this.envRT.dispose();
       this.envRT = this.pmrem.fromScene(this.envScene, 0, 0.1, 200);
     }
-    this.scene.environment = this.zoneBlend.sky > 0.8 ? this.envRT.texture : this.roomEnv;
+    const outside = zoneName === 'street' ? 1 : zoneName === 'colonnade' ? 0.09 : 0;
+    this.skyMix += (outside - this.skyMix) * k;
+    if (Math.abs(this.skyMix - outside) < 0.0001) this.skyMix = outside;
+    this.skyShare.value = this.skyMix;
+    this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = (0.06 + 0.35 * day * (1 - overcast * 0.4)) * (0.3 + 0.7 * this.zoneBlend.sky) + lampLevel * 0.08;
     return { sun: sp, day, lampsOn };
   }
