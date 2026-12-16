@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { m, WAITING_ROOM as W, WAITING_ROOM_ENDS as END, PASSAGE, CONCOURSE, LEVEL, GRAND_STAIR } from './plan.js';
 import { heightVault, wallWithOpenings, lathe } from './shapes.js';
+import { ringChandelier } from './fixtures.js';
 
 export function waitingRoomGeometry() {
   const x0 = W.centerX - W.halfWidth, x1 = W.centerX + W.halfWidth;
@@ -266,6 +267,9 @@ function buildSubRooms(kit, y, yf, x1, wallT) {
     const z0 = Math.min(za, zb), z1 = Math.max(za, zb);
     kit.slab('stoneFloor', m(x1), m(s < 0 ? z0 : z0 - 4), m(rx1), m(s < 0 ? z1 + 4 : z1), y, 0.3, { name: s < 0 ? "women's waiting room" : "men's waiting room" });
     kit.box('plaster', m(rx0), yf(PASSAGE.height), m(z0), m(rx1), yf(PASSAGE.height + 1), m(z1), { collide: false });
+    // Ring chandeliers, as in the public rooms other than the main waiting
+    // room (Gibbs p. 269).
+    for (const f of [0.3, 0.7]) ringChandelier(kit, m((rx0 + rx1) / 2), m(z0 + (z1 - z0) * f), yf(17), yf(PASSAGE.height), { radius: 1.1, count: 12 });
     // Outer walls.
     kit.box('travertine', m(rx0), y, s < 0 ? m(z0 - 3) : m(z1), m(rx1), yf(PASSAGE.height), s < 0 ? m(z0) : m(z1 + 3), { name: 'sub-room end wall' });
     kit.box('travertine', m(rx1 - 0.5), y, m(z0), m(rx1 + 2), yf(PASSAGE.height), m(z1), { name: 'sub-room west wall' });

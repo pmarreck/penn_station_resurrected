@@ -9,6 +9,7 @@ import { heightVault, wallWithOpenings } from './shapes.js';
 import * as G from './concourse-geometry.js';
 import { buildConcourseSteel } from './concourse-steel.js';
 import { lampStandard } from './waitingroom.js';
+import { columnRing, ringChandelier } from './fixtures.js';
 
 export function buildConcourse(kit, quality) {
   const y = LEVEL.concourse;
@@ -140,16 +141,13 @@ export function buildConcourse(kit, quality) {
 
   // Lamp standards near the east wall (F2 shows several).
   for (const zc of [-75, -36, 36, 75]) lampStandard(kit, m(x0 + 40), m(zc), y);
-  // Pendant arc lamps hung from the column heads for the evening (the
-  // station used about 500 arc lamps, R1 p. 18; placement interpretive, E29).
-  for (const x of [G.XE, G.XW]) for (const z of G.MAIN_Z) {
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const px = x + dx * 1.6, pz = z + dz * 1.6, py = y + m(C.headLine) - 3.2;
-      kit.bar('iron', { x: px, y: y + m(C.headLine) - 0.2, z: pz }, { x: px, y: py + 0.4, z: pz }, 0.03, 0.03);
-      const g = new THREE.SphereGeometry(0.32, 16, 12);
-      g.translate(px, py, pz);
-      kit.add('lampGlobe', g, { shadow: false });
-      kit.lamps.push({ x: px, y: py, z: pz });
+  // Lighting (Gibbs p. 269): rings of Nernst lamps around the columns and
+  // ring chandeliers for the central spaces, both seen in F3 (E29).
+  for (const x of [G.XE, G.XW]) for (const z of G.MAIN_Z) columnRing(kit, x, z, y + m(20), m(1.5));
+  for (const x of [(G.XWALL + G.XE) / 2, G.XC]) {
+    for (let i = 0; i < 3; i++) {
+      const z = (G.MAIN_Z[i] + G.MAIN_Z[i + 1]) / 2;
+      ringChandelier(kit, x, z, y + m(22), (G.roofHeight(x, z) ?? y + m(60)) - 0.4);
     }
   }
 

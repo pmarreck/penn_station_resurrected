@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { m, FRONT, BUILDING, ARCADE, LEVEL } from './plan.js';
 import { wallWithOpenings, lathe } from './shapes.js';
+import { streetLantern } from './fixtures.js';
 
 const HOUSE_LINE = -BUILDING.setback;                 // ft
 const CURB = HOUSE_LINE - BUILDING.sidewalkWidth;
@@ -164,19 +165,16 @@ function buildPavilions(kit) {
   }
 }
 
-// Street lamps along both curbs of Seventh Avenue: cast-iron posts with a
-// glass globe, as in photograph 2016812426 (spacing and form estimated, E29).
+// Street lighting (Gibbs p. 269): "lanterns of moderate power, set on posts
+// 16 ft. high, and 45 ft. apart around the building". Along the Seventh
+// Avenue curb in front of the station; the lanterns' form is estimated
+// (E29). The far side of the avenue was the city's and is left unlit here.
 export function buildStreetLamps(kit) {
-  for (const xc of [CURB + 2, FAR_CURB - 2]) {
-    for (let z = -STREET_Z + 30; z < STREET_Z; z += 80) {
-      const x = m(xc), zz = m(z);
-      kit.cylinder('iron', x, zz, LEVEL.sidewalk, LEVEL.sidewalk + 0.5, 0.22, 0.2, { segments: 12, name: 'lamp post' });
-      kit.cylinder('iron', x, zz, LEVEL.sidewalk + 0.5, LEVEL.sidewalk + 3.9, 0.09, 0.06, { segments: 10, collide: false });
-      const g = new THREE.SphereGeometry(0.26, 16, 12);
-      g.translate(x, LEVEL.sidewalk + 4.2, zz);
-      kit.add('lampGlobe', g, { shadow: false });
-      kit.lamps = kit.lamps || [];
-      kit.lamps.push({ x, y: LEVEL.sidewalk + 4.2, z: zz, street: true });
-    }
+  kit.lamps = kit.lamps || [];
+  const half = BUILDING.halfWidth;
+  const n = Math.floor((2 * half) / 45);
+  for (let i = 0; i <= n; i++) {
+    const z = -n * 22.5 + i * 45;
+    streetLantern(kit, m(CURB + 2), m(z), LEVEL.sidewalk);
   }
 }

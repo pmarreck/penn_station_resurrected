@@ -61,8 +61,9 @@ export function buildTracks(kit, quality) {
       kit.walk.addCircle(m(x), m(zc), m(1.1), yP, ceiling, 'platform column');
       kit.box('iron', m(x) - 0.35, ceiling - 0.3, m(zc) - 0.35, m(x) + 0.35, ceiling, m(zc) + 0.35, { collide: false });
     }
-    // Lamps along the platform.
-    for (let x = 380; x < x1; x += 55) {
+    // Nernst units about 20 ft apart, as high as the ceiling allows (Gibbs
+    // p. 269).
+    for (let x = 340; x < x1; x += 20) {
       kit.lamps = kit.lamps || [];
       kit.box('lampGlobe', m(x) - 0.15, ceiling - 0.6, m(zc) - 0.15, m(x) + 0.15, ceiling - 0.3, m(zc) + 0.15, { collide: false, shadow: false });
       if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });
