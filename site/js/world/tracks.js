@@ -33,6 +33,39 @@ export function buildTracks(kit, quality) {
   kit.box('iron', m(ex0), LEVEL.exitConcourse - m(2.6), m(centers[0] - 40), m(ex0 + 1.5), LEVEL.exitConcourse - m(1.6), m(centers[centers.length - 1] + 40), { collide: false });
   kit.box('iron', m(ex1 - 1.5), LEVEL.exitConcourse - m(2.6), m(centers[0] - 40), m(ex1), LEVEL.exitConcourse - m(1.6), m(centers[centers.length - 1] + 40), { collide: false });
 
+  // The exit concourse on its bridge is walkable: for arriving passengers
+  // only, reached by stairs from every platform, with stairs to the side
+  // streets (R1 pp. 16-17; Gibbs p. 262). Railings along both edges over
+  // the tracks; a stair up from each open platform, 24 risers, beside the
+  // platform's column line; the ends toward 31st and 33rd Streets are
+  // closed glazed doors in this version (E36).
+  const yE = LEVEL.exitConcourse;
+  const zEnd = Math.abs(centers[0]) + 40;
+  kit.walk.addRectFloor(m(ex0), m(-zEnd), m(ex1), m(zEnd), yE, 'exit concourse');
+  const EXIT_RUN = 22;
+  const gaps = WALKABLE_PLATFORMS.map((k) => centers[k + (centers.length - 1) / 2]).map((zc) => [zc + 1.5, zc + 6.5]);
+  for (const [x, open] of [[ex0, []], [ex1, gaps]]) {
+    // Rail segments between the openings.
+    const cuts = [-zEnd, ...open.flat(), zEnd];
+    for (let i = 0; i + 1 < cuts.length; i += 2) {
+      const za = cuts[i], zb = cuts[i + 1];
+      if (zb - za < 0.5) continue;
+      kit.box('iron', m(x) - 0.04, yE + m(3.4), m(za), m(x) + 0.04, yE + m(3.6), m(zb), { collide: false });
+      kit.box('iron', m(x) - 0.03, yE + m(0.4), m(za), m(x) + 0.03, yE + m(0.5), m(zb), { collide: false });
+      for (let z = za; z <= zb; z += 6) kit.box('iron', m(x) - 0.04, yE, m(z) - 0.04, m(x) + 0.04, yE + m(3.6), m(z) + 0.04, { collide: false });
+      kit.walk.addWall(m(x), m(za), m(x), m(zb), yE - 0.5, yE + m(3.6), 'exit concourse railing');
+    }
+  }
+  for (const [g0, g1] of gaps) {
+    kit.stairs('concrete', 'x', m(ex1 + EXIT_RUN), m(ex1), yP, yE, m(g0), m(g1), 24, { name: 'stair to the exit concourse', sideKey: 'iron' });
+  }
+  for (const s of [-1, 1]) {
+    // Glazed doors at each end, toward the street stairs.
+    const zd = s * (zEnd - 0.05);
+    kit.box('shopInterior', m(575), yE, Math.min(m(zd), m(zd) + s * 0.1), m(595), yE + m(11), Math.max(m(zd), m(zd) + s * 0.1), { collide: false });
+    for (const xx of [575, 580, 585, 590, 595]) kit.box('bronze', m(xx) - 0.05, yE, m(zd) - 0.08, m(xx) + 0.05, yE + m(11), m(zd) + 0.08, { collide: false });
+  }
+
   // Ends of the modeled track level fade into dark tunnel mouths.
   for (const xe of [x0, x1]) {
     kit.box('tunnelDark', m(xe) - (xe === x0 ? 0.5 : 0), yR - m(3), m(centers[0] - 40), m(xe) + (xe === x0 ? 0 : 0.5), ceiling, m(centers[centers.length - 1] + 40), { name: 'tunnel mouth' });

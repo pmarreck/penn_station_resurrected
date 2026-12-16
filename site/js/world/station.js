@@ -40,6 +40,9 @@ export function zoneForFloor(name = '') {
   if (n.includes("women's") || n.includes("men's")) return 'subRoom';
   if (n.includes('platform') && !n.includes('stair')) return 'platform';
   if (n.includes('stair')) return 'stairs';
+  // The exit concourse lies under the main concourse's floor, lit like
+  // the platforms.
+  if (n.includes('exit concourse')) return 'platform';
   if (n.includes('concourse')) return 'concourse';
   // Standing on no floor at all (between steps) reads as the street; any
   // other unrecognized name is an omission and has no zone (a browser

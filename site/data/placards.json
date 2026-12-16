@@ -273,17 +273,17 @@
 		{
 			"id": "exit-concourse",
 			"title": "Separating arrivals and departures",
-			"text": "The railroad's booklet claims that this was the first American station planned to separate incoming and outgoing passengers completely above the platform level. Departing passengers use this concourse. Arriving passengers climb from the platforms, by stairs and elevator, to the exit concourse, 60 feet wide and for leaving only, with stairs to the side streets. The engineers left out platform escalators to this concourse so as not to mix the two flows. One escalator did rise from the exit concourse, under 33rd Street, toward 34th Street.",
+			"text": "The railroad's booklet claims that this was the first American station planned to separate incoming and outgoing passengers completely above the platform level. Departing passengers use the main concourse above. Arriving passengers climb from the platforms, by stairs and elevator, to this exit concourse, 60 feet wide and for leaving only, with stairs to the side streets. The engineers left out platform escalators to the main concourse so as not to mix the two flows. One escalator did rise from the exit concourse, under 33rd Street, toward 34th Street.",
 			"confidence": "documented",
 			"sources": [
 				"R1 printed pp. 16-17 (exit concourse, separation, 'first time in this country')",
 				"ASCE Trans. 69, Gibbs, p. 262 (elevators; escalators; the conflict of movements; north-side escalator)"
 			],
 			"at": [
-				545,
-				90
+				585,
+				60
 			],
-			"level": "concourse"
+			"level": "exitConcourse"
 		},
 		{
 			"id": "platforms",

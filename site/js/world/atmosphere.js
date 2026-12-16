@@ -170,7 +170,7 @@ export class Atmosphere {
       materials.roofGlass.emissive.setRGB(0.92 * glow, 0.95 * glow, 0.93 * glow);
       materials.windowGlass.emissive.setRGB(0.85 * glow, 0.88 * glow, 0.9 * glow);
       // Daylight through the concourse floor's lenses, seen from below.
-      materials.vaultUnderside.emissiveIntensity = 0.05 + 0.5 * glow;
+      materials.vaultUnderside.emissiveIntensity = 0.04 + 0.25 * glow;
       materials.lampGlobe.emissiveIntensity = lampsOn ? 2.5 * lampLevel + 0.3 : 0.05;
       materials.shopInterior.emissiveIntensity = 0.4 + lampLevel * 1.8;
     }
