@@ -270,6 +270,16 @@ async function main() {
       assert.ok(floors.has('general waiting room, passage to the carriage drive'), `route uses the passage: ${[...floors].join(', ')}`);
     });
 
+    await check('route: from the Eighth Avenue sidewalk through the entrance and down the west stair into the concourse', async () => {
+      const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
+      await page.eval("window.__penn.visit(815, 0, 'sidewalk')");
+      const { s, floors } = await walkRoute(page, [
+        ft(795, 0), ft(780, 0), ft(750, 0), ft(733, 0), ft(722, 0), ft(715, 0), ft(715, 12), ft(700, 12), ft(680, 12), ft(660, 12), ft(640, 4),
+      ], 600);
+      assert.equal(s.floor, 'concourse', `ended on ${s.floor}`);
+      for (const f of ['Eighth Avenue sidewalk', 'west entrance hall', 'concourse, west flight', 'concourse, west causeway']) assert.ok(floors.has(f), `route crosses ${f}: ${[...floors].join(', ')}`);
+    });
+
     await check('mouse drag turns the view', async () => {
       await page.eval('window.__penn.view("concourse")');
       const a = await page.eval('window.__penn.state()');

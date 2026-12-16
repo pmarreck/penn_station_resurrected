@@ -7,14 +7,14 @@
 // a block standing higher; and at the center the entrance to the concourse,
 // four columns between piers under an attic with a clock and eagles. The
 // window rhythm and the blocks' sizes are estimated from the photograph
-// (E40). The entrance stands closed in this version, and the avenue beyond
-// is seen but not walked.
-import { m, FRONT, BUILDING, LEVEL } from './plan.js';
+// (E40). The entrance opens into a hall leading to the concourse
+// (approach.js), and the station's sidewalk on the avenue is walkable.
+import { m, FRONT, BUILDING, LEVEL, WEST_APPROACH } from './plan.js';
 import { wallWithOpenings } from './shapes.js';
 import { makeFrame } from './frame.js';
 import { doricColumn, balustrade } from './front.js';
 import { eagle } from './sculpture.js';
-import { rowOfFronts } from './city.js';
+import { rowOfFronts, outside, SIDE_ROADWAYS } from './city.js';
 
 const X = BUILDING.x1;                 // the front's face, ft
 const H = 60;                          // cornice, ft (as the side streets' four-story fronts)
@@ -36,13 +36,18 @@ export function buildEighthAvenue(kit) {
       }
     }
   }
-  openings.sort((a, b) => a.u0 - b.u0);
+  // The entrance's three doorways (buildEntrance), open into the hall behind
+  // them (approach.js).
+  const doors = [-11, 0, 11].map((u) => ({ u0: m(u - 3.5), u1: m(u + 3.5), y0: WEST_APPROACH.hallFloor, y1: m(22), arch: false }));
   wallWithOpenings(kit, 'granite', {
-    axis: 'x', at: m(X - 3), u0: m(-half), u1: m(half), y0: 0, y1: m(H), thickness: m(3), openings, name: 'Eighth Avenue front',
+    axis: 'x', at: m(X - 3), u0: m(-half), u1: m(half), y0: 0, y1: m(H), thickness: m(3),
+    openings: [...openings, ...doors].sort((a, b) => a.u0 - b.u0), name: 'Eighth Avenue front',
   });
   for (const o of openings) kit.box('facadeGlass', m(X - 1.6), o.y0, o.u0, m(X - 1.5), o.y1, o.u1, { collide: false, shadow: false });
-  // Behind the windows, the offices: a dark backing so the front reads solid.
-  kit.box('tunnelDark', m(X - 6), 0, m(-half + 1), m(X - 5.5), m(H), m(half - 1), { collide: false, shadow: false });
+  // Behind the windows, the offices: a dark backing so the front reads
+  // solid, open where the hall comes through.
+  const hall = WEST_APPROACH.halfWidth + 2;
+  for (const [a, b] of [[-half + 1, -hall], [hall, half - 1]]) kit.box('tunnelDark', m(X - 6), 0, m(a), m(X - 5.5), m(H), m(b), { collide: false, shadow: false });
   // Giant pilasters between the bays, a base course, the cornice and a
   // balustrade over it.
   for (const s of [-1, 1]) {
@@ -80,10 +85,12 @@ function buildEntrance(kit, F) {
     const p = F.p(-4, 0, u);
     doricColumn(kit, p.x / 0.3048, p.z / 0.3048, 0.51);
   }
-  F.box(kit, 'granite', -8, 0, -ENTRANCE - 6, 1, 0.51, ENTRANCE + 6, { name: 'Eighth Avenue entrance steps' });
+  // Two steps up to the portico's floor, which runs in to the doors.
+  F.box(kit, 'granite', -8, 0, -ENTRANCE - 6, 1, 0.255, ENTRANCE + 6, { collide: false });
+  F.box(kit, 'granite', -7, 0.255, -ENTRANCE - 6, 1, 0.51, ENTRANCE + 6, { collide: false });
+  F.floor(kit, -8, -ENTRANCE - 6, -7, ENTRANCE + 6, 0.255, 'west entrance step');
+  F.floor(kit, -7, -ENTRANCE, 0, ENTRANCE, 0.51, 'west entrance portico');
   for (const s of [-1, 1]) F.box(kit, 'granite', -7, 0, s * ENTRANCE, 0, m(H - 8), s * (ENTRANCE + 6), { name: 'Eighth Avenue entrance pier' });
-  // Doors, closed in this version.
-  for (const u of [-11, 0, 11]) F.box(kit, 'tunnelDark', -0.1, 0.51, u - 3.5, 0, m(22), u + 3.5, { collide: false });
   F.box(kit, 'granite', -7.5, top, -ENTRANCE - 6, 0, m(H - 4), ENTRANCE + 6, { collide: false });
   F.box(kit, 'granite', -8.5, m(H - 4), -ENTRANCE - 7, 0, m(H), ENTRANCE + 7, { collide: false });
   // The attic with the clock (Gibbs p. 267: four exterior clocks) and eagles.
@@ -102,7 +109,8 @@ function buildAvenue(kit) {
   const house = X + BUILDING.setback, curb = house + BUILDING.sidewalkWidth;
   const farCurb = curb + BUILDING.avenueWidth - 2 * BUILDING.sidewalkWidth, farHouse = house + BUILDING.avenueWidth;
   const Z = 420;
-  kit.box('sidewalk', m(X), y0 - 0.3, m(-Z), m(curb), y0, m(Z), { collide: false });
+  // The station's sidewalk is walkable, between the side streets' roadways.
+  for (const [a, b] of outside(-Z, Z, SIDE_ROADWAYS)) kit.slab('sidewalk', m(X), m(a), m(curb), m(b), y0, 0.3, { name: 'Eighth Avenue sidewalk' });
   kit.box('asphalt', m(curb), road - 0.3, m(-Z), m(farCurb), road, m(Z), { collide: false });
   kit.box('sidewalk', m(farCurb), y0 - 0.3, m(-Z), m(farHouse), y0, m(Z), { collide: false });
   rowOfFronts(kit, { along: 'z', line: farHouse, face: -1, u0: -Z, u1: Z, seed: 3 });

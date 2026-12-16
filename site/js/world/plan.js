@@ -208,6 +208,7 @@ export const PLATFORM_STAIR = Object.freeze({
   run: 47,
   landingAt: 0.5,                        // fraction of the run
   landingLength: 6,
+  wellLength: 24,                       // the floor's opening where it runs on over a stair (Fig. 2)
   rows: Object.freeze([
     Object.freeze({ name: 'east', top: 558, dir: -1 }),   // the gate's x, and the way the stair descends (-1 east, +1 west)
     Object.freeze({ name: 'west', top: 655, dir: 1 }),
@@ -221,6 +222,25 @@ export const WEST_OPENING = Object.freeze({
   x0: PLATFORM_STAIR.rows[1].top,
   x1: CONCOURSE.westWall,
   halfWidth: CONCOURSE.mainZ[3],
+});
+
+// The approach from Eighth Avenue (Gibbs Fig. 2, full-resolution scan; E41),
+// x in ft. West of the gate line the central bay is floored, a causeway
+// between the bays open to the tracks, with the central platform's stair
+// running on beneath it through a well. At the west wall two side flights
+// rise west from the causeway to a landing, and a flight the bay's width
+// rises on to an upper landing at three doorways; beyond them a hall at
+// street level leads to the Eighth Avenue entrance. The hall's height is
+// estimated.
+export const WEST_APPROACH = Object.freeze({
+  halfWidth: 18,                         // the causeway, between its railings
+  sideFlights: [686.7, 712.1],
+  sideFlightZ: [6.6, 17.7],              // |z| of each side flight
+  topFlight: [718.3, 728.4],             // the landing lies between the flights
+  doors: Object.freeze([[-17, -9], [-7, 7], [9, 17]]),   // z, through the west wall (piers estimated)
+  doorHeight: 12,
+  hallFloor: 0.51,                       // m: the entrance portico's floor (eighth.js)
+  hallHeight: 26,
 });
 
 // The platforms (their centers, ft) whose stairs in a row rise into the

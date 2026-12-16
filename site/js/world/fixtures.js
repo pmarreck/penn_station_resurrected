@@ -73,3 +73,17 @@ export function streetLantern(kit, x, z, y) {
   kit.add('iron', cap);
   (kit.lamps ||= []).push({ x, y: top - 0.65, z, street: true });
 }
+
+// A pipe railing from (ax, az) to (bx, bz) in feet on the floor at y: a top
+// rail and a middle rail on posts about 6 ft apart, 3 ft 6 in high.
+export function pipeRail(kit, ax, az, bx, bz, y) {
+  const rail = 1.07;
+  const len = Math.hypot(bx - ax, bz - az);
+  if (len < 0.5) return;
+  const p = (t, h) => ({ x: m(ax + (bx - ax) * t), y: y + h, z: m(az + (bz - az) * t) });
+  kit.bar('iron', p(0, rail), p(1, rail), 0.05, 0.05);
+  kit.bar('iron', p(0, rail * 0.5), p(1, rail * 0.5), 0.035, 0.035);
+  const n = Math.max(1, Math.round(len / 6));
+  for (let i = 0; i <= n; i++) kit.bar('iron', p(i / n, 0), p(i / n, rail), 0.05, 0.05);
+  kit.walk.addWall(m(ax), m(az), m(bx), m(bz), y - 0.5, y + rail, 'concourse railing');
+}

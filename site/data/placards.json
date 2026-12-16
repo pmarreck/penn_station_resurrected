@@ -409,6 +409,22 @@
 				-190
 			],
 			"level": "arcade"
+		},
+		{
+			"id": "west-approach",
+			"title": "The way in from Eighth Avenue",
+			"text": "The engineers' plan of the main floor shows the concourse's west bays open to the tracks, except the central one: it is floored over as a causeway between railings, and the central platform's stair runs on beneath it through a well. At the west wall the causeway rises by two side flights to a landing and by a broad flight to the wall, which this model opens with three doorways to a hall at street level and the Eighth Avenue entrance. The railroad's booklet gives that front columns only at its entrances. The doorways, the hall and its height are this model's reading.",
+			"confidence": "interpretive",
+			"sources": [
+				"ASCE Trans. 69, Gibbs, Fig. 2, plan of the main floor (p. 243)",
+				"R1 p. 11 (the Eighth Avenue section: pilasters, entrances to the concourse and offices, four stories)",
+				"Detroit Publishing Co. photograph, The Pennsylvania Station, west facade (LOC 2016815986)"
+			],
+			"at": [
+				668,
+				12
+			],
+			"level": "concourse"
 		}
 	]
 }
