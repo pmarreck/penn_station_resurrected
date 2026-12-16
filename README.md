@@ -13,7 +13,7 @@ stand under the glass and steel of the concourse.
 
 - Passing horse cabs and motorcars on Seventh Avenue.
 - The Seventh and Eighth Avenue entrances, side streets, bridges, carriage drives and cab stands.
-- The vestibule, furnished arcade windows, [shoe stand](https://pmarreck.github.io/penn_station_resurrected/?view=shoeshine), loggia and grand stairway. Shop names and merchandise are imagined.
+- The vestibule, furnished arcade windows, [shoe stand](https://pmarreck.github.io/penn_station_resurrected/?view=shoeshine), loggia and grand stairway with the [Cassatt bronze](https://pmarreck.github.io/penn_station_resurrected/?view=cassatt). Shop names and merchandise are imagined.
 - The general waiting room with its Corinthian columns, coffered vault and
   lunette windows, ticket counters, parcel racks, telephone booths, two smaller waiting rooms and the passage west.
 - The concourse: the three east–west glass barrels crossed by the north–south

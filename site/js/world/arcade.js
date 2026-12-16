@@ -4,6 +4,7 @@
 // (arcade toward the loggia) and 2016811186 (the stair from the waiting room).
 import * as THREE from 'three';
 import { m, ARCADE, LOGGIA, GRAND_STAIR, LEVEL, FRONT, WAITING_ROOM } from './plan.js';
+import { cassattWall } from './cassatt.js';
 import { furnishShops } from './shops.js';
 import { shoeStand } from './shoeshine.js';
 import { heightVault, wallWithOpenings, lathe } from './shapes.js';
@@ -156,7 +157,7 @@ function buildLoggiaAndStair(kit, y, yf) {
   }
   kit.box('travertine', m(ARCADE.x1 - 1), yf(colH), m(-ARCADE.halfWidth), m(ARCADE.x1 + 5), yf(colH + 3.5), m(ARCADE.halfWidth), { collide: false });
   // Tympanum closing the arcade vault above the screen.
-  kit.box('travertine', m(ARCADE.x1 - 1), yf(colH + 3.5), m(-ARCADE.halfWidth), m(ARCADE.x1 + 1), yf(SPRING + ARCADE.halfWidth + 1), m(ARCADE.halfWidth), { collide: false });
+  kit.box('travertine', m(ARCADE.x1 - 1), yf(colH + 3.5), m(-ARCADE.halfWidth), m(ARCADE.x1 + 1), yf(L.height), m(ARCADE.halfWidth), { collide: false });
 
   // Loggia floor and enclosure.
   kit.slab('stoneFloor', m(L.x0), m(-L.halfWidth), m(L.x1), m(L.halfWidth), y, 0.3, { name: 'loggia' });
@@ -170,13 +171,13 @@ function buildLoggiaAndStair(kit, y, yf) {
       thickness: m(2.5), openings: [{ u0: m(L.x0 + 6), u1: m(L.x1 - 6), y0: y, y1: yf(36), arch: true }],
       name: 'loggia wall',
     });
-    kit.box('shopInterior', m(L.x0 + 6), y, s * m(L.halfWidth + 6), m(L.x1 - 6), yf(30), s * m(L.halfWidth + 6.3), { collide: false });
+    kit.box('shopInterior', m(L.x0), y, s * m(L.halfWidth + 2.5), m(L.x1), yf(36), s * m(L.halfWidth + 2.8), { collide: false });
     kit.walk.addWall(m(L.x0 + 6), s * m(L.halfWidth + 1.2), m(L.x1 - 6), s * m(L.halfWidth + 1.2), y - 1, y + 3, 'restaurant screen');
     // Connect the arcade's side walls to the loggia walls.
-    kit.box('travertine', m(ARCADE.x1 - 1), y, s > 0 ? m(ARCADE.halfWidth + 7) : m(-L.halfWidth), m(L.x0), yf(L.height), s > 0 ? m(L.halfWidth) : m(-ARCADE.halfWidth - 7), { name: 'loggia return' });
+    kit.box('travertine', m(ARCADE.x1 - 1), y, m(s * ARCADE.halfWidth), m(L.x0), yf(L.height), m(s * L.halfWidth), { name: 'loggia return' });
     // West wall of the loggia beside the stair head, with a balustraded
     // opening looking down into the waiting room.
-    const z0 = s * (GRAND_STAIR.halfWidth + 3), z1 = s * L.halfWidth;
+    const z0 = s * (GRAND_STAIR.halfWidth + (s < 0 ? 4.5 : 3)), z1 = s * L.halfWidth;
     kit.box('travertine', m(L.x1), y, m(Math.min(z0, z1)), m(L.x1 + 3), yf(L.height), m(Math.max(z0, z1)), { name: 'loggia west wall' });
   }
 
@@ -195,10 +196,8 @@ function buildLoggiaAndStair(kit, y, yf) {
   // Solid mass beneath the stair, faced in travertine.
   kit.box('travertineDark', m(g.x0), yBot, c0 - m(3), m(WAITING_ROOM.centerX - WAITING_ROOM.halfWidth), yMid - 0.3, c0, { collide: false });
   kit.box('travertineDark', m(g.x0), yBot, c1, m(WAITING_ROOM.centerX - WAITING_ROOM.halfWidth), yMid - 0.3, c1 + m(3), { collide: false });
-  // Stair hall walls between the loggia and the waiting room.
-  for (const s of [-1, 1]) {
-    const za = s * (g.halfWidth + 0.5), zb = s * (g.halfWidth + 3);
-    kit.box('travertine', m(L.x1), yBot, m(Math.min(za, zb)), m(WAITING_ROOM.centerX - WAITING_ROOM.halfWidth), yf(L.height), m(Math.max(za, zb)), { name: 'stair hall wall' });
-  }
+  // The south wall has a deep niche overlooking the upper flight.
+  cassattWall(kit);
+  kit.box('travertine', m(L.x1), yBot, m(g.halfWidth + 0.5), m(WAITING_ROOM.centerX - WAITING_ROOM.halfWidth), yf(L.height), m(g.halfWidth + 3), { name: 'stair hall wall' });
   kit.box('coffers', m(L.x1), yf(L.height), m(-g.halfWidth - 3), m(WAITING_ROOM.centerX - WAITING_ROOM.halfWidth), yf(L.height + 1), m(g.halfWidth + 3), { collide: false });
 }

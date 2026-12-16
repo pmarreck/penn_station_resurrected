@@ -101,16 +101,18 @@
 		{
 			"id": "cassatt-statue",
 			"title": "Alexander Johnston Cassatt",
-			"text": "At the head of the grand stairway, set in the travertine wall, is a statue of Alexander Johnston Cassatt, by the sculptor Adolph Alexander Weinman. The railroad's booklet prints the inscription at its base as follows, with slashes marking line breaks: 'Alexander Johnston Cassatt / President Pennsylvania Railroad Company / 1899 1906 / Whose Foresight, Courage and Ability / Achieved the Extension of the / Pennsylvania Railroad System into / New York City'. Cassatt died on December 28, 1906.",
+			"text": "Alexander Johnston Cassatt led the Pennsylvania Railroad from 1899 until his death in 1906. The inscription credits his foresight, courage and ability with bringing the railroad into New York City. Adolph Alexander Weinman modeled the figure and Jno. Williams, Inc., of New York cast it in bronze. The railroad unveiled the nearly ten-foot statue here on August 1, 1910. The original stands today in the Rolling Stock Hall at the Railroad Museum of Pennsylvania. This likeness is an interpretation based on a photograph.",
 			"confidence": "documented",
 			"sources": [
 				"R1 printed p. 13 (statue, Weinman, inscription)",
 				"R1 printed p. 21 (Cassatt died December 28, 1906)",
-				"ASCE Trans. 69, Gibbs, p. 249 (niche containing the statue)"
+				"ASCE Trans. 69, Gibbs, p. 249 (niche containing the statue)",
+				"Library of Congress 2004670836 (setting)",
+				"Railroad Museum of Pennsylvania, Cassatt photograph and description (figure, height, foundry, unveiling and present location)"
 			],
 			"at": [
-				316,
-				-25
+				327.5,
+				-9
 			],
 			"level": "arcade"
 		},

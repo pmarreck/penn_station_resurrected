@@ -22,6 +22,11 @@ export const VIEWPOINTS = {
   arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
   shoeshine: { label: "Shoe shine", x: 87, z: -8, eye: 5.3, heading: 270, pitch: -8, level: "arcade" },
   loggia: { label: 'Head of the grand stairway', x: 312, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
+  cassatt: {
+    label: 'Alexander Johnston Cassatt', x: 325, z: -9, eye: 5.3, heading: 282, pitch: 14, level: 'arcade',
+    // Step back across the flight to fit both ends of the tablet on a phone.
+    narrow: { x: 327.5, z: -3, heading: 270, pitch: 13 },
+  },
   waitingRoom: { label: 'General waiting room', x: 432, z: -96, eye: 5.3, heading: 92, pitch: 14, level: 'waitingRoom' },
   tickets: { label: 'Ticket windows', x: 388, z: -95, eye: 5.3, heading: 171, pitch: 8, level: 'waitingRoom' },
   parcels: { label: 'Parcel room', x: 375, z: 84, eye: 5.3, heading: 167, pitch: 5, level: 'waitingRoom' },
@@ -38,7 +43,7 @@ export const VIEWPOINTS = {
   locomotive: { label: "Electric locomotive", x: 817, z: -3, eye: 5.3, heading: 134, pitch: 0, level: "platform" },
 };
 
-export const DESTINATIONS = ['street', 'arcade', 'shoeshine', 'loggia', 'waitingRoom', 'concourse', 'gate', 'platform', 'movingStair'];
+export const DESTINATIONS = ['street', 'arcade', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'gate', 'platform', 'movingStair'];
 
 // Zone (lighting) for a floor name.
 export function zoneForFloor(name = '') {
@@ -96,8 +101,9 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
 }
 
 // Convert a viewpoint to model meters and camera angles.
-export function viewpoint(name) {
-  const v = VIEWPOINTS[name];
+export function viewpoint(name, aspect = 1) {
+  const base = VIEWPOINTS[name];
+  const v = aspect < 0.7 && base?.narrow ? { ...base, ...base.narrow } : base;
   if (!v) throw new Error(`unknown viewpoint ${name}`);
   const heading = (v.heading * Math.PI) / 180;
   // Heading 0 looks toward +x; the camera yaw convention looks toward -z at 0.

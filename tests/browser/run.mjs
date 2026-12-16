@@ -344,6 +344,8 @@ async function main() {
     await check('lighting: continuous reflections walking under the portico', () => threshold(page));
     await check('stories: hold to find, release or cancel, and see the entrance clock in both directions', () => sightlines(page, OUT));
     await check('placards: each stands on a floor and appears where it stands', async () => {
+      await page.eval("window.__penn.view('cassatt')");
+      assert.equal(await page.eval('window.__penn.placard'), 'cassatt-statue');
       const ps = await page.eval('window.__penn.placards()');
       assert.ok(ps.length >= 20, `only ${ps.length} placards loaded`);
       const floating = ps.filter((p) => p.y === null).map((p) => p.id);

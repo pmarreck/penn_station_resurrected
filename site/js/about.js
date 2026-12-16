@@ -11,10 +11,11 @@ size of its columns and trusses, and the waiting room's columns. Where the
 sources are silent, the model makes a recorded estimate from photographs and
 period practice. Every estimate is listed, with its basis, in the project's
 evidence register.</p>
-<p>Photographs used for comparison: Detroit Publishing Company, Library of
-Congress Prints and Photographs Division (no known restrictions on
-publication). No photograph is used as a surface: everything you see is
-modeled geometry with procedural materials.</p>
+<p>The reconstruction draws on photographs in the Library of
+Congress Prints and Photographs Division. A view of the surviving bronze
+at the Railroad Museum of Pennsylvania guided the interpretation of
+Weinman's statue of Alexander Johnston Cassatt at the head of the grand
+stairway. The model uses geometry and procedural materials throughout.</p>
 <p>The sun and sky follow the real time over Seventh Avenue. The station's
 clocks keep Eastern Standard Time, as New York did all year in 1910. The
 train indicators show an imagined timetable. Watch a train arrive or leave

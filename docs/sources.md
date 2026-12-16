@@ -49,6 +49,18 @@ publication": [2016796407](https://www.loc.gov/item/2016796407/) main concourse;
 [2016815986](https://www.loc.gov/item/2016815986/) west facade;
 [2016814960](https://www.loc.gov/item/2016814960/) 32nd Street entrance.
 
+## Cassatt at the head of the stairs
+
+The [Library of Congress print of the waiting room](https://www.loc.gov/pictures/item/2004670836/)
+shows the recess, bronze and inscribed stone beside the upper flight.
+Compare the railroad's account in R1, printed p. 13, and Gibbs, p. 249.
+A frontal photograph of the surviving bronze and its accompanying description
+supplied for the reconstruction give the clothing, stance, foundry, approximate
+height and current location in the Railroad Museum of Pennsylvania's Rolling
+Stock Hall. The photograph is a modeling reference and is not distributed.
+[The Graphic, September 10, 1910, p. 15](https://californiarevealed.org/do/354918/iiif/27105274-c921-4e8c-b397-67ec84b76a08/full/full/0/cl_000525_access.pdf#page=15)
+also records the August 1 unveiling.
+
 ## Leads not yet followed
 
 - Seventh and Eighth Avenue street grades: ASCE 69 Plates LV–LVII and LXII,

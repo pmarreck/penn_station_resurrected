@@ -85,7 +85,7 @@ const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' 
 function placeAt(name) {
   placardPanel?.leaveClock?.();
   jumped = true;
-  const v = viewpoint(name);
+  const v = viewpoint(name, camera.aspect);
   const f = station.walk.highestFloorAt(v.x, v.z, v.floorY + 0.5);
   player.x = v.x;
   player.z = v.z;
