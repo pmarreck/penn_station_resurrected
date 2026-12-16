@@ -7,3 +7,6 @@
 /.zig-cache/
 /zig-out/
 /artifacts/
+
+# session handoff docs (skill: handoff)
+HANDOFF*
