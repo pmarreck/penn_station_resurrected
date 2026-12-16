@@ -240,18 +240,13 @@ function stairOpening(kit, zc, y, row) {
   // under the main concourse; the central platform's west stair's, in the
   // west causeway.
   const z0 = m(zc - PS.halfWidth - 0.6), z1 = m(zc + PS.halfWidth + 0.6);
-  const rail = 1.07;
   const end = row.top + row.dir * PS.wellLength;
   const xa = m(Math.min(row.top, end)), xb = m(Math.max(row.top, end));
   const xg = m(row.top), xe = m(end);
   // Steel fascia hides the cut edges of the glass courses.
   for (const zz of [z0,z1]) kit.box('iron',xa, y-m(3), zz-0.04, xb, y, zz+0.04, {collide:false});
   kit.box('iron',xe-0.04,y-m(3),z0,xe+0.04,y,z1,{collide:false});
-  for (const zz of [z0, z1]) {
-    kit.box('iron', xa, y + rail - 0.05, zz - 0.04, xb, y + rail + 0.03, zz + 0.04, { collide: false });
-    for (let x = xa; x <= xb; x += 0.15) kit.box('iron', x - 0.012, y, zz - 0.012, x + 0.012, y + rail, zz + 0.012, { collide: false });
-    kit.walk.addWall(xa, zz, xb, zz, y - 0.5, y + rail, 'stair railing');
-  }
+  for (const zz of [z0,z1]) pipeRail(kit,row.top,zz/m(1),end,zz/m(1),y);
   pipeRail(kit,end,z0/m(1),end,z1/m(1),y);
   // Gate posts and the open gate leaves.
   for (const zz of [z0, z1]) {

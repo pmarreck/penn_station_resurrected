@@ -1,3 +1,4 @@
+import { stairRails } from './stair-rails.js';
 import { seatedPassengers } from './bench-passengers.js';
 // South landing looking north. The opening is in Detroit 2016796407.
 // The cross-braced rails, signs and bench rows follow HABS NY-5471-9.
@@ -31,20 +32,22 @@ export function arrivals(kit) {
   const y = LEVEL.concourse, h = n => y+m(n);
   const {axis:x,half,top,end} = A;
   const l=x-half, r=x+half;
-  kit.stairs('travertine','z',m(top),m(end),y,LEVEL.exitConcourse,m(l),m(r),18,
-    {name:'stair to incoming trains',nosing:'iron'});
+  // Line the cut edges of both glass courses. Keep the exposed iron
+  // faces proud of the deck, and the descending grips inside the opening.
+  const a=m(l)+0.15, b=m(r)-0.15;
+  kit.stairs('travertine','z',m(top),m(end),y,LEVEL.exitConcourse,a,b,18,
+    {name:'stair to incoming trains',nosing:'iron',open:true});
+  stairRails(kit,'z',a,b,[[m(top),y],[m(end),LEVEL.exitConcourse]]);
   for(const edge of [l,r]) {
     pipeRail(kit,edge,top,edge,end,y);
-    const side = m(edge), w = edge===l ? -0.06 : 0.06;
-    kit.walk.addWall(side,m(top),side,m(end),LEVEL.exitConcourse-0.25,y,'arrival stair side');
-    kit.box('iron',side,LEVEL.exitConcourse,m(top),side+w,y,m(end),{collide:false});
-    kit.bar('brass',{x:side,y:h(3.1),z:m(top)},{x:side,y:LEVEL.exitConcourse+m(3.1),z:m(end)},0.055,0.055);
+    const side=m(edge), w=edge===l ? 0.064 : -0.064;
+    kit.box('iron',side-w,h(-3.04),m(top),side+w*1.7,y+0.025,m(end),{collide:false});
   }
   pipeRail(kit,l,end,r,end,y);
   // Stop the visitor underneath from walking through the back of the flight.
   kit.walk.addWall(m(l),m(top),m(r),m(top),LEVEL.exitConcourse-0.25,y-0.5,'under arrival steps');
-  kit.box('iron',m(l),h(-1.52),m(end),m(r),y,m(end+0.4),{collide:false});
-  notice(kit,kit.late?'↙  LONG ISLAND TRAINS  ↘':'E X I T',x,h(-0.76),end-0.04,11.8,1.45,Math.PI);
+  kit.box('iron',m(l),h(-3.04),m(end)-0.055,m(r),y+0.025,m(end+0.4),{collide:false});
+  notice(kit,kit.late?'↙  LONG ISLAND TRAINS  ↘':'E X I T',x,h(-0.76),end-0.22,11.8,1.45,Math.PI);
   if (!kit.late) return;
   for (const d of [-1,1]) {
     kit.cylinder('iron',m(x+d*3.9),m(end),y,h(11),0.077,0.056,{segments:10,collide:false});

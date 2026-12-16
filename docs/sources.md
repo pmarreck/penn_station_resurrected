@@ -113,3 +113,11 @@ this walk with Piper 1.8 and the [Joe voice](https://huggingface.co/rhasspy/pipe
 ends and served locally, with no speech service or synthesis model needed
 at playback. Firefox on macOS uses them to avoid the [reported noise at
 the end of system speech](https://bugzilla.mozilla.org/show_bug.cgi?id=2073831).
+
+## Surviving platform railings
+
+[Ephemeral New York](https://ephemeralnewyork.wordpress.com/2022/08/12/the-staircases-left-behind-after-the-original-penn-station-was-demolished/)
+shows the grip turning down at the foot of the stair and the joints in the
+ironwork. [Untapped Cities](https://www.untappedcities.com/remnants-original-penn-station-nyc/)
+shows the railing changing pitch at a landing. The surviving stairs inform the
+reconstruction. Individual panel widths, grip heights and stringer sizes are estimates.

@@ -68,3 +68,47 @@ test('the bay north of Jamaica is open to the rails and every platform lamp is s
     assert.ok(cast(l.x,l.y+0.7,l.z,0.25,['concrete','vaultUnderside']).length, 'missing ceiling above lamp');
   }
 });
+
+test('the return stair passes beneath the rake of the outgoing flight', () => {
+  const eye = new THREE.Vector3(172.16619,-11.54959+1.6,-0.39831);
+  const look = new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(-0.12349,1.76058,0,'YXZ'));
+  const structure = scene.filter(o => ['concrete','iron'].includes(o.name));
+  assert.deepEqual(new THREE.Raycaster(eye,look,0,5).intersectObjects(structure,false),[]);
+  // The underside still spans the track, with a constant pitch and enough
+  // clearance for a passenger coming off the lower flight at x=553 ft.
+  for (const x of [553.2,555.1,557.4]) {
+    const floor = kit.walk.highestFloorAt(m(x),0,LEVEL.exitConcourse);
+    assert.equal(floor.floor.name,'stair to the exit concourse');
+    const ray = new THREE.Raycaster(new THREE.Vector3(m(x),floor.y+0.1,0),up);
+    const hit = ray.intersectObjects(structure,false)[0];
+    assert.equal(hit.object.name,'concrete');
+    assert.ok(hit.distance>2 && Math.abs(hit.face.normal.x)>0.4 && hit.face.normal.y < -0.8);
+  }
+});
+
+test('iron lining stands clear of both glass courses around the Long Island stair', () => {
+  const faces = scene.filter(o => ['vaultFloor','vaultUnderside','iron'].includes(o.name));
+  for (const h of [-0.3,-0.69]) for (const z of [-127,-123,-119]) {
+    for (const direction of [[1,0,0],[-1,0,0],[0,0,1]]) {
+      const origin = new THREE.Vector3(m(605.16),LEVEL.concourse+h,m(z));
+      const hits = new THREE.Raycaster(origin,new THREE.Vector3(...direction)).intersectObjects(faces,false);
+      const edge = hits.find(hit => hit.object.name.startsWith('vault'));
+      assert.equal(hits[0].object.name,'iron');
+      assert.ok(edge.distance-hits[0].distance>0.04,'overlapping edge at '+[h,z,direction]);
+    }
+  }
+});
+
+test('the sloped railing has a brass grip, a crossed center and daylight through the panel', () => {
+  const panels = scene.filter(o => ['iron','ironLight','brass'].includes(o.name));
+  const probe = (fraction,h) => {
+    // First panel of five between the west gate and the landing.
+    const x = m(655 + 23.5*fraction/5);
+    const y = LEVEL.concourse+(LEVEL.platform-LEVEL.concourse)*(23.5/41)*fraction/5;
+    const ray = new THREE.Raycaster(new THREE.Vector3(x,y+h,0),new THREE.Vector3(0,0,1),0,m(4.5));
+    return ray.intersectObjects(panels,false).map(hit=>hit.object.name);
+  };
+  assert.ok(probe(0.5,0.96).includes('brass'));
+  assert.ok(probe(0.5,0.485).includes('ironLight'));
+  assert.deepEqual(probe(0.2,0.485),[]);
+});

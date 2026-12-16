@@ -132,16 +132,20 @@ export class Kit {
   // A straight flight of stairs between two levels. The flight runs along
   // +x or -x (axis 'x') or along z, from (a, yA) to (b, yB) with treads
   // spanning c0..c1 across. Visible treads and risers, walkable as a slope.
-  stairs(key, axis, a, b, yA, yB, c0, c1, risers, { name = 'stairs', sideKey = null, nosing = null } = {}) {
+  stairs(key, axis, a, b, yA, yB, c0, c1, risers, { name = 'stairs', sideKey = null, nosing = null, open = false } = {}) {
     const run = b - a;
     const rise = yB - yA;
     const n = Math.max(1, risers);
     const tread = run / n;
     const step = rise / n;
+    // An exposed flight has one folded upper face and a continuous
+    // sloping soffit. Solid fills would obstruct the stair passing below.
+    const profile = open ? new THREE.Shape() : null;
+    profile?.moveTo(0,0);
     for (let i = 0; i < n; i++) {
       const s0 = a + i * tread;
       const s1 = s0 + tread;
-      const top = yA + (i + 1) * step;
+      const top = yA + (i + (open ? 0.5 : 1)) * step;
       const bottom = Math.min(yA, yB) - 0.25;
       if (nosing) {
         const front = (rise > 0 ? s0 : s1) + Math.sign(rise * run) * 0.028;
@@ -151,8 +155,20 @@ export class Kit {
         else g.translate(center,top+0.003,front);
         this.add(nosing,g,{shadow:false});
       }
-      if (axis === 'x') this.box(key, s0, bottom, c0, s1, top, c1, { collide: false });
+      if (profile) {
+        profile.lineTo(i*tread,top-yA);
+        profile.lineTo((i+1)*tread,top-yA);
+      } else if (axis === 'x') this.box(key, s0, bottom, c0, s1, top, c1, { collide: false });
       else this.box(key, c0, bottom, s0, c1, top, s1, { collide: false });
+    }
+    if (profile) {
+      const depth = Math.abs(step) + 0.145;
+      profile.lineTo(run,rise-depth);
+      profile.lineTo(0,-depth);
+      const g = new THREE.ExtrudeGeometry(profile,{depth:c1-c0,bevelEnabled:false});
+      if (axis === 'x') g.translate(a,yA,c0);
+      else g.rotateY(-Math.PI/2).translate(c1,yA,a);
+      this.add(key,g);
     }
     // Walking surface: a plane from the nosing of the first step to the last.
     const g = rise / run;

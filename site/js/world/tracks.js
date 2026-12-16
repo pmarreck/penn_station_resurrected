@@ -1,3 +1,4 @@
+import { stairRails } from './stair-rails.js';
 import * as THREE from 'three';
 // Track level: the stairs from the concourse, the high-level platforms, the
 // tracks and the columns that carry the building, the exit concourse bridge
@@ -130,15 +131,10 @@ function platformStair(kit, row, zc, k, yC, yP, number) {
   const yMid = yC + (yP - yC) * (Math.abs(top - land0) / (PS.run - PS.landingLength));
   const risers = 44;
   const r1 = Math.round(risers * (Math.abs(top - land0) / (PS.run - PS.landingLength)));
-  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${number}`, sideKey: 'iron', nosing: 'iron' });
+  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${number}`, open: true, nosing: 'iron' });
   kit.slab('concrete', m(l0), c0, m(l1), c1, yMid, 0.4, { name: 'stair landing', walk: true });
-  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${number}`, sideKey: 'iron', nosing: 'iron' });
-  // Carry the two stair parapets across the intermediate landing.
-  for (const [z,d] of [[c0,-1],[c1,1]]) {
-    kit.box('iron',m(l0),yMid-0.45,z,m(l1),yMid+1,z+d*0.30,{collide:false});
-  }
-  kit.walk.addWall(m(l0), c0, m(l1), c0, yMid - 1, yMid + 2, 'landing side');
-  kit.walk.addWall(m(l0), c1, m(l1), c1, yMid - 1, yMid + 2, 'landing side');
+  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${number}`, open: true, nosing: 'iron' });
+  stairRails(kit,'x',c0,c1,[[m(top),yC],[m(land0),yMid],[m(land1),yMid],[m(bottom),yP]]);
   if (!WALKABLE_PLATFORMS.includes(k)) {
     // Closed gate: block the head of the stair.
     kit.walk.addWall(m(top), c0, m(top), c1, yC - 1, yC + 2, 'closed gate');

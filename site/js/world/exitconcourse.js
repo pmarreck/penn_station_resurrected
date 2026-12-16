@@ -1,3 +1,4 @@
+import { stairRails } from './stair-rails.js';
 // The exit concourse (EXIT_CONCOURSE; E36): a bridge across the tracks under
 // the main concourse, for arriving passengers only (R1 pp. 16-17; Gibbs
 // p. 262; floor E. 308.51, F&O'B Plate LXI). Walkable, with railings along
@@ -39,7 +40,8 @@ export function buildExitConcourse(kit, centers, open, yP) {
   // beneath the upper flight of the platform's east outgoing stair.
   for (const zc of open) {
     for (const [foot, top] of [[ex1 + E.stairRun, ex1], [ex0 - E.stairRun, ex0]]) {
-      kit.stairs('concrete', 'x', m(foot), m(top), yP, yE, m(zc - H), m(zc + H), 24, { name: 'stair to the exit concourse', sideKey: 'iron' });
+      kit.stairs('concrete', 'x', m(foot), m(top), yP, yE, m(zc - H), m(zc + H), 24, { name: 'stair to the exit concourse', open: true, nosing: 'iron' });
+      stairRails(kit,'x',m(zc-H),m(zc+H),[[m(top),yE],[m(foot),yP]]);
     }
   }
   kit.movingStair = buildMovingStair(kit, zEnd);
