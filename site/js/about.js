@@ -19,12 +19,15 @@ modeled geometry with procedural materials.</p>
 clocks keep Eastern Standard Time, as New York did all year in 1910. The
 train indicators show illustrative departures, not a 1910 timetable. The
 weather is yours to choose in the menu.</p>
-<p>Sound begins when you enter: your footsteps, the murmur of people, the
-street and the trains, each heard in the reverberation of the room you
-stand in. All of it is synthesized. By day an organ grinder plays up the
-avenue, a waltz written for this reconstruction. The menu turns sound or music off, or turns the people
-off for a solitary walk: their voices and the figures walking the halls,
-who are simple forms in period dress.</p>
+<p>Footsteps, voices, street sounds and trains echo differently in each room.
+The voices come from a modern recording of indistinct conversation,
+<a href="https://freesound.org/people/IENBA/sounds/653920/">Small Crowd Walla</a>
+by IENBA (CC0). Other sounds are synthesized. The organ grinder up the avenue
+plays a waltz written for this walk. Turn conversation and music on or off
+separately, mute all sound or switch off people for a solitary walk.</p>
+<p>Tap the time or press <kbd>T</kbd> to change the time and weather.
+Hold Stories or <kbd>F</kbd> for directions to nearby stories. Across Seventh
+Avenue, tap the clock cue or press <kbd>C</kbd> to see the dial up close.</p>
 <p>Museum placards appear near what they describe, each with its sources and,
 where the sources disagree, both figures. Turn them off and on with
 <kbd>P</kbd> or in the menu.</p>

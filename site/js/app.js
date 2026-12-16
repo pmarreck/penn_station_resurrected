@@ -71,7 +71,7 @@ let audio = null;
 // place applies at once instead of adapting from the old one.
 let jumped = true;
 const footsteps = new StepCounter();
-const prefs = { sound: true, people: true, music: true };
+const prefs = { sound: true, people: true, music: true, conversation: true };
 let hud = null;
 let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
@@ -125,6 +125,7 @@ function startSound() {
     });
     audio.setWeather(api.weather || 'clear');
     audio.setPeople(prefs.people);
+    audio.setConversation(prefs.conversation);
     audio.setMusic(prefs.music);
     audio.setEnabled(prefs.sound);
     audio.prewarm();
@@ -135,6 +136,16 @@ function startSound() {
     });
   }
   if (prefs.sound) audio.ctx.resume().catch(() => {});
+  loadVoices();
+}
+
+function loadVoices() {
+  if (!audio || audio.crowd.loading || !prefs.sound || !prefs.people || !prefs.conversation) return;
+  audio.crowd.loading = audio.crowd.load().catch(error => {
+    console.warn('Continuing the walk without recorded conversation', error);
+    document.getElementById('conversation-toggle').checked = false;
+    document.getElementById('conversation-toggle').disabled = true;
+  });
 }
 
 function setSound(on) {
@@ -149,6 +160,7 @@ function setPeople(on) {
   prefs.people = on;
   remember('penn.people', on);
   audio?.setPeople(on);
+  loadVoices();
   people?.setEnabled(on);
   document.getElementById('people-toggle').checked = on;
 }
@@ -158,6 +170,13 @@ function setMusic(on) {
   remember('penn.music', on);
   audio?.setMusic(on);
   document.getElementById('music-toggle').checked = on;
+}
+
+function setConversation(on) {
+  prefs.conversation = on;
+  remember('penn.conversation', on);
+  audio?.setConversation(on);
+  loadVoices();
 }
 
 function remember(key, on) {
@@ -278,6 +297,7 @@ async function start() {
     prefs.sound = st?.getItem('penn.sound') !== 'off';
     prefs.people = st?.getItem('penn.people') !== 'off';
     prefs.music = st?.getItem('penn.music') !== 'off';
+    prefs.conversation = st?.getItem('penn.conversation') !== 'off';
   }
   const soundToggle = document.getElementById('sound-toggle');
   const peopleToggle = document.getElementById('people-toggle');
@@ -288,6 +308,9 @@ async function start() {
   const musicToggle = document.getElementById('music-toggle');
   musicToggle.checked = prefs.music;
   musicToggle.addEventListener('change', () => setMusic(musicToggle.checked));
+  const conversation = document.getElementById('conversation-toggle');
+  conversation.checked = prefs.conversation;
+  conversation.addEventListener('change', () => setConversation(conversation.checked));
   people = new People(station.walk, LEVEL, { count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
   people.setEnabled(prefs.people);
   scene.add(people.group);
@@ -407,19 +430,21 @@ Object.assign(api, {
   }),
   // The lighting blend now, and the target for each zone.
   lighting: () => ({ ...atmosphere.zoneBlend, zones: ZONES, skyMix: atmosphere.skyMix }),
-  audio: () => (audio ? { state: audio.ctx.state, zone: audio.zone, sound: prefs.sound, people: prefs.people } : null),
+  audio: () => (audio ? { state: audio.ctx.state, zone: audio.zone, ...prefs, recorded: !!audio.crowd.buffer } : null),
   setSound, setPeople, setMusic,
   trimExposure: (f) => { atmosphere.trim = f; },
   setPlacards: (on) => { placardPanel.setEnabled(on); step(0); },
   // Render the whole soundscape offline in a zone and measure it, so tests
   // can hear it without an audio device.
-  async soundCheck({ zone = 'waitingRoom', seconds = 2, people = true, music = true, weather = 'clear', enabled = true, steps = 0, hour = 10 } = {}) {
+  async soundCheck({ zone = 'waitingRoom', seconds = 2, people = true, music = true, conversation = true, weather = 'clear', enabled = true, steps = 0, hour = 10 } = {}) {
     const rate = 24000;
     const ctx = new OfflineAudioContext(2, Math.round(seconds * rate), rate);
     const s = new Soundscape(ctx, { voices: 6 });
     s.setEnabled(enabled);
     s.setPeople(people);
     s.setMusic(music);
+    s.setConversation(conversation);
+    if (people && conversation && enabled) await s.crowd.load();
     s.setWeather(weather);
     s.update({ zone, x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0, hour, horizon: seconds });
     for (let i = 0; i < steps; i++) s.step(i % 2, false, 0.2 + i * 0.5);

@@ -38,7 +38,7 @@ with procedural materials.
   placards off or on, `H` to hide everything.
 - On touch the left thumb walks and the right thumb looks. Tap the time to change it or the weather.
 - Hold `F` or Stories for directions to nearby placards. Across Seventh Avenue, press `C` or tap the clock prompt to look up. Repeat to return.
-- Sound starts when you enter. The menu turns it off, or turns off the
+- Sound starts when you enter. The menu lets you mute sound, conversation or music separately, or turn off the
   people for a solitary walk.
 
 ## Building and running
@@ -80,3 +80,8 @@ license) renders the scene; its license ships in `vendor/three/LICENSE`.
 Comparison photographs: Detroit Publishing Company, Library of Congress
 Prints and Photographs Division, no known restrictions on publication; none
 are distributed with the site.
+
+The conversation uses a filtered mono edit of IENBA's
+[Small Crowd Walla](https://freesound.org/people/IENBA/sounds/653920/)
+([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). See the
+[source guide](docs/sources.md) for the recording and edits.

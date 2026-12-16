@@ -101,6 +101,7 @@ async function main() {
     });
 
     // Enter with a real click: the gesture that starts the sound.
+    assert.equal(await page.eval("performance.getEntriesByType('resource').some(e => e.name.endsWith('/walla.mp3'))"), false);
     const [ex, ey] = await page.eval("(() => { const r = document.getElementById('enter').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()");
     await page.mouse('mousePressed', ex, ey);
     await page.mouse('mouseReleased', ex, ey);
@@ -119,6 +120,17 @@ async function main() {
       const alone = await page.eval("window.__penn.soundCheck({ zone: 'concourse', people: false })");
       const crowd = await page.eval("window.__penn.soundCheck({ zone: 'concourse', people: true })");
       assert.ok(crowd.rms > alone.rms * 1.3, `people add little: ${alone.rms} vs ${crowd.rms}`);
+      await page.waitFor('__penn.audio().recorded');
+      const toggle = () => page.eval("document.getElementById('conversation-toggle').click(); __penn.audio()");
+      const off = await toggle();
+      assert.ok(!off.conversation && off.people && off.music && off.sound);
+      assert.ok((await toggle()).conversation);
+      const noTalk = await page.eval("__penn.soundCheck({zone:'concourse',music:false,conversation:false})");
+      assert.ok(Math.abs(noTalk.rms - alone.rms) < 0.0001);
+      const rush = await page.eval("__penn.soundCheck({zone:'concourse',music:false,hour:8.5,seconds:12})");
+      assert.ok(rush.rms > noTalk.rms * 1.5 && rush.peak < 1 && rush.bad === 0, JSON.stringify(rush));
+      const files = await page.eval("performance.getEntriesByType('resource').filter(e => e.name.endsWith('/walla.mp3')).map(e => e.name)");
+      assert.deepEqual(files, [server.url + 'data/walla.mp3']);
       const rain = await page.eval("window.__penn.soundCheck({ zone: 'concourse', people: false, weather: 'rain' })");
       assert.ok(rain.rms > alone.rms * 1.3, `rain on the glass adds little: ${alone.rms} vs ${rain.rms}`);
       const quiet = await page.eval("window.__penn.soundCheck({ zone: 'street', music: false, seconds: 3 })");

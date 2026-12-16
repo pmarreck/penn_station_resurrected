@@ -69,3 +69,19 @@ The Smithsonian also catalogs a [roof construction photograph dated February
 18, 1910](https://americanhistory.si.edu/de/collections/archival-item/sova-nmah-ac-1048-ref1142).
 That date applies only to the Smithsonian item. For the station steel paint
 specification see Francis and O'Brien, [Appendix O, p. 225](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n426/mode/1up).
+
+## Sound shipped with the walk
+
+[Small Crowd Walla](https://freesound.org/people/IENBA/sounds/653920/) by
+IENBA, October 18, 2022. The recording page identifies the work as
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). A small group
+performed indistinct indoor conversation in Spanish. This is a modern sound
+effect chosen for the sound of a crowd. It provides no evidence for the
+languages or acoustics of the station.
+
+The [28-second preview](https://cdn.freesound.org/previews/653/653920_9616576-hq.mp3)
+has SHA-256 `a953c2ea3d550382154ca899fb027822b7436d0bb673575bde5443631339e836`.
+For `site/data/walla.mp3` the stereo recording was mixed to mono, filtered
+at 150 and 2300 Hz, faded at both ends for 0.3 seconds and encoded at
+24 kHz, 64 kbps. The spatial mix uses staggered excerpts at slightly
+different speeds. The file is served locally with the walk.

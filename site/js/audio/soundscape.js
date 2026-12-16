@@ -1,8 +1,7 @@
 // The station's sound: the visitor's own footsteps, the crowd, the street
 // beyond the doors, rain or wind, and the trains below, all heard through
-// the reverberation of the room the visitor stands in. Synthesized with
-// Web Audio; nothing is recorded or downloaded. Works on any
-// BaseAudioContext, so it can be rendered offline in a test.
+// the reverberation of the room the visitor stands in. Web Audio mixes
+// recorded voices and synthesized sounds, live or in an offline test.
 import { ACOUSTICS, impulseResponse, crowdDensity, rng } from './acoustics.js';
 import { footstepSamples, hoofSamples, noiseSamples, SURFACE_FOR_ZONE, SURFACE_NAMES } from './synth.js';
 import { Crowd } from './crowd.js';
@@ -36,6 +35,7 @@ export class Soundscape {
     const sr = ctx.sampleRate;
     this.enabled = true;
     this.people = true;
+    this.conversation = true;
     this.zone = null;
     this.master = new GainNode(ctx, { gain: 0 });
     const limiter = new DynamicsCompressorNode(ctx, { threshold: -10, knee: 6, ratio: 8, attack: 0.003, release: 0.25 });
@@ -95,7 +95,7 @@ export class Soundscape {
     const crowdDry = new GainNode(ctx, { gain: 0.35 });
     crowdTone.connect(crowdDry).connect(this.dry);
     crowdTone.connect(this.wet);
-    this.crowd = new Crowd(ctx, white, this.crowdBus, { voices, panningModel });
+    this.crowd = new Crowd(ctx, this.crowdBus, { voices, panningModel });
 
     // Footsteps: four variants per surface so no two steps sound alike.
     this.steps = Object.fromEntries(SURFACE_NAMES.map((s) => [s, [1, 2, 3, 4].map((k) => buffer(ctx, [footstepSamples(sr, s, k * 13)]))]));
@@ -143,6 +143,8 @@ export class Soundscape {
 
   setPeople(on) { this.people = on; }
 
+  setConversation(on) { this.conversation = on; }
+
   setMusic(on) { this.music = on; }
 
   setWeather(kind) { this.weather = kind; }
@@ -180,8 +182,8 @@ export class Soundscape {
     }
     const density = crowdDensity(hour);
     this.crowd.setListener(x, y, z);
-    this.crowdBus.gain.setTargetAtTime(this.people ? 2.4 * density * CROWD[zone] : 0, t, 0.6);
-    this.crowd.schedule(t + horizon);
+    this.crowdBus.gain.setTargetAtTime(this.people && this.conversation ? 6.2 * density * CROWD[zone] : 0, t, 0.6);
+    if (this.people && this.conversation && this.enabled) this.crowd.schedule(t + horizon);
     // The organ grinder plays by day, unless the visitor walks alone.
     this.organ.schedule(t + horizon, this.music && this.people && hour >= 9 && hour < 21);
     this.traffic.gain.setTargetAtTime(0.1 + 0.2 * density, t, 1);
