@@ -39,6 +39,8 @@ export function zoneForFloor(name = '') {
   // The bridges cross the carriage drives under the attic floor, lit from the
   // street through the colonnades.
   if (n.includes('bridge')) return 'colonnade';
+  // The carriage drives, under the attic floor, likewise.
+  if (n.includes('carriage drive')) return 'colonnade';
   if (n.includes('colonnade') || n.includes('entrance')) return 'colonnade';
   if (n.includes('vestibule') || n.includes('arcade')) return 'arcade';
   if (n.includes('loggia') || n.includes('grand stair')) return 'loggia';

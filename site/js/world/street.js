@@ -84,10 +84,17 @@ function buildPavilions(kit) {
     for (const k of [-1, 1]) {
       kit.bar('granite', { x: m(ax - 1.3) + 0.25, y: top + ent, z: zs(C) + k * half }, { x: m(ax - 1.3) + 0.25, y: top + ent + rise, z: zs(C) }, m(1.4), m(1.0));
     }
-    // The pavilion block behind, with the dark mouth of the carriage drive.
-    kit.box('granite', m(14), 0, lo(157, BUILDING.halfWidth), m(70), m(FRONT.pavilionTop), hi(157, BUILDING.halfWidth), { name: 'pavilion' });
+    // The pavilion block behind, the carriage drive passing through it under
+    // the block to the drive beyond (sides.js): walls either side of the
+    // passage and the block carried over it.
+    const DRIVE = [166, 210], DRIVE_H = 30;
+    kit.box('granite', m(14), 0, lo(157, DRIVE[0]), m(70), m(FRONT.pavilionTop), hi(157, DRIVE[0]), { name: 'pavilion' });
+    kit.box('granite', m(14), 0, lo(DRIVE[1], BUILDING.halfWidth), m(70), m(FRONT.pavilionTop), hi(DRIVE[1], BUILDING.halfWidth), { name: 'pavilion' });
+    kit.box('granite', m(14), m(DRIVE_H), lo(...DRIVE), m(70), m(FRONT.pavilionTop), hi(...DRIVE), { collide: false });
+    kit.box('graniteShade', m(14), m(DRIVE_H) - 0.05, lo(...DRIVE), m(70), m(DRIVE_H), hi(...DRIVE), { collide: false, shadow: false });
+    kit.box('asphalt', m(14), -0.05, lo(...DRIVE), m(70), 0.005, hi(...DRIVE), { collide: false });
+    kit.walk.addRectFloor(m(14), lo(...DRIVE), m(70), hi(...DRIVE), LEVEL.sidewalk, 'carriage drive');
     kit.box('granite', m(13), m(FRONT.pavilionTop - 3), lo(156, BUILDING.halfWidth + 1), m(70), m(FRONT.pavilionTop), hi(156, BUILDING.halfWidth + 1), { collide: false });
-    kit.box('tunnelDark', m(13.9), 0, lo(166, 210), m(14), m(30), hi(166, 210), { collide: false });
     // The corner walls flanking the drive, holding the engaged columns: on
     // the side street, and next to the side colonnade, which they close.
     kit.box('granite', m(-1), 0, lo(211, BUILDING.halfWidth + 1.5), m(14), top, hi(211, BUILDING.halfWidth + 1.5), { name: 'portico pier' });

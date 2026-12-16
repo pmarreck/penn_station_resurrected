@@ -252,6 +252,16 @@ async function main() {
       }
     });
 
+    await check('route: down the carriage drive from Seventh Avenue to the cab stand and the concourse', async () => {
+      const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
+      await page.eval('window.__penn.view("street")');
+      const { s, floors } = await walkRoute(page, [
+        ft(-30, -188), ft(30, -188), ft(200, -188), ft(450, -188), ft(570, -188), ft(570, -168), ft(570, -150),
+      ], 600);
+      assert.ok(s.floor.startsWith('concourse'), `ended on ${s.floor}`);
+      assert.ok(floors.has('carriage drive'), `route crosses the carriage drive: ${[...floors].join(', ')}`);
+    });
+
     await check('mouse drag turns the view', async () => {
       await page.eval('window.__penn.view("concourse")');
       const a = await page.eval('window.__penn.state()');

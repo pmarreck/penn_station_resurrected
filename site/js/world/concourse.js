@@ -137,7 +137,11 @@ export function buildConcourse(kit, quality) {
     // vestibule behind glazed doors, the cab stand and the west passage.
     const [d0, d1] = span(ze + 4, ze + 12);
     kit.box('travertine', m(SC - 8), yf(RISE), d0, m(SC + 8), yf(RISE + 24), d1, { name: 'street stair vestibule' });
-    kit.box('tunnelDark', m(CAB[0]), y, d0, m(CAB[1]), yf(10), d1, { name: 'cab stand' });
+    // The cab stand opens onto the carriage drive beside it (sides.js), at
+    // the waiting room's level, as Gibbs describes ("Motor cabs will also be
+    // stationed on this level", R1 p. 15).
+    const [c0, c1] = span(ze - 1, ze + 5);
+    kit.walk.addRectFloor(m(CAB[0]), c0, m(CAB[1]), c1, LEVEL.waitingRoom, 'concourse, cab stand');
     kit.box('tunnelDark', m(662), y, d0, m(690), yf(10), d1, { name: 'west passage' });
     // Window glass and a mullion, set within the wall's thickness.
     const [w0, w1] = span(ze + 1.5, ze + 1.6), [i0, i1] = span(ze + 1.3, ze + 1.5);

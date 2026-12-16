@@ -124,9 +124,14 @@ function buildCourt(kit, s) {
   for (const [x0, x1] of [[S.driveStart, WR_X[0]], [WR_X[1], CONCOURSE_END_WALL]]) {
     kit.box('granite', m(x0), low, ia, m(x1), ORDER_TOP, ib, { name: 'carriage court wall' });
   }
-  // The court's west end, and the drive's mouth under the pavilion.
+  // The court's west end.
   kit.box('granite', m(S.courtEnd), low, za, m(S.courtEnd + 3), ORDER_TOP, zb, { name: 'carriage court wall' });
-  kit.box('tunnelDark', m(S.driveStart - 0.1), 0, ...pair([m(s * 166), m(s * 210)].sort((a, b) => a - b), m(S.driveStart), m(16)));
+  // The drive is walkable from the pavilion's passage down to the cab stand:
+  // a sloping floor, then a level one beside the waiting room.
+  const slope = (LEVEL.waitingRoom - LEVEL.sidewalk) / m(S.driveLevel - S.driveStart);
+  kit.walk.addFloor([[m(S.driveStart), za], [m(S.driveLevel), za], [m(S.driveLevel), zb], [m(S.driveStart), zb]],
+    { x: m(S.driveStart), z: za, y: LEVEL.sidewalk, gx: slope }, 'carriage drive');
+  kit.walk.addRectFloor(m(S.driveLevel), za, m(S.courtEnd), zb, LEVEL.waitingRoom, 'carriage drive');
 }
 
 // The bridge from the portico over the court to the waiting room's doorway:
@@ -160,7 +165,7 @@ function buildBridge(kit, s) {
     const [p0, p1] = zr(wallOut, deck0);
     kit.box('granite', m(x + dd[0]), 0, p0, m(x + dd[1]), STYLO + m(3.75), p1, { collide: false });
     const [z0, z1] = zr(wallOut, deck1);
-    kit.walk.addWall(m(x + (dd[0] + dd[1]) / 2), z0, m(x + (dd[0] + dd[1]) / 2), z1, -10, 3, 'bridge balustrade');
+    kit.walk.addWall(m(x + (dd[0] + dd[1]) / 2), z0, m(x + (dd[0] + dd[1]) / 2), z1, STYLO - 0.3, STYLO + m(3.75), 'bridge balustrade');   // at the deck only: the drive passes beneath
   }
 }
 
@@ -170,6 +175,6 @@ function porticoEdge(kit, F) {
   const back = S.columnRow + 4, half = S.porticoU[2] + 2.9;
   for (const [u0, u1] of [[-half, -S.bridgeHalfWidth], [S.bridgeHalfWidth, half]]) {
     balustrade(kit, F, m(back - 1.1), m(back), m(u0), m(u1), STYLO, []);
-    F.wall(kit, back - 0.55, u0, u1, -10, 3, 'portico balustrade');
+    F.wall(kit, back - 0.55, u0, u1, STYLO - 0.3, STYLO + m(3.75), 'portico balustrade');
   }
 }
