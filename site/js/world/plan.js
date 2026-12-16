@@ -44,21 +44,33 @@ export const BUILDING = Object.freeze({
 export const FRONT = Object.freeze({
   columnDiameter: 4.5,
   columnHeight: 35,
-  columnSpacing: 13.33,                  // P1 street plan
+  // The rhythm used for the end pavilions and the side-street fronts, still
+  // to be measured again (the side colonnades measure 12.03 ft, below).
+  columnSpacing: 13.33,
   colonnadeHalfLength: 155,              // between the end pavilions, P1
-  depth: 12.5,                           // colonnade zone to the front wall, P1
   entablature: 9,                        // Roman Doric, a quarter of the column, estimated
   atticTop: 65,                          // "average height of about 65 ft above the curb"
   pavilionTop: 75,                       // "about 75 ft above the curb at the entrance pavilions"
   clockCenter: 61,                       // R1 p. 10, dial 7 ft
   clockDial: 7,
-  entranceHalfWidth: 36,                 // central entrance block, P1
+  // Measured on P1 about the front's own axis (E38). x is from the main
+  // portico's front edge, z from the axis, in feet.
+  porticoFront: 2.9,                     // the portico's front row of six columns
+  columnRow: 11.3,                       // the side colonnades and the portico's back row of four
+  porticoColumnZ: [8.9, 23.5, 36.45],    // either side; the back row repeats the first two
+  sideColumns: Object.freeze({ first: 61.6, spacing: 12.03, count: 8 }),
+  sideStylobate: 6.2,                    // the side colonnades' top step
+  pier: Object.freeze([33.5, 53.3]),     // the solid piers flanking the portico
+  pierFace: 7.0,
+  sideWall: 24,                          // the front wall behind the side colonnades
+  depth: 14.5,                           // the vestibule's front wall, behind the portico
+  atticHalfWidth: 53.3,                  // the attic over the entrance spans the piers (2016814960)
 });
 
 // Vestibule and arcade (R1 p. 10: 225 by 45 ft, shops both sides; F&O'B
 // p. 193: a longitudinal vault with lunettes).
 export const ARCADE = Object.freeze({
-  vestibuleX0: 12.5,
+  vestibuleX0: 14.5,                     // FRONT.depth
   vestibuleX1: 57,
   vestibuleHalfWidth: 36,
   x0: 57,

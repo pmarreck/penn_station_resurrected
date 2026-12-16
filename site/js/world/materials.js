@@ -36,6 +36,10 @@ export function makeMaterials(quality = 'medium') {
     stoneFloor: std({ map: floor.map, normalMap: floor.normalMap, roughness: 0.6, color: 0xffffff }, 2.44),
     // Milford pink granite exterior and concourse walls (R1 p. 19).
     granite: std({ map: gran.map, normalMap: gran.normalMap, roughness: 0.7, color: 0xffffff }, 1.52),
+    // The same granite deep inside a porch, where the ceiling hides most of
+    // the sky: a stand-in for the occlusion the renderer does not compute
+    // (2016814960 shows the colonnade's back wall in deep shade).
+    graniteShade: std({ map: gran.map, normalMap: gran.normalMap, roughness: 0.7, color: 0x8a857e }, 1.52),
     graniteColumn: std({ map: gDrum.map, normalMap: gDrum.normalMap, roughness: 0.7, color: 0xffffff }, 1.22),
     travertineColumn: std({ map: tDrum.map, normalMap: tDrum.normalMap, roughness: 0.8, color: 0xffffff }, 1.02),
     // Fluted shafts use the lathe's own wrap-around UVs (see shapes.lathe).

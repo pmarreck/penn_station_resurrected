@@ -34,6 +34,8 @@ export const DESTINATIONS = ['street', 'arcade', 'loggia', 'waitingRoom', 'conco
 export function zoneForFloor(name = '') {
   const n = name.toLowerCase();
   if (n.includes('avenue') || n.includes('sidewalk')) return 'street';
+  // The cross streets of the city grid (city.js).
+  if (n.startsWith('west ') && n.endsWith(' street')) return 'street';
   if (n.includes('colonnade') || n.includes('entrance')) return 'colonnade';
   if (n.includes('vestibule') || n.includes('arcade')) return 'arcade';
   if (n.includes('loggia') || n.includes('grand stair')) return 'loggia';
