@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { m, WAITING_ROOM as W, WAITING_ROOM_ENDS as END, PASSAGE, CONCOURSE, LEVEL, GRAND_STAIR } from './plan.js';
 import { heightVault, wallWithOpenings, lathe } from './shapes.js';
 import { ringChandelier } from './fixtures.js';
+import { outside } from './city.js';
 
 export function waitingRoomGeometry() {
   const x0 = W.centerX - W.halfWidth, x1 = W.centerX + W.halfWidth;
@@ -90,9 +91,15 @@ export function buildWaitingRoom(kit) {
   // between balustrades (E25).
   const yTop = LEVEL.sidewalk;
   const edge = END.platformEdge;
+  // Beneath each raised end, four passages lead through the end wall at the
+  // room's level to the vestibule on the carriage drive, where carriage
+  // passengers came in (Gibbs Fig. 2; F1 shows the doorways under the
+  // platform). 7 ft wide and 11 ft high, estimated.
+  const PASSAGES = [x0 + 18, END.stairX0 - 14, END.stairX1 + 14, x1 - 18];
   for (const s of [-1, 1]) {
     const at = s > 0 ? m(hl) : m(-hl - wallT);
     const endOpenings = [
+      ...PASSAGES.map((xc) => ({ u0: m(xc - 3.5), u1: m(xc + 3.5), y0: y, y1: y + m(11), arch: false })),
       { u0: m(W.centerX - r), u1: m(W.centerX + r), y0: yf(spring), y1: yf(spring + r), arch: true },
       { u0: m(W.centerX - 7), u1: m(W.centerX + 7), y0: yTop, y1: yTop + m(27), arch: true },
     ];
@@ -128,17 +135,25 @@ export function buildWaitingRoom(kit) {
     // Platform mass and floor, leaving the stair opening.
     const sx0 = END.stairX0, sx1 = END.stairX1;
     for (const [xa, xb] of [[x0, sx0], [sx1, x1]]) {
-      kit.box('travertine', m(xa), y, m(za), m(xb), yTop, m(zb), { collide: false });
+      // The mass, solid but for the passages through it.
+      const doors = PASSAGES.filter((xc) => xc > xa && xc < xb).map((xc) => [xc - 3.5, xc + 3.5]);
+      for (const [a, b] of outside(xa, xb, doors)) kit.box('travertine', m(a), y, m(za), m(b), yTop, m(zb), { collide: false });
+      // Each passage's floor runs on through the end wall to the drive.
+      const [pa, pb] = s > 0 ? [za, hl + wallT + 1] : [-(hl + wallT + 1), zb];
+      for (const [a, b] of doors) {
+        kit.box('travertine', m(a), y + m(11), m(za), m(b), yTop, m(zb), { collide: false });
+        kit.walk.addRectFloor(m(a), m(pa), m(b), m(pb), y, 'general waiting room, passage to the carriage drive');
+        for (const xw of [a, b]) kit.walk.addWall(m(xw), m(pa), m(xw), m(pb), y - 0.5, y + m(11), 'passage side');
+      }
       kit.walk.addRectFloor(m(xa), m(za), m(xb), m(zb), yTop, 'general waiting room, raised end');
     }
     kit.box('travertine', m(sx0), y, s > 0 ? m(edge) : m(-hl), m(sx1), yTop, s > 0 ? m(hl) : m(-edge), { collide: false });
     kit.walk.addRectFloor(m(sx0), m(za), m(sx1), m(zb), yTop, 'general waiting room, raised end');
-    // Face of the platform toward the room, with dark doorways beneath.
-    for (const xc of [x0 + 18, sx0 - 14, sx1 + 14, x1 - 18]) {
-      kit.box('tunnelDark', m(xc - 3.5), y, m(zEdge) - s * 0.05, m(xc + 3.5), y + m(11), m(zEdge) + s * 0.02, { collide: false });
+    // Face of the platform toward the room, open at the passages.
+    for (const [xa, xb] of [[x0, sx0], [sx1, x1]]) {
+      const doors = PASSAGES.filter((xc) => xc > xa && xc < xb).map((xc) => [xc - 3.5, xc + 3.5]);
+      for (const [a, b] of outside(xa, xb, doors)) kit.walk.addWall(m(a), m(zEdge), m(b), m(zEdge), y - 1, yTop - 0.3, 'platform face');
     }
-    kit.walk.addWall(m(x0), m(zEdge), m(sx0), m(zEdge), y - 1, yTop - 0.3, 'platform face');
-    kit.walk.addWall(m(sx1), m(zEdge), m(x1), m(zEdge), y - 1, yTop - 0.3, 'platform face');
     // Balustrades along the edge on both sides of the stair (F1 shows turned
     // balusters at the near edge).
     for (const [xa, xb] of [[x0, sx0], [sx1, x1]]) balustrade(kit, m(xa), m(xb), m(zEdge), yTop);

@@ -262,6 +262,14 @@ async function main() {
       assert.ok(floors.has('carriage drive'), `route crosses the carriage drive: ${[...floors].join(', ')}`);
     });
 
+    await check('route: from the carriage drive through a passage under the raised end into the waiting room', async () => {
+      const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
+      await page.eval("window.__penn.visit(433, -175, 'waitingRoom')");
+      const { s, floors } = await walkRoute(page, [ft(433, -160), ft(433, -150), ft(433, -135), ft(420, -110)], 300);
+      assert.equal(s.floor, 'general waiting room', `ended on ${s.floor}`);
+      assert.ok(floors.has('general waiting room, passage to the carriage drive'), `route uses the passage: ${[...floors].join(', ')}`);
+    });
+
     await check('mouse drag turns the view', async () => {
       await page.eval('window.__penn.view("concourse")');
       const a = await page.eval('window.__penn.state()');
