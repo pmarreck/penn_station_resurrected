@@ -94,6 +94,10 @@ async function main() {
       assert.ok(crowd.rms > alone.rms * 1.3, `people add little: ${alone.rms} vs ${crowd.rms}`);
       const rain = await page.eval("window.__penn.soundCheck({ zone: 'concourse', people: false, weather: 'rain' })");
       assert.ok(rain.rms > alone.rms * 1.3, `rain on the glass adds little: ${alone.rms} vs ${rain.rms}`);
+      const quiet = await page.eval("window.__penn.soundCheck({ zone: 'street', music: false, seconds: 3 })");
+      const organ = await page.eval("window.__penn.soundCheck({ zone: 'street', music: true, seconds: 3 })");
+      assert.ok(organ.rms > quiet.rms * 1.15, `the organ adds little on the street: ${quiet.rms} vs ${organ.rms}`);
+      console.log(`       rms: street without music ${quiet.rms.toFixed(4)}, with the organ ${organ.rms.toFixed(4)}`);
       console.log(`       rms: waiting room ${base.rms.toFixed(4)}, concourse alone ${alone.rms.toFixed(4)}, with people ${crowd.rms.toFixed(4)}, rain ${rain.rms.toFixed(4)}`);
     });
 
