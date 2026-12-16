@@ -16,6 +16,11 @@ test('every placard is complete, sourced, short and in plain American punctuatio
     for (const k of ['id', 'title', 'text', 'confidence', 'level']) assert.equal(typeof p[k], 'string', `${p.id}.${k}`);
     assert.ok(['documented', 'derived', 'interpretive'].includes(p.confidence), `${p.id} confidence ${p.confidence}`);
     assert.ok(Array.isArray(p.sources) && p.sources.length > 0, `${p.id} has no sources`);
+    for (const {label,href} of p.sources) {
+      assert.ok(label.trim().length,p.id);
+      assert.equal(new URL(href).protocol,'https:',label);
+      assert.doesNotMatch(href,/undefined|\s/);
+    }
     assert.ok(Array.isArray(p.at) && p.at.length === 2 && p.at.every(Number.isFinite), `${p.id} position`);
     assert.ok(p.level in LEVEL, `${p.id} level ${p.level}`);
     const words = p.text.split(/\s+/).length;

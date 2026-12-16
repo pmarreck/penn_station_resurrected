@@ -138,3 +138,26 @@ export async function walkingLink(chrome, url) {
   assert.deepEqual(await fresh.eval('__penn.errors'),[]);
   await fresh.send('Page.close');
 }
+
+export async function placardLinks(page) {
+  await page.eval(`__penn.view('cassatt'); document.querySelector('#placard details').open=true`);
+  const escape = async () => {
+    await page.key('keyDown','Escape','Escape',27);
+    await page.key('keyUp','Escape','Escape',27);
+    await page.eval('__penn.advance(0.01,1,false)');
+  };
+  await escape();
+  const card = await page.eval(`(() => {
+    const links=[...document.querySelectorAll('.placard-sources a')];
+    const link=links.find(a=>a.textContent.includes('p. 13'));
+    if(!link) return {};
+    link.scrollIntoView({block:'nearest'});
+    const r=link.getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+8,r.top+8);
+    return {url:link.href,clickable:hit===link,external:links.every(a=>
+      a.protocol==='https:' && a.target==='_blank' && a.relList.contains('noopener'))};
+  })()`);
+  assert.ok(card.clickable && card.external,JSON.stringify(card));
+  assert.match(card.url,/\.pdf#page=31$/);
+  if(await page.eval('!document.getElementById("menu").hidden')) await escape();
+}

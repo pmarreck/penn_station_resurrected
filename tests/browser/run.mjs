@@ -1,5 +1,5 @@
 import { calls } from "./calls.mjs";
-import { navigation, walkingLink, mapBookmark, card } from "./links.mjs";
+import { placardLinks, navigation, walkingLink, mapBookmark, card } from "./links.mjs";
 import { incoming, photographed } from './period.mjs';
 import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs';
 // Browser checks against the built site, served at the GitHub Pages project
@@ -360,6 +360,7 @@ async function main() {
         assert.equal(await page.eval('window.__penn.placard'), p.id, `at ${p.id}`);
         assert.equal(await page.eval("document.getElementById('placard').hidden"), false);
       }
+      await placardLinks(page);
       // P hides the card at a placard's own spot, and P again restores it.
       const hiddenAfterP = async () => {
         await page.key('keyDown', 'p', 'KeyP', 80);

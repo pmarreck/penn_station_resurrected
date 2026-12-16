@@ -261,7 +261,9 @@ function step(dt, render = true) {
   const visible = entered && !hud.hidden && !hud.menuOpen && !planMap.open;
   const finding = finder.update(placards, player, controls.yaw, controls.held.has('find') ||
     controls.held.has('findButton'), placardPanel.enabled, visible);
-  const near = visible ? nearestPlacard(placards, player.x, player.y, player.z) : null;
+  // On desktop the left card and right menu can be read side by side.
+  const reading = hud.menuOpen && entered && !hud.hidden && !planMap.open && matchMedia('(min-width: 52rem)').matches;
+  const near = visible || reading ? nearestPlacard(placards, player.x, player.y, player.z) : null;
   placardPanel.show(near);
   placardPanel.root.hidden = finding || !placardPanel.current;
   const focus = placardPanel.focus;

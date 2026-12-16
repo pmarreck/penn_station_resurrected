@@ -91,7 +91,15 @@ export class PlacardPanel {
     }
     this.title.textContent = target.title;
     this.text.textContent = target.text;
-    this.sources.textContent = `Sources: ${target.sources.join('; ')}.`;
+    this.sources.replaceChildren(...target.sources.map(({label,href}) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      return link;
+    }));
+    this.root.scrollTop = 0;
     this.note.textContent = target.confidence === 'documented' ? '' : `This note is ${target.confidence}; see the evidence register.`;
     this.note.hidden = !this.note.textContent;
     // Open on wide screens; on narrow ones show the title and let the

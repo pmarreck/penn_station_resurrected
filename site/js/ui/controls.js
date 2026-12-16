@@ -51,7 +51,10 @@ export class Controls {
     window.addEventListener('keydown', (e) => {
       if (!this.enabled) return;
       if (e.code === 'Escape') {
-        if (!e.repeat) this.callbacks.onToggleMenu?.();
+        // Some browsers deliver Escape to the page before releasing
+        // the pointer. Leave the current card available for a click.
+        if (document.pointerLockElement === el) document.exitPointerLock();
+        else if (!e.repeat) this.callbacks.onToggleMenu?.();
         return;
       }
       if (e.target?.matches?.('input, select') || e.altKey || e.ctrlKey || e.metaKey) return;

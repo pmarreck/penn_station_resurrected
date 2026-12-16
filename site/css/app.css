@@ -243,7 +243,18 @@ kbd {
   list-style-position: outside;
 }
 .placard p { margin: 0.55rem 0 0; }
-.placard-sources, .placard-note { font-size: 0.75rem; opacity: 0.75; }
+.placard nav { margin-top: 0.75rem; font-size: 0.8rem; }
+.placard-sources a {
+  display: block;
+  padding: 0.45rem 0;
+  color: #f3d79b;
+  text-underline-offset: 0.16em;
+  text-decoration-color: var(--accent);
+}
+.placard-sources a + a { border-top: 1px solid var(--edge); }
+.placard-sources a:hover { color: white; }
+.placard-sources a:focus-visible { outline: 2px solid var(--accent); }
+.placard-note { font-size: 0.75rem; opacity: 0.75; }
 .menu .check { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; }
 @media (prefers-reduced-transparency: reduce) { .placard { background: rgb(24, 21, 17); backdrop-filter: none; } }
 
