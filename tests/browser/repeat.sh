@@ -8,10 +8,10 @@ mkdir -p artifacts/flake
 site=$(readlink -f result)
 for i in $(seq 1 "${1:-4}"); do
   home=$(mktemp -d)
-  start=$(date +%s)
   HOME="$home" PENN_NO_SANDBOX=1 SITE_DIR="$site" SHOT_DIR="artifacts/flake/shots-$i" \
     nix shell .#test-tools -c node tests/browser/run.mjs > "artifacts/flake/run-$i.log" 2>&1
   status=$?
-  echo "run $i exit $status ($(( $(date +%s) - start ))s wall, informational)" | tee -a artifacts/flake/summary.txt
+  rm -r -- "$home"   # a disposable HOME in the system temp directory
+  echo "run $i exit $status" | tee -a artifacts/flake/summary.txt
   grep -E "FAIL|Error|passed" "artifacts/flake/run-$i.log" | head -5 | tee -a artifacts/flake/summary.txt
 done

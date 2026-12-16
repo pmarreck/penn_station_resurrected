@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { startServer } from '../support/serve.mjs';
-import { launchChromium } from '../support/cdp.mjs';
+import { existsSync } from 'node:fs';
+import { launchChromium, killGroup, groupAlive } from '../support/cdp.mjs';
 
 const SITE = process.env.SITE_DIR;
 const OUT = path.resolve(process.env.SHOT_DIR || 'artifacts/screenshots');
@@ -15,7 +16,7 @@ const results = [];
 
 async function check(name, fn) {
   // PENN_ONLY=shots renders the viewpoints only, for visual iteration.
-  if (process.env.PENN_ONLY === 'shots' && !/builds|viewpoint/.test(name)) return;
+  if (process.env.PENN_ONLY === 'shots' && !/builds|viewpoint|shutdown/.test(name)) return;
   const t0 = Date.now();
   try {
     await fn();
@@ -378,9 +379,27 @@ async function main() {
       assert.deepEqual(page.exceptions, []);
     });
   } finally {
-    await chrome.close();
+    await check('shutdown: Chromium closes and leaves no process or profile behind', async () => {
+      await chrome.close();
+      assert.equal(groupAlive(chrome.pid), false, 'Chromium processes remain');
+      assert.equal(existsSync(chrome.userDataDir), false, 'the profile remains');
+    });
     server.server.close();
   }
+  await check('shutdown: a Chromium too busy to close is still stopped and its profile removed', async () => {
+    const stuck = await launchChromium();
+    killGroup(stuck.pid, 'SIGSTOP');   // every Chromium process stops answering
+    let timer;
+    const backstop = new Promise((_, no) => { timer = setTimeout(() => no(new Error('close() hung')), 120000); });   // hang backstop
+    try {
+      await Promise.race([stuck.close({ graceMs: 2000 }), backstop]);
+    } finally {
+      clearTimeout(timer);
+      killGroup(stuck.pid);   // never leave a stopped Chromium behind, even when close() failed
+    }
+    assert.equal(groupAlive(stuck.pid), false, 'Chromium processes remain');
+    assert.equal(existsSync(stuck.userDataDir), false, 'the profile remains');
+  });
   const failed = results.filter((r) => !r.ok);
   console.log(`browser: ${results.length - failed.length}/${results.length} passed; screenshots in ${path.relative(process.cwd(), OUT)}`);
   process.exit(failed.length ? 1 : 0);
