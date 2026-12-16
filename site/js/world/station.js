@@ -36,6 +36,8 @@ export function zoneForFloor(name = '') {
   if (n.includes('avenue') || n.includes('sidewalk')) return 'street';
   // The cross streets of the city grid (city.js).
   if (n.startsWith('west ') && n.endsWith(' street')) return 'street';
+  // The bridges over the carriage courts are open to the sky.
+  if (n.includes('bridge')) return 'street';
   if (n.includes('colonnade') || n.includes('entrance')) return 'colonnade';
   if (n.includes('vestibule') || n.includes('arcade')) return 'arcade';
   if (n.includes('loggia') || n.includes('grand stair')) return 'loggia';

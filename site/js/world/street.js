@@ -1,23 +1,25 @@
 // Seventh Avenue and the station's east front: the street, the Roman Doric
 // colonnade, the main entrance and the end pavilions (R1 pp. 8-11; P1 street
-// plan). The city across the avenue is built in city.js.
+// plan). The city around the station is built in city.js, the main
+// entrance in front.js and the side-street fronts in sides.js.
 import * as THREE from 'three';
-import { m, FRONT, BUILDING, ARCADE, LEVEL } from './plan.js';
-import { wallWithOpenings } from './shapes.js';
+import { m, FRONT, BUILDING, LEVEL } from './plan.js';
 import { streetLantern } from './fixtures.js';
 import { buildFront, doricColumn, MAIN_ENTRANCE } from './front.js';
 import { SEVENTH_AVENUE } from './frame.js';
-
-import { CURB, FAR_CURB, FAR_HOUSE_LINE, STREET_Z, buildCity } from './city.js';
+import { buildSides } from './sides.js';
+import { CURB, FAR_CURB, FAR_HOUSE_LINE, STREET_Z, SIDE_ROADWAYS, outside, buildCity, buildSideStreets } from './city.js';
 
 export function buildStreet(kit) {
   const y0 = LEVEL.sidewalk;
   const road = LEVEL.roadway;
 
   // Station forecourt and sidewalk (granite paving and bluestone flags).
-  kit.slab('sidewalk', m(CURB), m(-STREET_Z), m(FRONT.sideStylobate - 5.4), m(STREET_Z), y0, 0.3, { name: 'Seventh Avenue sidewalk' });
-  // Curb faces.
-  kit.box('granite', m(CURB) - 0.15, road - 0.2, m(-STREET_Z), m(CURB), y0, m(STREET_Z), { collide: false });
+  // The sidewalk and its curb, broken where 31st and 33rd Streets cross.
+  for (const [za, zb] of outside(-STREET_Z, STREET_Z, SIDE_ROADWAYS)) {
+    kit.slab('sidewalk', m(CURB), m(za), m(FRONT.sideStylobate - 5.4), m(zb), y0, 0.3, { name: 'Seventh Avenue sidewalk' });
+    kit.box('granite', m(CURB) - 0.15, road - 0.2, m(za), m(CURB), y0, m(zb), { collide: false });
+  }
   // Roadway, walkable: a visitor of 1910 could cross the avenue.
   kit.slab('asphalt', m(FAR_CURB), m(-STREET_Z), m(CURB), m(STREET_Z), road, 0.3, { name: 'Seventh Avenue' });
   // Two streetcar tracks down the middle of the avenue (2016812426), each
@@ -36,9 +38,10 @@ export function buildStreet(kit) {
   kit.walk.addWall(m(FAR_HOUSE_LINE), m(STREET_Z), m(0), m(STREET_Z), -5, 20, 'street end');
 
   buildCity(kit);
+  buildSideStreets(kit, streetLantern);
   buildFront(kit, SEVENTH_AVENUE, MAIN_ENTRANCE);
   buildPavilions(kit);
-  buildSideFacades(kit);
+  buildSides(kit);
   buildStreetLamps(kit);
 }
 
@@ -106,33 +109,5 @@ export function buildStreetLamps(kit) {
   for (let i = 0; i <= n; i++) {
     const z = -n * 22.5 + i * 45;
     streetLantern(kit, m(CURB + 2), m(z), LEVEL.sidewalk);
-  }
-}
-
-// The side-street fronts along 31st and 33rd Streets, from behind the end
-// pavilions to Eighth Avenue: granite walls with pilasters on the front's
-// 13 ft 4 in rhythm, tall windows in alternate bays, smaller windows above,
-// and a cornice, with the waiting room's mass rising behind. Their design
-// is simplified and their window rhythm estimated (E37).
-export function buildSideFacades(kit) {
-  const xa = 70, xb = BUILDING.x1, H = 60, bay = FRONT.columnSpacing;
-  for (const s of [-1, 1]) {
-    const face = s * BUILDING.halfWidth;
-    const openings = [];
-    for (let x = xa + bay; x + bay / 2 < xb; x += 2 * bay) {
-      openings.push({ u0: m(x - 4), u1: m(x + 4), y0: m(8), y1: m(32), arch: false });
-      openings.push({ u0: m(x - 3), u1: m(x + 3), y0: m(40), y1: m(50), arch: false });
-    }
-    wallWithOpenings(kit, 'granite', {
-      axis: 'z', at: s > 0 ? m(face) : m(face - 3), u0: m(xa), u1: m(xb), y0: 0, y1: m(H), thickness: m(3),
-      openings, name: s > 0 ? '33rd Street front' : '31st Street front',
-    });
-    const out = (d) => m(face + s * d);
-    for (const o of openings) kit.box('facadeGlass', o.u0, o.y0, Math.min(out(-1.5), out(-1.6)), o.u1, o.y1, Math.max(out(-1.5), out(-1.6)), { collide: false, shadow: false });
-    // Pilasters between the bays, a base course and the cornice.
-    for (let x = xa; x <= xb; x += bay) kit.box('granite', m(x - 1.6), 0, Math.min(out(0), out(1.1)), m(x + 1.6), m(H - 6), Math.max(out(0), out(1.1)), { collide: false });
-    kit.box('granite', m(xa), 0, Math.min(out(0), out(1.4)), m(xb), m(3), Math.max(out(0), out(1.4)), { collide: false });
-    kit.box('granite', m(xa), m(H - 6), Math.min(out(0), out(2.2)), m(xb), m(H - 3.5), Math.max(out(0), out(2.2)), { collide: false });
-    kit.box('granite', m(xa), m(H - 3.5), Math.min(out(-0.5), out(1.2)), m(xb), m(H), Math.max(out(-0.5), out(1.2)), { collide: false });
   }
 }

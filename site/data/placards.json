@@ -393,6 +393,21 @@
 				-150
 			],
 			"level": "sidewalk"
+		},
+		{
+			"id": "side-bridge",
+			"title": "Over the carriage drive",
+			"text": "On 31st and 33rd Streets the middle of each front is a colonnade 230 feet long, open to the carriage drive below it. Passengers on foot entered through the portico at its center and crossed a bridge straight into the general waiting room, while carriages and cabs ran beneath them in an open court from the Seventh Avenue corners down to the level of the concourse. The railroad's booklet describes the arrangement; the street plan shows the bridge, about 18 feet wide, and the drive.",
+			"confidence": "documented",
+			"sources": [
+				"R1 printed pp. 10-11 (colonnade of about 230 ft; bridges for foot passengers over the carriage driveways)",
+				"P1, street level (bridge and drive)"
+			],
+			"at": [
+				407.3,
+				-190
+			],
+			"level": "arcade"
 		}
 	]
 }

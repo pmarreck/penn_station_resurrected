@@ -29,6 +29,27 @@ async function check(name, fn) {
 }
 
 const KEY = { w: ['w', 'KeyW', 87] };
+
+// Walk through waypoints (meters) in straight lines with W held, from where
+// the visitor stands; returns the last state and the floors crossed, and
+// throws where the walker gets stuck.
+async function walkRoute(page, route, limit = 400) {
+  const floors = new Set();
+  let s = await page.eval('window.__penn.state()');
+  for (const wp of route) {
+    for (let i = 0; ; i++) {
+      const dx = wp.x - s.x, dz = wp.z - s.z;
+      if (Math.hypot(dx, dz) < 0.6) break;
+      if (i === limit) throw new Error(`stuck near (${(s.x / 0.3048).toFixed(0)}, ${(s.z / 0.3048).toFixed(0)}) ft on "${s.floor}" heading for (${(wp.x / 0.3048).toFixed(0)}, ${(wp.z / 0.3048).toFixed(0)})`);
+      await page.eval(`window.__penn.look(${Math.atan2(-dx, -dz)}, 0, false)`);
+      await page.key('keyDown', ...KEY.w);
+      s = await page.eval('window.__penn.advance(0.25, 4, false)');
+      floors.add(s.floor);
+    }
+  }
+  await page.key('keyUp', ...KEY.w);
+  return { s, floors };
+}
 // Per-quality limits at the heaviest viewpoint (see the budgets checks).
 const BUDGETS = {
   low: { triangles: 650000, calls: 95 },
@@ -213,6 +234,19 @@ async function main() {
       await page.key('keyUp', ...KEY.w);
       assert.equal(s.floor, 'exit concourse');
       assert.equal(s.zone, 'platform');
+    });
+
+    await check('route: around the corner along 31st Street and over the bridge into the waiting room', async () => {
+      const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
+      await page.eval('window.__penn.view("street")');
+      const { s, floors } = await walkRoute(page, [
+        ft(-30, -150), ft(-25, -232), ft(60, -235), ft(300, -236), ft(407.3, -236),
+        ft(407.3, -214), ft(407.3, -170), ft(407.3, -150),
+      ]);
+      assert.equal(s.floor, 'general waiting room, raised end');
+      for (const want of ['West 31st Street sidewalk', '31st Street entrance', 'bridge over the carriage drive']) {
+        assert.ok(floors.has(want), `route crosses ${want}: ${[...floors].join(', ')}`);
+      }
     });
 
     await check('mouse drag turns the view', async () => {

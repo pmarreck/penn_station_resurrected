@@ -207,3 +207,33 @@ export const PLATFORM_STAIR = Object.freeze({
 });
 
 export const m = (feet) => feet * FT;
+
+// The 31st and 33rd Street fronts (R1 pp. 10-11): "The walls of the
+// exterior of the carriage drives are of pilaster treatment for a distance
+// of some 279 feet. The central features ... for a distance of about 230
+// feet are formed by a colonnade opening into the carriage driveways below.
+// Over the central porticos of these colonnades are ornamental clocks and
+// eagles ... From the opening in the center, bridges for the use of foot
+// passengers entering from the street level lead directly over the carriage
+// driveways to the general waiting room." Measured on P1 (E39): a portico
+// like the main entrance's, six columns across projecting 7.7 ft before four
+// on the colonnade line, between solid piers, and four columns each side
+// 12.4 ft apart. u along the front from the bridge's axis, d inward from the
+// portico's edge, in feet; the axis is the waiting room's.
+export const SIDE_ENTRANCE = Object.freeze({
+  axisX: WAITING_ROOM.centerX,
+  edge: BUILDING.halfWidth + 9.5,        // |z| of the portico's top step
+  porticoFront: 2.9,
+  columnRow: 10.6,
+  porticoU: Object.freeze([10.7, 25.85, 39.55]),
+  sideColumns: Object.freeze({ first: 70.9, spacing: 12.4, count: 4 }),
+  pier: Object.freeze([37.7, 59.3]),
+  pierFace: 6.5,
+  colonnadeEnd: 115,                     // the colonnade's 230 ft
+  atticHalfWidth: 59.3,
+  bridgeHalfWidth: 9.1,                  // the bridge, 18 ft 2 in between its walls (P1)
+  courtInner: 163.2,                     // |z| of the court's inner wall (P1; the waiting room's end walls)
+  driveStart: 70,                        // x where the drive leaves the pavilion for the open court
+  driveFoot: 560,                        // x where it reaches the concourse's level, at the cab stand
+  courtEnd: 590,
+});

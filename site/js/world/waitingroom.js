@@ -92,22 +92,28 @@ export function buildWaitingRoom(kit) {
   const edge = END.platformEdge;
   for (const s of [-1, 1]) {
     const at = s > 0 ? m(hl) : m(-hl - wallT);
+    const endOpenings = [
+      { u0: m(W.centerX - r), u1: m(W.centerX + r), y0: yf(spring), y1: yf(spring + r), arch: true },
+      { u0: m(W.centerX - 7), u1: m(W.centerX + 7), y0: yTop, y1: yTop + m(27), arch: true },
+    ];
     wallWithOpenings(kit, 'travertine', {
       axis: 'z', at, u0: m(x0 - wallT), u1: m(x1 + wallT), y0: y, y1: yf(W.crown + 2), thickness: m(wallT),
-      openings: [
-        { u0: m(W.centerX - r), u1: m(W.centerX + r), y0: yf(spring), y1: yf(spring + r), arch: true },
-        { u0: m(W.centerX - 7), u1: m(W.centerX + 7), y0: yTop, y1: yTop + m(27), arch: true },
-      ],
-      name: 'waiting room end wall',
+      openings: endOpenings, name: 'waiting room end wall',
     });
-    // The arched, glazed doorway to the bridge over the carriage drive
-    // (F1), with a lamp on the wall to each side. Closed in this version.
+    // Outside, facing the carriage court and the bridge, the wall is granite
+    // like the station's exterior (sides.js).
+    wallWithOpenings(kit, 'granite', {
+      axis: 'z', at: s > 0 ? m(hl + wallT) : m(-hl - wallT) - 0.06, u0: m(x0 - wallT), u1: m(x1 + wallT), y0: y, y1: yf(W.crown + 2),
+      thickness: 0.06, openings: endOpenings, name: 'waiting room end wall, outer face',
+    });
+    // The arched doorway to the bridge over the carriage drive (F1;
+    // sides.js), its doors standing open under a glazed transom, with a
+    // lamp on the wall to each side.
     const zFace = s * hl, zIn = s * (hl + 0.8);
     const zLo = (a, b) => Math.min(m(a), m(b)), zHi = (a, b) => Math.max(m(a), m(b));
-    kit.box('shopInterior', m(W.centerX - 7), yTop, zLo(zIn + s * 1, s * (hl + wallT)), m(W.centerX + 7), yTop + m(27), zHi(zIn + s * 1, s * (hl + wallT)), { name: 'bridge vestibule' });
-    kit.box('windowGlass', m(W.centerX - 7), yTop, zLo(zIn, zIn + s * 0.15), m(W.centerX + 7), yTop + m(27), zHi(zIn, zIn + s * 0.15), { collide: false, shadow: false });
-    for (const dx of [-4.7, -2.3, 0, 2.3, 4.7]) kit.box('bronze', m(W.centerX + dx) - 0.05, yTop, m(zIn) - 0.12, m(W.centerX + dx) + 0.05, yTop + m(20), m(zIn) + 0.12, { collide: false });
-    for (const h of [9, 20]) kit.box('bronze', m(W.centerX - 7), yTop + m(h) - 0.07, m(zIn) - 0.12, m(W.centerX + 7), yTop + m(h) + 0.07, m(zIn) + 0.12, { collide: false });
+    kit.box('windowGlass', m(W.centerX - 7), yTop + m(20), zLo(zIn, zIn + s * 0.15), m(W.centerX + 7), yTop + m(27), zHi(zIn, zIn + s * 0.15), { collide: false, shadow: false });
+    for (const dx of [-4.7, -2.3, 0, 2.3, 4.7]) kit.box('bronze', m(W.centerX + dx) - 0.05, yTop + m(20), m(zIn) - 0.12, m(W.centerX + dx) + 0.05, yTop + m(27), m(zIn) + 0.12, { collide: false });
+    for (const h of [20]) kit.box('bronze', m(W.centerX - 7), yTop + m(h) - 0.07, m(zIn) - 0.12, m(W.centerX + 7), yTop + m(h) + 0.07, m(zIn) + 0.12, { collide: false });
     for (const dx of [-11, 11]) {
       const g = new THREE.SphereGeometry(0.22, 12, 9);
       g.translate(m(W.centerX + dx), yTop + m(17), m(zFace) - s * 0.45);

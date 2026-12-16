@@ -258,7 +258,8 @@ export function balustrade(kit, F, d0, d1, u0, u1, y, pedestals) {
   const dc = (d0 + d1) / 2;
   for (let u = u0 + 0.2; u < u1 - 0.1; u += 0.34) {
     const c = F.pm(dc, 0, u);
-    lathe(kit, 'graniteColumn', c.x, c.z, [[0.07, 0], [0.11, 0.1], [0.06, 0.3], [0.12, 0.55], [0.06, 0.8], [0.09, h - 0.5]].map(([r, yy]) => [r, yy + y + 0.25]), 6);
+    // Balusters cast no shadow worth its cost: their shade is lost in the rail's.
+    lathe(kit, 'graniteColumn', c.x, c.z, [[0.07, 0], [0.11, 0.1], [0.06, 0.3], [0.12, 0.55], [0.06, 0.8], [0.09, h - 0.5]].map(([r, yy]) => [r, yy + y + 0.25]), 6, { shadow: false });
   }
   for (const u of pedestals) {
     if (u < u0 - 0.01 || u > u1 + 0.01) continue;

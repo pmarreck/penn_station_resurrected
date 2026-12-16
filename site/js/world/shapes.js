@@ -54,21 +54,28 @@ export function wallWithOpenings(kit, key, { axis, at, u0, u1, y0, y1, thickness
   }
   kit.add(key, g);
   if (collide) {
-    // Collision: wall segments along the face, broken at door openings that
-    // reach the floor, so visitors pass through doorways only.
-    const doors = openings.filter((o) => o.y0 <= y0 + 0.05).sort((a, b) => a.u0 - b.u0);
-    let start = u0;
-    const seg = (a, b) => {
-      if (b - a < 1e-3) return;
-      if (axis === 'x') kit.walk.addBox(at, a, at + thickness, b, y0, y1, name);
-      else kit.walk.addBox(a, at, b, at + thickness, y0, y1, name);
+    // Collision follows the solid parts of the wall. Across each stretch of
+    // the face between opening edges, every height not inside an opening is
+    // solid: so an opening is passable above its sill and below its head,
+    // whether its sill is at the wall's foot or at a floor higher up (a
+    // doorway onto a bridge), while a window blocks below its sill. Arches
+    // count as open up to their crown.
+    const cuts = [...new Set([u0, u1, ...openings.flatMap((o) => [o.u0, o.u1])])].sort((a, b) => a - b);
+    const box = (a, b, ya, yb) => {
+      if (b - a < 1e-3 || yb - ya < 1e-3) return;
+      if (axis === 'x') kit.walk.addBox(at, a, at + thickness, b, ya, yb, name);
+      else kit.walk.addBox(a, at, b, at + thickness, ya, yb, name);
     };
-    for (const d of doors) {
-      seg(start, d.u0);
-      // Above the doorway head the wall continues, but walkers fit under it.
-      start = d.u1;
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const a = cuts[i], b = cuts[i + 1], mid = (a + b) / 2;
+      const open = openings.filter((o) => o.u0 <= mid && mid <= o.u1).map((o) => [o.y0, o.y1]).sort((p, q) => p[0] - q[0]);
+      let y = y0;
+      for (const [oa, ob] of open) {
+        box(a, b, y, oa);
+        y = Math.max(y, ob);
+      }
+      box(a, b, y, y1);
     }
-    seg(start, u1);
   }
   return g;
 }
@@ -134,7 +141,7 @@ export function ellipseArch(d, a, r) {
 
 // A turned solid (column, baluster, lamp) from a profile of [radius, y]
 // pairs, placed at (x, z).
-export function lathe(kit, key, x, z, profile, segments = 32, { uv = 'world', vRepeat = 1 } = {}) {
+export function lathe(kit, key, x, z, profile, segments = 32, { uv = 'world', vRepeat = 1, shadow = true } = {}) {
   const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(0.0001, r), y));
   const g = new THREE.LatheGeometry(pts, segments);
   if (uv === 'keep' && vRepeat !== 1) {
@@ -142,6 +149,6 @@ export function lathe(kit, key, x, z, profile, segments = 32, { uv = 'world', vR
     for (let i = 0; i < a.count; i++) a.setY(i, a.getY(i) * vRepeat);
   }
   g.translate(x, 0, z);
-  kit.add(key, g, { uv });
+  kit.add(key, g, { uv, shadow });
   return g;
 }

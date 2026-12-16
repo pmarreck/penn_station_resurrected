@@ -29,3 +29,22 @@ test('an opening outside the wall fails', () => {
   assert.throws(() => wall([{ u0: 18, u1: 22, y0: 0, y1: 3 }]), /outside the wall/);
   assert.throws(() => wall([{ u0: 2, u1: 4, y0: 8, y1: 12 }]), /outside the wall/);
 });
+
+// Whether collision leaves the face open at (u, y): no wall box covers it.
+const openAt = (kit, u, y) => !kit.walls.some(([x0, , x1, , y0, y1]) => x0 <= u && u <= x1 && y0 <= y && y <= y1);
+
+test('a doorway whose sill stands above the wall foot is passable above its sill', () => {
+  const kit = wall([{ u0: 12, u1: 14, y0: 4, y1: 8, arch: false }]);
+  assert.ok(openAt(kit, 13, 4.5), 'open just above the sill');
+  assert.ok(!openAt(kit, 13, 2), 'solid below the sill');
+  assert.ok(!openAt(kit, 13, 9), 'solid above the head');
+  assert.ok(!openAt(kit, 10, 4.5), 'solid beside the opening');
+});
+
+test('stacked openings, a door under a window, are both open with wall between', () => {
+  const kit = wall([{ u0: 2, u1: 8, y0: 5, y1: 9, arch: false }, { u0: 4, u1: 6, y0: 0, y1: 3, arch: false }]);
+  assert.ok(openAt(kit, 5, 1), 'the door is open');
+  assert.ok(!openAt(kit, 5, 4), 'the wall between them is solid');
+  assert.ok(openAt(kit, 5, 6), 'the window is open');
+  assert.ok(!openAt(kit, 3, 1), 'below the window, beside the door, is solid');
+});

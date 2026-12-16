@@ -25,6 +25,7 @@ export const CROSS_STREETS = Object.freeze([
 const DEPTH = 360;    // how far east of the avenue the cross streets are built, ft
 const WALK = 15;      // the cross streets' sidewalks, estimated
 const ROW = 60;       // depth of the fronts' massing
+const FRONT_STEP = 0.8;  // x where the station's side steps begin; the avenue's sidewalk reaches it
 
 // The parts of [lo, hi] outside every interval in `gaps` (sorted, disjoint).
 export function outside(lo, hi, gaps) {
@@ -76,9 +77,10 @@ export function buildCity(kit) {
 // fronts stand at `line` on the other axis and face its `face` direction.
 // Returns the next seed, so the rows vary as they continue.
 function rowOfFronts(kit, { along, line, face, u0, u1, seed }) {
-  const box = (key, ua, ub, n0, n1, y0, y1) => (along === 'z'
-    ? kit.box(key, Math.min(n0, n1), y0, ua, Math.max(n0, n1), y1, ub, { collide: false })
-    : kit.box(key, ua, y0, Math.min(n0, n1), ub, y1, Math.max(n0, n1), { collide: false }));
+  // Window insets are too shallow to cast a shadow worth drawing.
+  const box = (key, ua, ub, n0, n1, y0, y1, shadow = true) => (along === 'z'
+    ? kit.box(key, Math.min(n0, n1), y0, ua, Math.max(n0, n1), y1, ub, { collide: false, shadow })
+    : kit.box(key, ua, y0, Math.min(n0, n1), ub, y1, Math.max(n0, n1), { collide: false, shadow }));
   const f = m(line);
   let u = u0, i = seed;
   while (u1 - u > 1) {
@@ -90,11 +92,50 @@ function rowOfFronts(kit, { along, line, face, u0, u1, seed }) {
     // Window reveals as dark insets.
     for (let s = 0; s < stories; s++) {
       for (let wu = u + 4; wu + 4 < u + w; wu += 6.25) {
-        box('tunnelDark', m(wu), m(wu + 3.2), f - face * 0.08, f + face * 0.02, m(s * 13 + 4), m(s * 13 + 10));
+        box('tunnelDark', m(wu), m(wu + 3.2), f - face * 0.08, f + face * 0.02, m(s * 13 + 4), m(s * 13 + 10), false);
       }
     }
     u += w;
     i++;
   }
   return i;
+}
+
+// The roadways of 31st and 33rd Streets beside the station, in feet of z.
+export const SIDE_ROADWAYS = Object.freeze([CROSS_STREETS[0], CROSS_STREETS[2]].map((c) => [c.z0 + WALK, c.z1 - WALK]));
+const SIDE_END = 800;     // ft, past the Eighth Avenue front
+
+// 31st and 33rd Streets along the station from Seventh Avenue to Eighth: the
+// station's sidewalk (its setback inside the street line and the street's
+// own sidewalk), the roadway, the far sidewalk with plain fronts across the
+// street, and the corner blocks on the avenue beyond them (E39). Lanterns
+// stand along the station's curb every 45 ft, as all around the building
+// (Gibbs p. 269).
+export function buildSideStreets(kit, lantern) {
+  const y0 = LEVEL.sidewalk, road = LEVEL.roadway;
+  let seed = 7;
+  for (const c of [CROSS_STREETS[0], CROSS_STREETS[2]]) {
+    const s = c.z0 < 0 ? -1 : 1;
+    const span = (a, b) => [Math.min(m(a), m(b)), Math.max(m(a), m(b))];
+    const nearCurb = s < 0 ? c.z1 - WALK : c.z0 + WALK;
+    const farCurb = s < 0 ? c.z0 + WALK : c.z1 - WALK;
+    const far = s < 0 ? c.z0 : c.z1;
+    const face = s * BUILDING.halfWidth;
+    const [n0, n1] = span(face, nearCurb), [r0, r1] = span(nearCurb, farCurb), [f0, f1] = span(farCurb, far);
+    const x0 = FRONT_STEP;
+    kit.slab('sidewalk', m(x0), n0, m(SIDE_END), n1, y0, 0.3, { name: `${c.name} sidewalk` });
+    kit.slab('asphalt', m(CURB), r0, m(SIDE_END), r1, road, 0.3, { name: c.name });
+    kit.slab('sidewalk', m(x0), f0, m(SIDE_END), f1, y0, 0.3, { name: `${c.name} sidewalk` });
+    for (const z of [nearCurb, farCurb]) {
+      const [a, b] = span(z, z + (z === nearCurb ? s : -s) * 0.5);
+      kit.box('granite', m(CURB), road - 0.2, a, m(SIDE_END), y0, b, { collide: false });
+    }
+    seed = rowOfFronts(kit, { along: 'x', line: far, face: -s, u0: HOUSE_LINE, u1: SIDE_END, seed });
+    const [ua, ub] = s < 0 ? [-STREET_Z, far] : [far, STREET_Z];
+    seed = rowOfFronts(kit, { along: 'z', line: HOUSE_LINE, face: -1, u0: ua, u1: ub, seed });
+    kit.walk.addWall(m(HOUSE_LINE), m(far), m(SIDE_END), m(far), -5, 30, `buildings across ${c.name}`);
+    kit.walk.addWall(m(HOUSE_LINE), m(ua), m(HOUSE_LINE), m(ub), -5, 30, 'buildings on the avenue');
+    kit.walk.addWall(m(SIDE_END), m(face), m(SIDE_END), m(far), -5, 30, 'street end');
+    for (let x = 30; x < SIDE_END - 20; x += 45) lantern(kit, m(x), m(nearCurb - s * 2), y0);
+  }
 }
