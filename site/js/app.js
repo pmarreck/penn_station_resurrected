@@ -216,6 +216,7 @@ function step(dt, render = true) {
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
   station.clocks.update(stationClock(now));
+  station.indicators.update(stationClock(now).secondsOfDay, sky.lampsOn);
   if (audio) {
     audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationClock(now).secondsOfDay / 3600 });
   }

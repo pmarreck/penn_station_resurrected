@@ -303,17 +303,18 @@ function stairOpening(kit, zc, y, oA, oB) {
   for (const zz of [z0, z1]) {
     kit.box('iron', xb - 0.08, y, zz - 0.08, xb + 0.08, y + 1.6, zz + 0.08, { collide: false });
   }
-  // Train indicators (F2, F3; R1 caption "Train Gates and Indicators"):
-  // tall dark cast-iron posts with a dial head facing the concourse, whose
-  // hands show the next departure from that gate (E22, E28).
+  // Train indicators (Gibbs p. 266; F3; R1 caption "Train Gates and
+  // Indicators"): cast-iron columns 16 ft high, two at each gate, a
+  // four-sided numeral head at the top showing the departure time and a
+  // four-sided card box for the destination below it (E22, E28).
   for (const zz of [z0 - 0.9, z1 + 0.9]) {
     const px = xb + 0.6;
     kit.box('iron', px - 0.32, y, zz - 0.32, px + 0.32, y + 0.5, zz + 0.32, { name: 'indicator post' });
-    kit.cylinder('iron', px, zz, y + 0.5, y + 3.7, 0.14, 0.11, { segments: 12, collide: false });
-    kit.box('iron', px - 0.36, y + 3.7, zz - 0.5, px + 0.36, y + 4.75, zz + 0.5, { collide: false });
-    kit.box('iron', px - 0.42, y + 4.75, zz - 0.56, px + 0.42, y + 4.9, zz + 0.56, { collide: false });
-    kit.cylinder('iron', px, zz, y + 4.9, y + 5.25, 0.08, 0.02, { segments: 8, collide: false });
-    kit.clocks.add({ x: px + 0.37, y: y + 4.22, z: zz }, { x: 1, z: 0 }, 0.4, { kind: 'indicator', gate: Math.round(zc / 37.5) + 5 });
+    kit.cylinder('iron', px, zz, y + 0.5, y + 3.35, 0.14, 0.11, { segments: 12, collide: false });
+    kit.cylinder('iron', px, zz, y + 3.95, y + 4.3, 0.1, 0.1, { segments: 10, collide: false });
+    kit.box('iron', px - 0.42, y + 4.85, zz - 0.42, px + 0.42, y + 4.95, zz + 0.42, { collide: false });
+    kit.cylinder('iron', px, zz, y + 4.95, y + m(16), 0.08, 0.02, { segments: 8, collide: false });
+    kit.indicators.add(px, y, zz, Math.round(zc / 37.5) + 5);
   }
   kit.stairWells = kit.stairWells || [];
   kit.stairWells.push(zc);

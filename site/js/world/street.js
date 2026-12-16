@@ -137,7 +137,7 @@ function buildColonnade(kit) {
   disk.rotateZ(Math.PI / 2);
   disk.translate(m(0.6) - 0.25, m(FRONT.clockCenter), 0);
   kit.add('granite', disk);
-  kit.clocks.add({ x: m(0.6) - 0.52, y: m(FRONT.clockCenter), z: 0 }, { x: -1, z: 0 }, cr, { kind: 'time' });
+  kit.clocks.add({ x: m(0.6) - 0.52, y: m(FRONT.clockCenter), z: 0 }, { x: -1, z: 0 }, cr);
 }
 
 function buildFrontWall(kit) {

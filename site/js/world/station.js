@@ -4,13 +4,14 @@
 import { WalkWorld } from '../core/walk.js';
 import { Kit } from './kit.js';
 import { Clocks } from './clocks.js';
+import { Indicators } from './indicators.js';
 import { makeMaterials } from './materials.js';
 import { buildStreet } from './street.js';
 import { buildArcade } from './arcade.js';
 import { buildWaitingRoom } from './waitingroom.js';
 import { buildConcourse } from './concourse.js';
 import { buildTracks } from './tracks.js';
-import { m, LEVEL } from './plan.js';
+import { m, LEVEL, TRACKS } from './plan.js';
 
 // Viewpoints in plan feet; heading is the direction looked toward (degrees,
 // 0 = toward Eighth Avenue/west, 90 = uptown/north), pitch in degrees.
@@ -55,6 +56,7 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
   const materials = makeMaterials(quality);
   const kit = new Kit(walk, materials);
   kit.clocks = new Clocks();
+  kit.indicators = new Indicators(TRACKS.count);
   const steps = [
     ['Seventh Avenue', () => buildStreet(kit)],
     ['The arcade', () => buildArcade(kit)],
@@ -68,9 +70,10 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
   }
   const group = kit.build();
   group.add(kit.clocks.build());
+  group.add(kit.indicators.build());
   const trackLevel = [];
   group.traverse((o) => { if (o.userData.level === 'tracks') trackLevel.push(o); });
-  return { group, walk, materials, trackLevel, clocks: kit.clocks, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
+  return { group, walk, materials, trackLevel, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.

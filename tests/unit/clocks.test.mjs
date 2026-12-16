@@ -20,3 +20,11 @@ test('different gates show different departures', () => {
   const shown = new Set(Array.from({ length: 11 }, (_, g) => departureOffset(g, s)));
   assert.ok(shown.size >= 6, `only ${shown.size} distinct departures`);
 });
+
+test('indicators show departures as twelve-hour numerals', async () => {
+  const { shownTime } = await siteModule('js/world/indicators.js');
+  assert.equal(shownTime(0), '12 00');
+  assert.equal(shownTime(9 * 60 + 5), '9 05');
+  assert.equal(shownTime(16 * 60 + 35), '4 35');
+  assert.equal(shownTime(24 * 60 + 10), '12 10');
+});

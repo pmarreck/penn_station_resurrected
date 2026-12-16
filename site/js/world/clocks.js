@@ -1,7 +1,7 @@
 // Working clocks. Every dial in the station shares one set of instanced
-// hands that turn with station standard time (see core/nytime.js). Train
-// indicators use the same dials, but their hands show a departure time, as
-// the gateman set them; those times are illustrative, not from a timetable
+// hands that turn with station standard time (see core/nytime.js). The
+// gates' train indicators show departures as numerals instead (see
+// indicators.js); their illustrative departure times are computed here
 // (E28).
 import * as THREE from 'three';
 import { handAngles } from '../core/nytime.js';
@@ -50,36 +50,32 @@ export function dialTexture(size = 512, { roman = true } = {}) {
 
 export class Clocks {
   constructor() {
-    this.dials = [];       // { matrix, radius, kind, gate }
+    this.dials = [];       // { matrix, radius }
     this.group = new THREE.Group();
     this.group.name = 'clocks';
   }
 
   // Add a dial centered at `position`, facing along `normal` (unit vector,
   // horizontal), with the given radius in meters.
-  add(position, normal, radius, { kind = 'time', gate = null } = {}) {
+  add(position, normal, radius) {
     const n = new THREE.Vector3(normal.x, 0, normal.z).normalize();
     const up = new THREE.Vector3(0, 1, 0);
     const right = new THREE.Vector3().crossVectors(up, n).normalize();
     const m = new THREE.Matrix4().makeBasis(right, up, n);
     m.setPosition(position.x, position.y, position.z);
-    this.dials.push({ matrix: m, radius, kind, gate });
+    this.dials.push({ matrix: m, radius });
   }
 
   build() {
     const romanTex = dialTexture(512, { roman: true });
-    const plainTex = dialTexture(256, { roman: false });
     const faceGeo = new THREE.CircleGeometry(1, 48);
     const rimGeo = new THREE.TorusGeometry(1.02, 0.05, 8, 48);
     const faceRoman = new THREE.MeshStandardMaterial({ map: romanTex, roughness: 0.55, emissive: 0xfff1d6, emissiveIntensity: 0, emissiveMap: romanTex });
-    const facePlain = new THREE.MeshStandardMaterial({ map: plainTex, roughness: 0.55, emissive: 0xfff1d6, emissiveIntensity: 0, emissiveMap: plainTex });
     const bronze = new THREE.MeshStandardMaterial({ color: 0x4d3b26, metalness: 0.85, roughness: 0.4 });
-    this.faceMaterials = [faceRoman, facePlain];
-    // One instanced mesh per kind of face and one for all the rims, so the
-    // dials cost three draw calls however many there are.
+    this.faceMaterials = [faceRoman];
+    // One instanced mesh for the faces and one for the rims, so the dials
+    // cost two draw calls however many there are.
     const s = new THREE.Matrix4(), f = new THREE.Matrix4();
-    const kinds = { time: [], indicator: [] };
-    for (const d of this.dials) (kinds[d.kind] ??= []).push(d);
     const instanced = (geo, mat, list) => {
       const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
       mesh.count = list.length;
@@ -88,8 +84,7 @@ export class Clocks {
       mesh.computeBoundingSphere();
       this.group.add(mesh);
     };
-    instanced(faceGeo, faceRoman, kinds.time);
-    instanced(faceGeo, facePlain, kinds.indicator);
+    instanced(faceGeo, faceRoman, this.dials);
     instanced(rimGeo, bronze, this.dials);
     // Hands: a unit bar from the center outward along +y, scaled per dial.
     const hand = new THREE.BoxGeometry(1, 1, 1);
@@ -111,7 +106,7 @@ export class Clocks {
     if (!this.hours) return;
     const tmp = new THREE.Matrix4(), rot = new THREE.Matrix4(), sc = new THREE.Matrix4(), off = new THREE.Matrix4();
     this.dials.forEach((d, i) => {
-      const secs = clock.secondsOfDay + (d.gate === null ? 0 : departureOffset(d.gate, clock.secondsOfDay) * 60);
+      const secs = clock.secondsOfDay;
       const a = handAngles({ secondsOfDay: secs });
       const r = d.radius;
       // Hour hand: short and broad; minute hand: long and slender. The
