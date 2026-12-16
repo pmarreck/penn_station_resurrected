@@ -138,7 +138,7 @@ export function buildWaitingRoom(kit) {
     for (const [xa, xb] of [[x0, sx0], [sx1, x1]]) balustrade(kit, m(xa), m(xb), m(zEdge), yTop);
     // The stair itself.
     const zs1 = s * END.stairFoot;
-    kit.stairs('travertine', 'z', m(zEdge), m(zs1), yTop, y, m(sx0), m(sx1), 40, { name: 'general waiting room, end stair', sideKey: 'travertineDark' });
+    kit.stairs('travertine', 'z', m(zEdge), m(zs1), yTop, y, m(sx0), m(sx1), 40, { name: 'general waiting room, end stair', sideKey: 'travertine' });
     // Ionic colonnade on the platform, 31 ft high (Gibbs p. 250), eight
     // columns with a wider middle bay before the doorway (spacing from F1).
     const zc = s * (hl - 8);

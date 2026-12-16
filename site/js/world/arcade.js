@@ -179,9 +179,9 @@ function buildLoggiaAndStair(kit, y, yf) {
   const half = g.risers / 2;
   const yMid = yTop + (yBot - yTop) / 2;
   const c0 = m(-g.halfWidth), c1 = m(g.halfWidth);
-  kit.stairs('travertine', 'x', m(g.x0), m(g.landingX0), yTop, yMid, c0, c1, half, { name: 'grand stair, upper flight', sideKey: 'travertineDark' });
+  kit.stairs('travertine', 'x', m(g.x0), m(g.landingX0), yTop, yMid, c0, c1, half, { name: 'grand stair, upper flight', sideKey: 'travertine' });
   kit.slab('travertine', m(g.landingX0), c0, m(g.landingX1), c1, yMid, 0.6, { name: 'grand stair landing' });
-  kit.stairs('travertine', 'x', m(g.landingX1), m(g.x1), yMid, yBot, c0, c1, half, { name: 'grand stair, lower flight', sideKey: 'travertineDark' });
+  kit.stairs('travertine', 'x', m(g.landingX1), m(g.x1), yMid, yBot, c0, c1, half, { name: 'grand stair, lower flight', sideKey: 'travertine' });
   // Landing side walls.
   kit.walk.addWall(m(g.landingX0), c0, m(g.landingX1), c0, yMid - 1, yMid + 2, 'landing side');
   kit.walk.addWall(m(g.landingX0), c1, m(g.landingX1), c1, yMid - 1, yMid + 2, 'landing side');
