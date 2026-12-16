@@ -89,9 +89,29 @@ input. Set `PENN_GPU=gl` to render with the GPU instead of SwiftShader, and
   DevTools Protocol driver.
 - `docs/` holds the evidence register and the source guide.
 
-## Credits and rights
+## Contribute
 
-Code is by the project's contributors. [three.js](https://threejs.org) (MIT
+Help make the station more accurate and more immersive. We welcome
+[issues](https://github.com/pmarreck/penn_station_resurrected/issues)
+and pull requests, from a single corrected sign to a better way to hear
+a train approaching from the concourse.
+
+- **Show us where.** Walk to the spot, look at the detail, press Esc and
+  paste the address into your issue. Mention anything that only happens
+  while moving, and include your browser and device for rendering issues.
+- **Share evidence.** A dated photograph, plan, timetable or first-hand
+  account helps distinguish opening day from later changes. Link to the
+  source and tell us what to look for. We welcome corrections to our
+  [interpretations](docs/evidence.md).
+- **Try a change.** For a pull request, describe how to see or hear the
+  difference and run `./test` with Nix. Include the provenance and usage
+  rights for any material you add.
+
+## License and credits
+
+The project's original code and model are available under the
+[MIT License](LICENSE). Third-party materials retain their own terms.
+[three.js](https://threejs.org) (MIT
 license) renders the scene; its license ships in `vendor/three/LICENSE`.
 Comparison photographs: Detroit Publishing Company, Library of Congress
 Prints and Photographs Division, no known restrictions on publication; none
