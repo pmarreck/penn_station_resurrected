@@ -2,7 +2,7 @@
 // tracks and the columns that carry the building, the exit concourse bridge
 // overhead and a train standing at the platform. Sources: R1 pp. 16-17;
 // Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
-import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, WEST_OPENING as WO, platformCentersZ, CONCOURSE as C } from './plan.js';
+import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, WEST_OPENING as WO, platformCentersZ, stairPlatforms, CONCOURSE as C } from './plan.js';
 import { BarSet } from './ironwork.js';
 
 const v = (x, y, z) => ({ x, y, z });
@@ -50,7 +50,7 @@ export function buildTracks(kit, quality) {
   kit.walk.addRectFloor(m(ex0), m(-zEnd), m(ex1), m(zEnd), yE, 'exit concourse');
   const EXIT_RUN = 22;
   const gaps = WALKABLE_PLATFORMS.map((k) => centers[k + (centers.length - 1) / 2]).map((zc) => [zc + 1.5, zc + 6.5]);
-  for (const [x, open] of [[ex0, gaps], [ex1, gaps]]) {
+  for (const [x, open] of [[ex0, []], [ex1, gaps]]) {
     // Rail segments between the openings.
     const cuts = [-zEnd, ...open.flat(), zEnd];
     for (let i = 0; i + 1 < cuts.length; i += 2) {
@@ -62,12 +62,8 @@ export function buildTracks(kit, quality) {
       kit.walk.addWall(m(x), m(za), m(x), m(zb), yE - 0.5, yE + m(3.6), 'exit concourse railing');
     }
   }
-  // "Stairways at either side from each platform" (Gibbs p. 242): on the
-  // east side they are the row that Fig. 2 shows passing narrow openings
-  // under the main concourse's east part.
   for (const [g0, g1] of gaps) {
     kit.stairs('concrete', 'x', m(ex1 + EXIT_RUN), m(ex1), yP, yE, m(g0), m(g1), 24, { name: 'stair to the exit concourse', sideKey: 'iron' });
-    kit.stairs('concrete', 'x', m(ex0 - EXIT_RUN), m(ex0), yP, yE, m(g0), m(g1), 24, { name: 'stair to the exit concourse', sideKey: 'iron' });
   }
   for (const s of [-1, 1]) {
     // Glazed doors at each end, toward the street stairs.
@@ -103,7 +99,7 @@ export function buildTracks(kit, quality) {
     }
     // Columns along the platform center line carrying the floors above.
     for (let x = 360; x < x1; x += 27.67) {
-      if (Math.abs(x - (PS.top + PS.dir * PS.run / 2)) < PS.run / 2 + 4) continue;
+      if (PS.rows.some((r) => stairPlatforms(r).includes(zc) && Math.abs(x - (r.top + r.dir * PS.run / 2)) < PS.run / 2 + 4)) continue;
       // Solid built-up steel columns, riveted plate (2016815393), with a
       // base and a cap under the floor beams.
       kit.box('iron', m(x) - 0.22, yP, m(zc) - 0.22, m(x) + 0.22, ceiling, m(zc) + 0.22, { collide: false });
@@ -118,7 +114,7 @@ export function buildTracks(kit, quality) {
       kit.box('lampGlobe', m(x) - 0.15, ceiling - 0.6, m(zc) - 0.15, m(x) + 0.15, ceiling - 0.3, m(zc) + 0.15, { collide: false, shadow: false });
       if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });
     }
-    platformStair(kit, zc, k, yC, yP, idx + 1);
+    for (const row of PS.rows) if (stairPlatforms(row).includes(zc)) platformStair(kit, row, zc, k, yC, yP, idx + 1);
   });
 
   // A train standing on the north track of the central platform (E23).
@@ -134,13 +130,12 @@ export function buildTracks(kit, quality) {
 
 // Platforms are numbered 1 to 11 from the south (31st Street) side; the
 // direction is assumed, as the sources read so far give numbers but no key.
-function platformStair(kit, zc, k, yC, yP, number) {
-  // From the gate on the concourse's gate line west and down to the
+function platformStair(kit, row, zc, k, yC, yP, number) {
+  // From the gate on one of the concourse's two gate lines down to the
   // platform, two flights with a landing (Gibbs Fig. 2; F4). Only the
-  // central platforms' stairs are walkable; the others are visible in the
-  // opening, their gates closed.
-  const top = PS.top, bottom = PS.top + PS.dir * PS.run;
-  const land0 = top + PS.dir * PS.run * PS.landingAt, land1 = land0 + PS.dir * PS.landingLength;
+  // central platforms' stairs are walkable; the others' gates are closed.
+  const top = row.top, bottom = row.top + row.dir * PS.run;
+  const land0 = top + row.dir * PS.run * PS.landingAt, land1 = land0 + row.dir * PS.landingLength;
   const [l0, l1] = [Math.min(land0, land1), Math.max(land0, land1)];
   const c0 = m(zc - PS.halfWidth), c1 = m(zc + PS.halfWidth);
   const yMid = yC + (yP - yC) * (Math.abs(top - land0) / (PS.run - PS.landingLength));

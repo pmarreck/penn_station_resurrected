@@ -14,15 +14,19 @@ const entry = (side) => [
   P(395, 0, 30, 'waitingRoom'), P(455, 0, 20, 'waitingRoom'), P(490, 0, 26, 'waitingRoom'),
 ];
 
-// The last steps to an open platform: across the concourse to the gate on the
-// gate line (x 655 ft, centered on each platform), through it and down the
-// stair west into the opening (Gibbs Fig. 2), then along the platform clear
-// of its column line.
-const toPlatform = (zc) => [
-  P(560, zc * 0.6, 12, 'concourse'), P(630, zc, 6, 'concourse'), P(650, zc, 3, 'concourse'),
-  P(702, zc, 3, 'platform'), P(712, zc + 4, 3, 'platform'), P(760, zc + 4, 3, 'platform'),
-  P(830, zc + 4, 3, 'platform'),
-];
+// The last steps to an open platform: into the concourse between two of the
+// east row's stair wells (x 534 to 558 ft, centered on each platform), across
+// to the platform's gate on the west gate line (x 655 ft), through it and
+// down the stair west into the opening (Gibbs Fig. 2), then along the
+// platform clear of its column line.
+const toPlatform = (zc) => {
+  const gap = zc >= 0 ? 18 : -18;
+  return [
+    P(515, gap, 8, 'concourse'), P(575, gap, 8, 'concourse'), P(630, zc, 6, 'concourse'),
+    P(650, zc, 3, 'concourse'), P(702, zc, 3, 'platform'), P(712, zc + 4, 3, 'platform'),
+    P(760, zc + 4, 3, 'platform'), P(830, zc + 4, 3, 'platform'),
+  ];
+};
 
 // From the platform's far end, along the side away from the stair, round
 // the stair's foot (x 637 ft) and up it to the exit concourse (x 555 to

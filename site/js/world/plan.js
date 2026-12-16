@@ -195,30 +195,41 @@ export function platformCentersZ() {
   return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * TRACKS.pitch);
 }
 
-// Stairs from the concourse to the platforms along the east wall (Gibbs Fig.
-// 2): an 8 ft 5 in opening from X 534 to 558, descending east beneath the
-// concourse floor to the platform (E16).
-// The outgoing platform stairs (Gibbs Fig. 2 at full resolution; E16): one to
-// each platform, centered on it, descending west from its gate on a railing
-// line just west of the concourse's west column row into the west bays,
-// which are open to the tracks under their low vaults (WEST_OPENING).
+// The outgoing platform stairs (E16): two to each platform, each centered on
+// it with its gate, for Gibbs counts forty-four train indicators, two at each
+// gate (p. 266), and there are eleven platforms. Fig. 2 (full-resolution
+// scan) draws both rows: along the concourse's east side, stairs descending
+// east under the floor through narrow openings 24 ft long (8 ft 5 in wide; the
+// gates F3 shows before the east wall), and on a railing line just west of the west column row,
+// stairs descending west into the west bays, which are open to the tracks
+// under their low vaults (WEST_OPENING; photograph 2016815392).
 export const PLATFORM_STAIR = Object.freeze({
-  top: 655,                              // the gate line
-  dir: 1,                                // the stairs descend toward +x (west)
   halfWidth: 4.2,
   run: 47,
   landingAt: 0.5,                        // fraction of the run
   landingLength: 6,
+  rows: Object.freeze([
+    Object.freeze({ name: 'east', top: 558, dir: -1 }),   // the gate's x, and the way the stair descends (-1 east, +1 west)
+    Object.freeze({ name: 'west', top: 655, dir: 1 }),
+  ]),
 });
 
-// The opening in the concourse floor over the tracks, from the gate line to
-// the west wall, between the concourse's outer column rows (Fig. 2;
+// The opening in the concourse floor over the tracks, from the west gate line
+// to the west wall, between the concourse's outer column rows (Fig. 2;
 // photograph 2016815392).
 export const WEST_OPENING = Object.freeze({
-  x0: PLATFORM_STAIR.top,
+  x0: PLATFORM_STAIR.rows[1].top,
   x1: CONCOURSE.westWall,
   halfWidth: CONCOURSE.mainZ[3],
 });
+
+// The platforms (their centers, ft) whose stairs in a row rise into the
+// concourse: within the concourse's ends for the east row, within the west
+// opening for the west row. The track level and the concourse both use it.
+export function stairPlatforms(row) {
+  const limit = row.name === 'west' ? WEST_OPENING.halfWidth : CONCOURSE.endZ;
+  return platformCentersZ().filter((z) => Math.abs(z) < limit - 10);
+}
 
 export const m = (feet) => feet * FT;
 
