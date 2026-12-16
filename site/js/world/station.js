@@ -60,6 +60,7 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
   const walk = new WalkWorld(4);
   const materials = makeMaterials(quality);
   const kit = new Kit(walk, materials);
+  kit.quality = quality;
   kit.clocks = new Clocks();
   kit.indicators = new Indicators(TRACKS.count);
   const steps = [

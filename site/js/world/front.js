@@ -256,10 +256,16 @@ export function balustrade(kit, F, d0, d1, u0, u1, y, pedestals) {
   F.boxm(kit, 'granite', d0, y, u0, d1, y + 0.25, u1, { collide: false });
   F.boxm(kit, 'granite', d0 - 0.05, y + h - 0.25, u0, d1 + 0.05, y + h, u1, { collide: false });
   const dc = (d0 + d1) / 2;
+  // A baluster's profile: at low quality a plain four-sided vase, which reads
+  // the same at the distances the cheaper setting is for.
+  const low = kit.quality === 'low';
+  const profile = low
+    ? [[0.08, 0], [0.12, 0.5], [0.06, 0.85], [0.09, h - 0.5]]
+    : [[0.07, 0], [0.11, 0.1], [0.06, 0.3], [0.12, 0.55], [0.06, 0.8], [0.09, h - 0.5]];
   for (let u = u0 + 0.2; u < u1 - 0.1; u += 0.34) {
     const c = F.pm(dc, 0, u);
     // Balusters cast no shadow worth its cost: their shade is lost in the rail's.
-    lathe(kit, 'graniteColumn', c.x, c.z, [[0.07, 0], [0.11, 0.1], [0.06, 0.3], [0.12, 0.55], [0.06, 0.8], [0.09, h - 0.5]].map(([r, yy]) => [r, yy + y + 0.25]), 6, { shadow: false });
+    lathe(kit, 'graniteColumn', c.x, c.z, profile.map(([r, yy]) => [r, yy + y + 0.25]), low ? 4 : 6, { shadow: false });
   }
   for (const u of pedestals) {
     if (u < u0 - 0.01 || u > u1 + 0.01) continue;
