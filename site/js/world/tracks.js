@@ -3,7 +3,7 @@
 // overhead and a train standing at the platform. Sources: R1 pp. 16-17;
 // Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
 import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, platformCentersZ, CONCOURSE as C } from './plan.js';
-import { BarSet, latticeColumn } from './ironwork.js';
+import { BarSet } from './ironwork.js';
 
 const v = (x, y, z) => ({ x, y, z });
 
@@ -15,13 +15,17 @@ export function buildTracks(kit, quality) {
   const centers = platformCentersZ();
   const x0 = 330, x1 = 860;                       // modeled length, ft
   const half = TRACKS.platformWidth / 2;
-  const steel = new BarSet(kit.mat('iron'), 'track-level steel', { shadow: false });
   const rails = new BarSet(kit.mat('railSteel'), 'rails', { shadow: false, caps: true });
   const ties = new BarSet(kit.mat('sleeper'), 'ties', { shadow: false, caps: true });
 
-  // Ceiling: the underside of the concourse and waiting-room floors.
+  // Ceiling: the underside of the waiting-room floor, and under the
+  // concourse the vault-light floor seen from below, steel beams framing
+  // glass that glows with daylight (2016815393).
   const ceiling = yC - m(3);
-  kit.box('concrete', m(x0), ceiling, m(centers[0] - 40), m(x1), ceiling + m(1.5), m(centers[centers.length - 1] + 40), { collide: false });
+  const zA = m(centers[0] - 40), zB = m(centers[centers.length - 1] + 40);
+  for (const [xa, xb, key] of [[x0, C.eastWallFace, 'concrete'], [C.eastWallFace, C.westWall, 'vaultUnderside'], [C.westWall, x1, 'concrete']]) {
+    if (xb > xa) kit.box(key, m(xa), ceiling, zA, m(xb), ceiling + m(1.5), zB, { collide: false, shadow: false });
+  }
   // Exit concourse bridge across the tracks (Plate LXI: floor E. 308.51;
   // 60 ft wide, R1 p. 16). Placed under the main concourse (Gibbs Fig. 3).
   const ex0 = C.xe - 1, ex1 = C.xe + 59;
@@ -57,7 +61,10 @@ export function buildTracks(kit, quality) {
     // Columns along the platform center line carrying the floors above.
     for (let x = 360; x < x1; x += 27.67) {
       if (Math.abs(x - (PS.top - PS.run / 2)) < PS.run / 2 + 4) continue;
-      latticeColumn(steel, m(x), m(zc), yP, ceiling, m(1.6), { spacing: quality === 'low' ? 1 : 0.5 });
+      // Solid built-up steel columns, riveted plate (2016815393), with a
+      // base and a cap under the floor beams.
+      kit.box('iron', m(x) - 0.22, yP, m(zc) - 0.22, m(x) + 0.22, ceiling, m(zc) + 0.22, { collide: false });
+      kit.box('iron', m(x) - 0.32, yP, m(zc) - 0.32, m(x) + 0.32, yP + 0.35, m(zc) + 0.32, { collide: false });
       kit.walk.addCircle(m(x), m(zc), m(1.1), yP, ceiling, 'platform column');
       kit.box('iron', m(x) - 0.35, ceiling - 0.3, m(zc) - 0.35, m(x) + 0.35, ceiling, m(zc) + 0.35, { collide: false });
     }
@@ -75,7 +82,7 @@ export function buildTracks(kit, quality) {
   train(kit, m(centers[(centers.length - 1) / 2] + half + TRACKS.edgeToTrack), yR, m(400), m(820));
 
   // Tagged so the walk can skip drawing them while the visitor is upstairs.
-  for (const set of [steel, rails, ties]) {
+  for (const set of [rails, ties]) {
     const mesh = set.build();
     mesh.userData.level = 'tracks';
     kit.object(mesh);

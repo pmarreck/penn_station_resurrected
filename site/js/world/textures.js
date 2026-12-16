@@ -353,3 +353,35 @@ export function herringbone(size = 512) {
   });
   return { map, normalMap: normalFromHeight(height, size, 2.5) };
 }
+
+// The concourse floor seen from the track level below: steel beams framing
+// panels of glass lenses that glow with the daylight coming through
+// (2016815393 shows the track-level ceiling bright with them). Matches the
+// vault-light floor's module. Returns a color map and a glow map.
+export function vaultUnderside(size = 256) {
+  const lenses = 8, band = 0.07;
+  const lens = (u, v) => {
+    if (u <= band || u >= 1 - band || v <= band || v >= 1 - band) return false;
+    const pu = ((u - band) / (1 - 2 * band)) * lenses, pv = ((v - band) / (1 - 2 * band)) * lenses;
+    const fu = pu - Math.floor(pu) - 0.5, fv = pv - Math.floor(pv) - 0.5;
+    return Math.max(Math.abs(fu), Math.abs(fv)) < 0.32;
+  };
+  const beam = (u, v) => u < 0.03 || u > 0.97 || v < 0.03 || v > 0.97;
+  const map = canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      const i = (y * size + x) * 4;
+      const k = beam(u, v) ? 40 : lens(u, v) ? 225 : 120;
+      d[i] = k; d[i + 1] = k; d[i + 2] = k * 0.97; d[i + 3] = 255;
+    }
+  });
+  const glow = canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      const i = (y * size + x) * 4;
+      const k = !beam(u, v) && lens(u, v) ? 255 : 0;
+      d[i] = d[i + 1] = d[i + 2] = k; d[i + 3] = 255;
+    }
+  });
+  return { map, emissiveMap: glow };
+}

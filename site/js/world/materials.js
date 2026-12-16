@@ -25,6 +25,7 @@ export function makeMaterials(quality = 'medium') {
   const tDrum = T.travertineDrums(size);
   const flute = T.flutes(size);
   const herring = T.herringbone(size);
+  const under = T.vaultUnderside(256);
   const sash = T.sashGlass(Math.max(128, size / 2));
 
   const mats = {
@@ -43,10 +44,11 @@ export function makeMaterials(quality = 'medium') {
     coffers: std({ map: coff.map, normalMap: coff.normalMap, roughness: 0.9, color: 0xffffff }, 3.05),
     plaster: std({ color: 0xe4d6b8, roughness: 0.92 }, 2),
     guastavino: std({ map: herring.map, normalMap: herring.normalMap, roughness: 0.85, color: 0xffffff }, 1.2),
+    vaultUnderside: std({ map: under.map, emissiveMap: under.emissiveMap, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.7, color: 0xffffff }, 1.6),
     // Concourse floor of vault lights in concrete (F2, F3; F&O'B p. 199).
     vaultFloor: std({ map: vault.map, normalMap: vault.normalMap, roughness: 0.6, color: 0xffffff }, 1.6),
     concrete: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.9, color: 0xffffff }, 2),
-    platform: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.8, color: 0xc9c4ba }, 2),
+    platform: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.8, color: 0xb4b4b0 }, 2),
     ballast: std({ map: ball.map, normalMap: ball.normalMap, roughness: 1, color: 0xffffff }, 0.8),
     railSteel: std({ color: 0x8a8580, metalness: 0.85, roughness: 0.35 }, 1),
     sleeper: std({ color: 0x3b3128, roughness: 0.95 }, 1),
