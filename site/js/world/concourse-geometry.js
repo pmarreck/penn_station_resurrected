@@ -15,11 +15,20 @@ export const WIDEN = 1.12;                 // extrados half-span / column half-s
 
 export const XE = m(C.xe), XW = m(C.xw), XWALL = m(C.eastWallColumn);
 export const MAIN_Z = C.mainZ.map(m);
+export const WEST_END = m(C.westWall);
 export const XC = (XE + XW) / 2;
 export const CROSS_HALF = (XW - XE) / 2;
 
 export const BARRELS = [[MAIN_Z[0], MAIN_Z[1]], [MAIN_Z[1], MAIN_Z[2]], [MAIN_Z[2], MAIN_Z[3]]]
   .map(([a, b]) => ({ z0: a, z1: b, zc: (a + b) / 2, half: (b - a) / 2 }));
+
+// The center of the semicircle descends on wider spans to clear the
+// low tile roof. Keep the columns and the plate's crown elevation fixed.
+export function arcade(left, right) {
+  const radius=(right-left)/2;
+  const spring=FLOOR+m(C.headLine)+Math.min(0,m(C.lowerArchRise)-radius);
+  return {radius,spring};
+}
 
 export function barrelHeight(b, z) {
   const d = z - b.zc;
@@ -40,11 +49,14 @@ export function barrelAt(z) {
   return null;
 }
 
+// Continue the center barrel over the causeway to the west doors.
+// This is a visual interpretation of the west bay, see E56.
+export const westLimit = b => b === BARRELS[1] ? WEST_END : XW;
+
 // Glass height at a plan point, or null outside the main roof.
 export function roofHeight(x, z) {
-  if (x < XWALL - 1e-6 || x > XW + 1e-6) return null;
-  const b = barrelAt(z);
-  if (!b) return null;
+  const b = x > XW + 1e-6 ? BARRELS[1] : barrelAt(z);
+  if (!b || x < XWALL - 1e-6 || x > westLimit(b) + 1e-6) return null;
   const hb = barrelHeight(b, z);
   const hc = crossHeight(x);
   return hc === null ? hb : Math.max(hb, hc);
@@ -52,6 +64,7 @@ export function roofHeight(x, z) {
 
 // Which surface forms the roof here: 'barrel' or 'cross'.
 export function roofOwner(x, z) {
+  if (x>XW+1e-6) return roofHeight(x,z)===null ? null : "barrel";
   const b = barrelAt(z);
   const hb = b ? barrelHeight(b, z) : null;
   const hc = crossHeight(x);

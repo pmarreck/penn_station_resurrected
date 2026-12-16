@@ -18,6 +18,7 @@ export class BarSet {
     this.shadow = shadow;
     this.caps = caps;
     this.matrices = [];
+    this.straps = [];
   }
   add(a, b, w, d) {
     const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
@@ -26,8 +27,15 @@ export class BarSet {
     _s.makeScale(w, len, d);
     this.matrices.push(_m.clone().multiply(_s));
   }
+  // Flat iron crossing a panel. Its broad face lies in the panel,
+  // with the two sides sharing one pair of triangles.
+  strap(a,b,width) {
+    const length=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+    if (length<1e-4) return;
+    this.straps.push(barMatrix(a,b,length).scale(new THREE.Vector3(1,length,width)));
+  }
   get count() {
-    return this.matrices.length;
+    return this.matrices.length+this.straps.length;
   }
   build() {
     const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -44,6 +52,18 @@ export class BarSet {
     mesh.receiveShadow = true;
     mesh.name = this.name;
     mesh.computeBoundingSphere();
+    if (this.straps.length) {
+      const flat=this.material.clone();
+      flat.side=THREE.DoubleSide;
+      const plate=new THREE.PlaneGeometry(1,1).rotateY(Math.PI/2);
+      const lattice=new THREE.InstancedMesh(plate,flat,this.straps.length);
+      this.straps.forEach((matrix,i)=>lattice.setMatrixAt(i,matrix));
+      lattice.name=this.name+' lattice';
+      lattice.receiveShadow=true;
+      lattice.castShadow=this.shadow;
+      lattice.computeBoundingSphere();
+      mesh.add(lattice);
+    }
     return mesh;
   }
 }
@@ -64,8 +84,8 @@ export function latticeBetween(bars, inner, outer, side, width, { chord = 0.16, 
       bars.add(offset(outer[i], o), offset(outer[i + 1], o), chord, chord);
       if (i % panel === 0) {
         const j = Math.min(i + panel, inner.length - 1);
-        bars.add(offset(inner[i], o), offset(outer[j], o), bar, bar * 0.35);
-        if (double) bars.add(offset(outer[i], o), offset(inner[j], o), bar, bar * 0.35);
+        bars.strap(offset(inner[i], o), offset(outer[j], o), bar*0.75);
+        if (double) bars.strap(offset(outer[i], o), offset(inner[j], o), bar*0.75);
       }
     }
   }
@@ -96,8 +116,8 @@ export function latticeColumn(bars, x, z, y0, y1, s, { angle = 0.2, spacing = 0.
     const [bx, bz] = corners[(f + 1) % 4];
     for (let i = 0; i < n; i++) {
       const ya = y0 + i * dy, yb = ya + dy;
-      bars.add(v(x + ax, ya, z + az), v(x + bx, yb, z + bz), 0.09, 0.015);
-      bars.add(v(x + bx, ya, z + bz), v(x + ax, yb, z + az), 0.09, 0.015);
+      bars.strap(v(x + ax, ya, z + az), v(x + bx, yb, z + bz), 0.051);
+      bars.strap(v(x + bx, ya, z + bz), v(x + ax, yb, z + az), 0.051);
     }
   }
   for (let y = y0 + diaphragm; y < y1 - 0.3; y += diaphragm) {
@@ -124,11 +144,13 @@ export function archTruss(bars, { center, u, halfSpan, springY, rise, capY, colu
   const ai = halfSpan - flare;                 // intrados half-span
   const ae = halfSpan * 1.12;                  // extrados ellipse half-span
   const re = rise + crownDepth;
-  const origin = v(center.x, springY, center.z);
+  // Seat circular inner arches under the common crown, on longer
+  // vertical branches for the narrower outer bays.
+  const origin = v(center.x, springY + rise - ai, center.z);
   const inner = [], outer = [];
   for (let i = 0; i <= panels; i++) {
     const t = (i / panels) * Math.PI;
-    const p = ellipsePoint(origin, u, ai, rise, t);
+    const p = ellipsePoint(origin, u, ai, ai, t);
     // Extrados point on the same radial-ish line: pick the extrados angle
     // with the same horizontal position, clipped at the column line.
     const du = Math.cos(t) * ai;
@@ -166,15 +188,16 @@ export function archTruss(bars, { center, u, halfSpan, springY, rise, capY, colu
 export function groinTruss(bars, { a, b, heightAt, capY, apexDepth, springDepth, width, panels = 48 }) {
   const inner = [], outer = [];
   for (let i = 0; i <= panels; i++) {
-    const t = i / panels;
-    const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
-    const h = heightAt(x, z);
-    const s = Math.sin(t * Math.PI);
-    const depth = springDepth + (apexDepth - springDepth) * s * s;
-    // The groin itself is where the glass surfaces meet; the truss lies just
-    // beneath it and rises above the roof toward the apex.
-    inner.push(v(x, Math.max(capY, h - springDepth * 0.6), z));
-    outer.push(v(x, Math.max(capY, h - springDepth * 0.6) + depth, z));
+    // The lower chord continues down to the springers. Following the
+    // clipped glass here would leave a shallow arc high above the caps.
+    const angle = Math.PI*i/panels;
+    const t = (1-Math.cos(angle))/2;
+    const x = a.x + (b.x-a.x)*t, z = a.z + (b.z-a.z)*t;
+    const h = heightAt(x,z);
+    const crest = heightAt((a.x+b.x)/2,(a.z+b.z)/2) - springDepth*0.6;
+    const bottom = capY+(crest-capY)*Math.sin(angle);
+    inner.push(v(x,bottom,z));
+    outer.push(v(x, Math.max(h,bottom+springDepth+(apexDepth-springDepth)*Math.sin(angle)**2),z));
   }
   const dx = b.x - a.x, dz = b.z - a.z;
   const l = Math.hypot(dx, dz);

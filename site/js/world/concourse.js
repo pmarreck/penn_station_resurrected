@@ -118,7 +118,8 @@ export function buildConcourse(kit, quality) {
     // North and south bands.
     lowVaults(kit, tile, m(x0), m(G.XW / 0.3048), s > 0 ? m(C.mainZ[3]) : m(-ze), s > 0 ? m(ze) : m(C.mainZ[0]), y, lowTop);
   }
-  lowVaults(kit, tile, G.XW, m(x1), m(-ze), m(ze), y, lowTop);
+  lowVaults(kit, tile, G.XW, G.WEST_END, m(-ze), G.MAIN_Z[1], y, lowTop);
+  lowVaults(kit, tile, G.XW, G.WEST_END, G.MAIN_Z[2], m(ze), y, lowTop);
 
   // ---- Glass vaults ---------------------------------------------------------
   kit.add('roofGlass', vaultGlass(quality), { uv: 'keep', shadow: false });
@@ -134,7 +135,10 @@ export function buildConcourse(kit, quality) {
   // starts at the strut.
   const lines = [
     ...[G.MAIN_Z[0], G.MAIN_Z[3]].map((zLine) => (t) => ({ x: G.XWALL + (G.XW - G.XWALL) * t, z: zLine })),
-    (t) => ({ x: G.XW, z: G.MAIN_Z[0] + (G.MAIN_Z[3] - G.MAIN_Z[0]) * t }),
+    // Wrap the glazing around the west return. No curtain crosses the
+    // mouth of the barrel at the Atlantic City gate.
+    ...G.BARRELS.map(b => t => ({ x:G.westLimit(b), z:b.z0+(b.z1-b.z0)*t })),
+    ...G.MAIN_Z.slice(1,3).map(z => t => ({ x:G.XW+(G.WEST_END-G.XW)*t,z })),
   ];
   for (const along of lines) {
     xFrieze(kit, along, lowTop, yf(C.fTier) - m(2.5));
@@ -343,6 +347,9 @@ function ribbon(kit, a, b, halfWidth, n = 96) {
 function sheathing(kit) {
   const rib = m(2.2);
   for (const x of [G.XWALL, G.XE, G.XW]) ribbon(kit, { x, z: G.MAIN_Z[0] }, { x, z: G.MAIN_Z[3] }, rib);
+  for (const x of [...C.lowerRoofX.map(m),G.WEST_END]) {
+    ribbon(kit,{x,z:G.MAIN_Z[1]},{x,z:G.MAIN_Z[2]},rib);
+  }
   for (const z of G.MAIN_Z) ribbon(kit, { x: G.XE, z }, { x: G.XW, z }, rib);
   for (const z of [G.MAIN_Z[1], G.MAIN_Z[2]]) ribbon(kit, { x: G.XWALL, z }, { x: G.XE, z }, G.VALLEY_HALF);
   for (const b of G.BARRELS) {
@@ -360,7 +367,7 @@ function xFrieze(kit, along, y0, y1) {
   const ux = (b.x - a.x) / len, uz = (b.z - a.z) / len;
   // The panel surface, set a little behind the iron.
   const back = 0.1;
-  const nx = -uz * back, nz = ux * back;
+  const nx = uz * back, nz = ux * back * Math.sign(a.z);
   kit.box('plaster', Math.min(a.x, b.x) + nx - 0.02, y0, Math.min(a.z, b.z) + nz - 0.02, Math.max(a.x, b.x) + nx + 0.02, y1, Math.max(a.z, b.z) + nz + 0.02, { collide: false });
   kit.bar('iron', { x: a.x, y: y0, z: a.z }, { x: b.x, y: y0, z: b.z }, 0.14, 0.14);
   kit.bar('iron', { x: a.x, y: y1, z: a.z }, { x: b.x, y: y1, z: b.z }, 0.14, 0.14);

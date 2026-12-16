@@ -44,8 +44,35 @@ export function buildConcourseSteel(kit, quality) {
   for (const x of [G.XWALL, G.XE, G.XW]) {
     for (const b of G.BARRELS) truss(v(x, 0, b.zc), v(0, 0, 1), b.half);
   }
+  // The west return spans the causeway between the tile roofs. Pick
+  // up the ribs on the two existing bents and the west masonry.
+  for (const x of [...C.lowerRoofX.map(m),G.WEST_END]) {
+    truss(v(x,0,0),v(0,0,1),G.BARRELS[1].half);
+    for(const z of G.MAIN_Z.slice(1,3)) {
+      const base = x===G.WEST_END ? y+m(C.lowerRoofTop) : cap;
+      latticeColumn(steel,x,z,base,spring+m(24),m(2.4),{spacing:fine?0.6:1});
+    }
+  }
   // ---- Cross-barrel arch trusses (E-W planes) ----------------------------
   for (const z of G.MAIN_Z) truss(v(G.XC, 0, z), v(1, 0, 0), G.CROSS_HALF);
+
+  // The west arms of the three crossings in HABS 8. Successive curved
+  // ribs span between the two diagonal seams, shortening towards the
+  // ridge. Their ends land on the groin trusses, not on the glass wall.
+  for (const b of G.BARRELS) {
+    for (const fraction of [0.40,0.68,0.91]) {
+      const x=G.XC+fraction*G.CROSS_HALF;
+      const inner=[], outer=[], n=fine ? 28 : 14;
+      const angle=Math.asin(fraction/G.WIDEN);
+      for (let i=0; i<=n; i++) {
+        const z=b.zc+b.half*G.WIDEN*Math.sin(angle*(2*i/n-1));
+        const h=G.barrelHeight(b,z);
+        outer.push(v(x,h-0.08,z));
+        inner.push(v(x,h-0.64,z));
+      }
+      latticeBetween(steel,inner,outer,v(1,0,0),0.32,{chord:0.10,bar:0.04,double:false});
+    }
+  }
 
   // ---- Groin trusses ------------------------------------------------------
   for (const b of G.BARRELS) {
@@ -63,7 +90,7 @@ export function buildConcourseSteel(kit, quality) {
   const sampling = fine ? 0.6 : 1.2;
   // Curved rafters across each east-west barrel, every ~7 ft along it.
   glazingGrid(grid, {
-    x0: G.XWALL + m(5), x1: G.XW - m(2), z0: G.MAIN_Z[0], z1: G.MAIN_Z[3], heightAt: G.roofHeight,
+    x0: G.XWALL + m(5), x1: G.WEST_END - m(2), z0: G.MAIN_Z[0], z1: G.MAIN_Z[3], heightAt: G.roofHeight,
     along: 'z', every: m(7), step: sampling, owns: ownsBarrel, w: 0.105, d: 0.22, drop: 0.18,
   });
   // Straight purlins along each barrel at equal angles of its arch.
@@ -73,7 +100,7 @@ export function buildConcourseSteel(kit, quality) {
       const z = b.zc + Math.cos(t) * b.half * G.WIDEN;
       if (Math.abs(z - b.zc) > b.half) continue;
       glazingGrid(grid, {
-        x0: G.XWALL, x1: G.XW, z0: z, z1: z, heightAt: G.roofHeight, along: 'x', every: 1,
+        x0: G.XWALL, x1: G.westLimit(b), z0: z, z1: z, heightAt: G.roofHeight, along: 'x', every: 1,
         step: sampling, owns: ownsBarrel, w: 0.075, d: 0.21, drop: 0.16,
       });
     }
@@ -119,20 +146,42 @@ export function buildConcourseSteel(kit, quality) {
       const span = p1 - p0;
       if (span < 1) continue;
       const inner = [], outer = [];
+      const {radius,spring} = G.arcade(p0,p1);
       const n = fine ? 24 : 12;
       for (let k = 0; k <= n; k++) {
-        const t = k / n;
-        const s = p0 + span * t;
-        const rise = Math.min(m(C.lowerArchRise), span / 2) * Math.sin(t * Math.PI);
-        const c = at(s);
-        inner.push(v(c.x, cap + rise, c.z));
-        outer.push(v(c.x, Math.max(cap + rise + 0.5, y + m(C.lowerRoofTop) - 0.4), c.z));
+        const angle = k * Math.PI / n;
+        const c = at(p0 + radius*(1-Math.cos(angle)));
+        const h = spring + radius*Math.sin(angle);
+        inner.push(v(c.x, h, c.z));
+        outer.push(v(c.x, Math.max(h + 0.34, y + m(C.lowerRoofTop) - 0.4), c.z));
       }
       const side = alongX ? v(0, 0, 1) : v(1, 0, 0);
       latticeBetween(steel, inner, outer, side, m(1), { double: true, panel: 1 });
       // F tier: the latticed strut at the foot of the glazed walls.
-      const a0 = at(p0), a1 = at(p1);
       const yF = y + m(C.fTier);
+      // Round-headed lights below the western barrel ends and on
+      // either side of the central glazed tympana (HABS 8).
+      if (alongX ? p1<=G.XE || p0>=G.XW : p1<=G.MAIN_Z[1] || p0>=G.MAIN_Z[2]) {
+        const count=Math.max(2,Math.round(span/m(9)));
+        const r=span/(2*count)-0.12;
+        const center=yF+m(8.7)-r;
+        const point=(s,h)=>{
+          const c=at(s);
+          return v(c.x-side.x*0.17,h,c.z-side.z*0.17*Math.sign(fixed));
+        };
+        for (let j=0;j<count;j++) {
+          const mid=p0+span*(j+0.5)/count;
+          let prev=point(mid-r,yF);
+          for (let k=0;k<=10;k++) {
+            const t=Math.PI*k/10;
+            const next=point(mid-r*Math.cos(t),center+r*Math.sin(t));
+            steel.add(prev,next,0.28,0.14);
+            prev=next;
+          }
+          steel.add(prev,point(mid+r,yF),0.28,0.14);
+        }
+        steel.add(point(p0,yF+m(9)),point(p1,yF+m(9)),0.31,0.22);
+      }
       const top = [], bot = [];
       for (let k = 0; k <= 8; k++) {
         const c = at(p0 + span * (k / 8));
@@ -140,7 +189,6 @@ export function buildConcourseSteel(kit, quality) {
         top.push(v(c.x, yF, c.z));
       }
       latticeBetween(steel, bot, top, side, m(1.2), { double: true, panel: 1 });
-      void a0; void a1;
     }
   }
 
@@ -148,12 +196,12 @@ export function buildConcourseSteel(kit, quality) {
   // the low roof. Keep the stair lanes clear on both sides of the axis.
   for (const zc of platformCentersZ()) {
     if (Math.abs(zc) <= WEST_APPROACH.halfWidth || Math.abs(zc) >= WEST_OPENING.halfWidth) continue;
-    const z = m(zc-Math.sign(zc)*8.5);
+    const z = Math.sign(zc)*Math.max(G.MAIN_Z[2],m(Math.abs(zc)-8.5));
     const beam = y + m(C.lowerRoofTop) - 1.8;
     kit.box('iron',G.XW,beam,z-0.21,m(C.westWall),beam+1.8,z+0.21,{collide:false});
     for (const x of C.lowerRoofX.map(m)) {
       kit.box('ironLight',x-0.40,LEVEL.platform,z-0.40,x+0.40,LEVEL.platform+1.2,z+0.40,{collide:false});
-      latticeColumn(steel,x,z,LEVEL.platform+1.2,beam,m(2),{spacing:fine?1.55:2.4,angle:0.10});
+      latticeColumn(steel,x,z,LEVEL.platform+1.2,Math.abs(z)===G.MAIN_Z[2] ? cap : beam,m(2),{spacing:fine?1.55:2.4,angle:0.10});
       kit.walk.addBox(x-0.40,z-0.40,x+0.40,z+0.40,LEVEL.platform,beam,'west roof support');
     }
   }

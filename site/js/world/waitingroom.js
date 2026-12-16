@@ -65,15 +65,18 @@ export function buildWaitingRoom(kit) {
   }
 
   // ---- Walls -----------------------------------------------------------
-  // The side walls stop just above the springing: the lunette windows above
-  // belong to the vault and its glass, not to the walls.
-  const top = yf(spring + 1);
+  // The glass is recessed halfway through the six-foot wall. Cut the
+  // arches in solid masonry so the reveals join the vault to the sash.
+  const top = yf(spring + r + 2);
+  const highWindows = bayZ.map(c=>({
+    u0:m(c-r),u1:m(c+r),y0:yf(spring),y1:yf(spring+r),arch:true,
+  }));
   // East wall: the great arch over the grand stair and doors either side.
   wallWithOpenings(kit, 'travertine', {
     axis: 'x', at: m(x0 - wallT), u0: m(-hl - wallT), u1: m(hl + wallT), y0: y, y1: top, thickness: m(wallT),
     openings: [
       { u0: m(-GRAND_STAIR.halfWidth - 3), u1: m(GRAND_STAIR.halfWidth + 3), y0: y, y1: yf(W.pedestal + W.columnHeight), arch: true },
-      ...serviceArches,
+      ...serviceArches, ...highWindows,
     ],
     name: 'waiting room east wall',
   });
@@ -82,7 +85,7 @@ export function buildWaitingRoom(kit) {
     axis: 'x', at: m(x1), u0: m(-hl - wallT), u1: m(hl + wallT), y0: y, y1: top, thickness: m(wallT),
     openings: [
       { u0: m(-PASSAGE.halfWidth), u1: m(PASSAGE.halfWidth), y0: y, y1: yf(PASSAGE.height - 2), arch: true },
-      ...serviceArches,
+      ...serviceArches, ...highWindows,
     ],
     name: 'waiting room west wall',
   });
@@ -280,22 +283,24 @@ function buildSubRooms(kit, y, yf, x1, wallT) {
   // Women's (south) and men's (north) waiting rooms, 58 by 100 ft, 56 ft
   // high (R1 p. 13; Gibbs p. 252), and the passage between them.
   const rx0 = x1 + wallT, rx1 = CONCOURSE.eastWallFace;
+  // Partitions and ceilings butt against the inside of the granite screen.
+  const inside = rx1 - CONCOURSE.screenDepth;
   for (const s of [-1, 1]) {
     const za = s * (PASSAGE.halfWidth + 4), zb = s * 131;
     const z0 = Math.min(za, zb), z1 = Math.max(za, zb);
     kit.slab('stoneFloor', m(x1), m(s < 0 ? z0 : z0 - 4), m(rx1), m(s < 0 ? z1 + 4 : z1), y, 0.3, { name: s < 0 ? "women's waiting room" : "men's waiting room" });
-    kit.box('plaster', m(rx0), yf(PASSAGE.height), m(z0), m(rx1), yf(PASSAGE.height + 1), m(z1), { collide: false });
+    kit.box('plaster', m(rx0), yf(PASSAGE.height), m(z0), m(inside), yf(PASSAGE.height + 1), m(z1), { collide: false });
     // Ring chandeliers, as in the public rooms other than the main waiting
     // room (Gibbs p. 269).
     for (const f of [0.3, 0.7]) ringChandelier(kit, m((rx0 + rx1) / 2), m(z0 + (z1 - z0) * f), yf(17), yf(PASSAGE.height), { radius: 1.1, count: 12 });
     // Outer walls.
-    kit.box('travertine', m(rx0), y, s < 0 ? m(z0 - 3) : m(z1), m(rx1), yf(PASSAGE.height), s < 0 ? m(z0) : m(z1 + 3), { name: 'sub-room end wall' });
+    kit.box('travertine', m(rx0), y, s < 0 ? m(z0 - 3) : m(z1), m(inside), yf(PASSAGE.height), s < 0 ? m(z0) : m(z1 + 3), { name: 'sub-room end wall' });
     // The room's west side is the concourse's granite east wall, with its
     // great window and doors (concourse.js).
     // Wall between the room and the passage, with a doorway.
     const zw = s * (PASSAGE.halfWidth);
     wallWithOpenings(kit, 'travertine', {
-      axis: 'z', at: s > 0 ? m(zw) : m(zw - 4), u0: m(rx0), u1: m(rx1), y0: y, y1: yf(PASSAGE.height), thickness: m(4),
+      axis: 'z', at: s > 0 ? m(zw) : m(zw - 4), u0: m(rx0), u1: m(inside), y0: y, y1: yf(PASSAGE.height), thickness: m(4),
       openings: [{ u0: m(rx0 + 20), u1: m(rx0 + 32), y0: y, y1: yf(20), arch: true }],
       name: 'passage wall',
     });
@@ -308,7 +313,7 @@ function buildSubRooms(kit, y, yf, x1, wallT) {
   }
   // The passage to the concourse.
   kit.slab('stoneFloor', m(x1), m(-PASSAGE.halfWidth), m(rx1 + 2), m(PASSAGE.halfWidth), y, 0.3, { name: 'passage to the concourse' });
-  kit.box('coffers', m(rx0), yf(PASSAGE.height), m(-PASSAGE.halfWidth), m(rx1 + 2), yf(PASSAGE.height + 1), m(PASSAGE.halfWidth), { collide: false });
+  kit.box('coffers', m(rx0), yf(PASSAGE.height), m(-PASSAGE.halfWidth), m(inside), yf(PASSAGE.height + 1), m(PASSAGE.halfWidth), { collide: false });
 }
 
 // A framed panel for one of Jules Guerin's painted maps (Gibbs p. 250: six

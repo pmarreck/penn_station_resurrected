@@ -107,12 +107,12 @@ export function eastScreen(kit) {
     y0: y(0), y1: y(height), thickness: m(depth), openings,
     name: 'concourse east wall',
   });
-  masonry(-4, C.endZ, top, 4, [
+  masonry(-C.screenDepth, C.endZ, top, C.screenDepth, [
     ...center, ...side.flatMap(z => [opening(z, 6, 17, 44), opening(z, 4, 0, 10, false)]),
   ]);
   masonry(0, width + 1, top, 1.5, center);
   const course = (key, lo, hi, half, projection) =>
-    kit.box(key, m(face - 4), y(lo), m(-half), m(face + projection), y(hi), m(half), { collide: false });
+    kit.box(key, m(face - C.screenDepth), y(lo), m(-half), m(face + projection), y(hi), m(half), { collide: false });
   // The raised attic masks the bottom of the center light, like the print.
   course('granite', top, C.atticTop, C.atticHalf, 1.5);
   for (const [h, half, offset] of [[top, C.endZ, 0], [C.atticTop, C.atticHalf, 1.5]]) {

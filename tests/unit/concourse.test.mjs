@@ -92,14 +92,20 @@ for (const quality of ['low', 'medium']) test(quality + ' roof has no open seams
       assert.ok(near(uv.getX(i+j), (cross ? p.z : p.x) / 0.55));
       assert.ok(near(uv.getY(i+j), (cross ? p.x : p.z) / 2));
       const q = points[(j+1)%3];
-      if ([G.XWALL, G.XW].some(x => near(p.x,x) && near(q.x,x)) ||
-          [G.MAIN_Z[0], G.MAIN_Z[3]].some(z => near(p.z,z) && near(q.z,z))) return;
+      // Only exterior boundaries may have one incident triangle.
+      const midX=(p.x+q.x)/2, midZ=(p.z+q.z)/2;
+      const west=Math.abs(midZ)<G.MAIN_Z[2] ? G.WEST_END : G.XW;
+      const edge=midX>G.XW ? G.MAIN_Z[2] : G.MAIN_Z[3];
+      if ([G.XWALL,west].some(x=>near(p.x,x)&&near(q.x,x)) ||
+          [-edge,edge].some(z=>near(p.z,z)&&near(q.z,z))) return;
       const pair = [p,q].map(v => v.toArray().join(',')).sort().join('|');
       edges.set(pair, (edges.get(pair) || 0) + 1);
     });
   }
   for (const [edge, n] of edges) assert.equal(n, 2, edge);
-  assert.ok(Math.abs(area - (G.XW-G.XWALL)*(G.MAIN_Z[3]-G.MAIN_Z[0])) < 0.002);
+  const footprint=(G.XW-G.XWALL)*(G.MAIN_Z[3]-G.MAIN_Z[0]);
+  const extension=(G.WEST_END-G.XW)*(G.MAIN_Z[2]-G.MAIN_Z[1]);
+  assert.ok(Math.abs(area - footprint - extension) < 0.002);
 });
 
 test('both street signs and pilasters stand in front of the side masonry', async () => {

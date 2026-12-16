@@ -3,7 +3,7 @@
 // along a cylinder) from that diagonal out to the edge of the bay. Adjacent
 // sweeps share the very same samples, but have separate normals and UVs.
 import * as THREE from 'three';
-import { BARRELS, XC, CROSS_HALF, XWALL, XW, WIDEN, RISE_EXTRADOS, SPRING } from './concourse-geometry.js';
+import { BARRELS, XC, CROSS_HALF, XWALL, westLimit, WIDEN, RISE_EXTRADOS, SPRING } from './concourse-geometry.js';
 
 export function vaultGlass(quality) {
   const pos = [], nor = [], uv = [];
@@ -33,7 +33,7 @@ export function vaultGlass(quality) {
       // The east half continues straight through the column row to the wall.
       const row = cross
         ? [point(x, b.zc + side * Math.abs(d) * b.half), point(x, side < 0 ? b.z0 : b.z1)]
-        : [point(XC + side * Math.abs(d) * CROSS_HALF, z), point(side < 0 ? XWALL : XW, z)];
+        : [point(XC + side * Math.abs(d) * CROSS_HALF, z), point(side < 0 ? XWALL : westLimit(b), z)];
       if (prev) {
         triangle(prev[0], prev[1], row[0]);
         triangle(row[0], prev[1], row[1]);
