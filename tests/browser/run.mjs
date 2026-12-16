@@ -221,22 +221,20 @@ async function main() {
 
     await check('route: from platform 6 up its stair to the exit concourse', async () => {
       const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
-      const route = [ft(645, -4), ft(645, 4), ft(632, 4), ft(612, 4), ft(585, 30)];
-      await page.eval("window.__penn.visit(600, -4, 'platform')");
-      let s = await page.eval('window.__penn.state()');
-      for (const wp of route) {
-        for (let i = 0; i < 300; i++) {
-          const dx = wp.x - s.x, dz = wp.z - s.z;
-          if (Math.hypot(dx, dz) < 0.5) break;
-          await page.eval(`window.__penn.look(${Math.atan2(-dx, -dz)}, 0, false)`);
-          await page.key('keyDown', ...KEY.w);
-          s = await page.eval('window.__penn.advance(0.25, 4, false)');
-          if (i === 299) throw new Error(`stuck near (${(s.x / 0.3048).toFixed(0)}, ${(s.z / 0.3048).toFixed(0)}) ft on "${s.floor}"`);
-        }
+      // Both of the platform's exit stairs (Gibbs Fig. 3): from the west part
+      // of the platform, past the outgoing stair, up the stair rising east;
+      // and from the east part, up the stair rising west beneath the east
+      // outgoing stair's upper flight.
+      for (const [start, route] of [
+        [[720, -5.5], [ft(668, -5.5), ft(663, 0), ft(645, 0), ft(630, 0), ft(615, 8), ft(588, 30)]],
+        [[450, -5.5], [ft(543, -5.5), ft(548, 0), ft(565, 0), ft(580, 0), ft(588, 30)]],
+      ]) {
+        await page.eval(`window.__penn.visit(${start[0]}, ${start[1]}, 'platform')`);
+        const { s, floors } = await walkRoute(page, route, 300);
+        assert.equal(s.floor, 'exit concourse');
+        assert.equal(s.zone, 'platform');
+        assert.ok(floors.has('stair to the exit concourse'), `climbs a stair: ${[...floors].join(', ')}`);
       }
-      await page.key('keyUp', ...KEY.w);
-      assert.equal(s.floor, 'exit concourse');
-      assert.equal(s.zone, 'platform');
     });
 
     await check('route: around the corner along 31st Street and over the bridge into the waiting room', async () => {

@@ -243,6 +243,22 @@ export const WEST_APPROACH = Object.freeze({
   hallHeight: 26,
 });
 
+// The exit concourse (E36): a bridge 60 ft wide across the tracks under the
+// main concourse, for arriving passengers. Its place is Gibbs Fig. 3 (plan at
+// exit concourse level, p. 244) registered to Fig. 2 by the two drawings'
+// frames, which are at one scale 52 scan rows apart: x 574.6 to 635.8 ft. On
+// each platform's center line a stair about 6 ft wide rises to it from
+// either side and an elevator stands between them in the concourse (Fig. 3;
+// R1 p. 15 "two stairways and one elevator from each platform"; Gibbs p. 242
+// "stairways at either side from each platform").
+export const EXIT_CONCOURSE = Object.freeze({
+  x0: 575,
+  x1: 635,
+  stairRun: 22,                          // ft; drawn about 24
+  stairHalfWidth: 3,
+  elevator: Object.freeze({ x0: 599.5, x1: 610, halfWidth: 2.8 }),
+});
+
 // The platforms (their centers, ft) whose stairs in a row rise into the
 // concourse: within the concourse's ends for the east row, within the west
 // opening for the west row. The track level and the concourse both use it.

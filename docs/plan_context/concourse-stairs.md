@@ -32,10 +32,18 @@ there (x 648, z 100 ft).
    Gibbs's count of indicators gives two gates per platform: both rows are
    outgoing stairs.
 
+## The exit concourse (settled the same morning)
+
+Gibbs Fig. 3, the plan at exit concourse level (p. 244), shares Fig. 2's
+scale; their frames lie 52 scan rows apart, which places the exit concourse
+at x 574.6 to 635.8 ft. Gibbs p. 242's "stairways at either side from each
+platform" is said of the exit concourse: Fig. 3 draws, on each platform's
+center line, a stair rising to it from the west, one from the east and an
+elevator between them (R1 p. 15: "two stairways and one elevator from each
+platform"). The east one rises beneath the upper flight of the east
+outgoing stair, about 11 ft below it, so an arriving passenger passes beside
+the outgoing stair's lower flight and in under it to the exit stair's foot.
+
 ## Still open
 
-- The exit concourse has one stairway from each open platform in the model;
-  R1 p. 15 gives "two stairways and one elevator from each platform". Their
-  positions need the exit-concourse plan (Gibbs Fig. 3 or Plate LXXXIV) at
-  full resolution.
 - F2's viewpoint was not rechecked against the west row.

@@ -28,13 +28,16 @@ const toPlatform = (zc) => {
   ];
 };
 
-// From the platform's far end, along the side away from the stair, round
-// the stair's foot (x 637 ft) and up it to the exit concourse (x 555 to
-// 615 ft), then along it to a street end.
-const viaExit = (zc, side) => [
-  P(420, zc - 4, 3, 'platform'), P(645, zc - 4, 3, 'platform'), P(645, zc + 4, 3, 'platform'),
-  P(637, zc + 4, 3, 'platform'), P(615, zc + 4, 3, 'exitConcourse'), P(600, zc + 4, 8, 'exitConcourse'),
-  P(585, side * 180, 14, 'exitConcourse'), P(585, side * 220, 10, 'exitConcourse'),
+// From one end of the platform along its side, past the outgoing stair, in
+// under it to the center line and up the nearer exit stair (from the east
+// rising west to x 575 ft, from the west rising east to x 635 ft; Gibbs
+// Fig. 3), then across the exit concourse clear of the elevator and along
+// it to a street end.
+const viaExit = (zc, side, fromEast) => [
+  ...(fromEast
+    ? [P(420, zc - 5.5, 3, 'platform'), P(543, zc - 5.5, 3, 'platform'), P(548, zc, 2, 'platform'), P(578, zc, 3, 'exitConcourse')]
+    : [P(830, zc - 5.5, 3, 'platform'), P(668, zc - 5.5, 3, 'platform'), P(662, zc, 2, 'platform'), P(632, zc, 3, 'exitConcourse')]),
+  P(590, zc + 8, 6, 'exitConcourse'), P(588, side * 180, 14, 'exitConcourse'), P(588, side * 220, 10, 'exitConcourse'),
 ];
 
 export const JOURNEYS = Object.freeze({
@@ -45,9 +48,10 @@ export const JOURNEYS = Object.freeze({
   // Arriving passengers leave by the exit concourse, as the station was
   // planned (R1 pp. 16-17): along the platform, up its stair to the exit
   // concourse, and out at the 31st or 33rd Street end.
-  arriveMiddle: { points: viaExit(0, 1), weight: 2 },
-  arriveSouth: { points: viaExit(-37.5, -1), weight: 1 },
-  arriveNorth: { points: viaExit(37.5, 1), weight: 1 },
+  arriveMiddle: { points: viaExit(0, 1, true), weight: 1 },
+  arriveMiddleWest: { points: viaExit(0, -1, false), weight: 1 },
+  arriveSouth: { points: viaExit(-37.5, -1, false), weight: 1 },
+  arriveNorth: { points: viaExit(37.5, 1, true), weight: 1 },
   // People going along Seventh Avenue.
   avenueNorth: { points: [P(-29, -210, 9, 'sidewalk'), P(-29, 210, 9, 'sidewalk')], weight: 2 },
   avenueSouth: { points: [P(-26, 210, 9, 'sidewalk'), P(-26, -210, 9, 'sidewalk')], weight: 2 },
