@@ -7,6 +7,8 @@ import { Hud } from './ui/hud.js';
 import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
 import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
+import { People } from './world/people.js';
+import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel } from './ui/placards.js';
@@ -62,6 +64,7 @@ let placards = [];
 let placardPanel = null;
 let entered = false;
 let planMap = null;
+let people = null;
 let audio = null;
 // Set by every jump (viewpoint, map, test placement) so the light of the new
 // place applies at once instead of adapting from the old one.
@@ -141,6 +144,7 @@ function setPeople(on) {
   prefs.people = on;
   remember('penn.people', on);
   audio?.setPeople(on);
+  people?.setEnabled(on);
   document.getElementById('people-toggle').checked = on;
 }
 
@@ -199,6 +203,7 @@ function step(dt, render = true) {
   // or near the stair openings at the gates (x 534 to 558 ft).
   const showTracks = camera.position.y < LEVEL.concourse - 1 || (camera.position.x > 155 && camera.position.x < 178);
   for (const o of station.trackLevel) o.visible = showTracks;
+  people.update(dt, player, stationClock(clock.instant()).secondsOfDay / 3600, showTracks);
   const now = clock.instant();
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
@@ -259,6 +264,9 @@ async function start() {
   peopleToggle.checked = prefs.people;
   soundToggle.addEventListener('change', () => setSound(soundToggle.checked));
   peopleToggle.addEventListener('change', () => setPeople(peopleToggle.checked));
+  people = new People(station.walk, LEVEL, { count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
+  people.setEnabled(prefs.people);
+  scene.add(people.group);
   document.getElementById('open-map').addEventListener('click', () => {
     hud.toggleMenu(false);
     planMap.toggle(true);
@@ -342,6 +350,19 @@ Object.assign(api, {
     step(0, render);
     return api.state();
   },
+  // Every sampled point of every journey, loop and standing place must have
+  // floor beneath it at its level; returns the ones that do not.
+  peopleCheck() {
+    const bad = [];
+    for (const s of peopleSamples(4)) {
+      const lo = Math.min(LEVEL[s.levels[0]], LEVEL[s.levels[1]]), hi = Math.max(LEVEL[s.levels[0]], LEVEL[s.levels[1]]);
+      const f = station.walk.highestFloorAt(s.x * 0.3048, s.z * 0.3048, hi + 0.6);
+      if (!f || f.y < lo - 0.3) bad.push({ name: s.name, x: Math.round(s.x), z: Math.round(s.z), y: f ? f.y : null });
+    }
+    return bad;
+  },
+  floorUnder: (x, y, z) => { const f = station.walk.highestFloorAt(x, z, y + 0.5); return f ? f.y : null; },
+  peopleState: () => people.agents.map((a) => ({ x: a.x, y: a.y, z: a.z, hidden: a.hidden, kind: a.kind, visible: people.group.visible })),
   // Triangles per mesh, largest first, and whether each casts shadows.
   meshStats() {
     const out = [];

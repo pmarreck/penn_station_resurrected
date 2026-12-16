@@ -252,6 +252,27 @@ async function main() {
       assert.equal(await page.eval("document.getElementById('map').hidden"), true, 'the map closes after going');
     });
 
+    await check('people: every route stays on floor, people walk on the floor, and the switch hides them', async () => {
+      const bad = await page.eval('window.__penn.peopleCheck()');
+      assert.deepEqual(bad.slice(0, 12), [], `${bad.length} route samples without floor`);
+      await page.eval("window.__penn.view('waitingRoom')");
+      const before = await page.eval('window.__penn.peopleState()');
+      await page.eval('window.__penn.advance(2, 40, false)');
+      const after = await page.eval('window.__penn.peopleState()');
+      const walkers = after.filter((a, i) => !a.hidden && a.kind === 'walk' && !before[i].hidden);
+      const moved = walkers.filter((a) => Math.hypot(a.x - before[after.indexOf(a)].x, a.z - before[after.indexOf(a)].z) > 1);
+      assert.ok(walkers.length > 20, `only ${walkers.length} people walking`);
+      assert.ok(moved.length > walkers.length * 0.8, `only ${moved.length} of ${walkers.length} walkers moved`);
+      const floating = await page.eval(`window.__penn.peopleState().filter((a) => !a.hidden).filter((a) => {
+        const f = window.__penn.floorUnder(a.x, a.y, a.z);
+        return f === null || Math.abs(f - a.y) > 0.15;
+      }).length`);
+      assert.equal(floating, 0, 'people off the floor');
+      await page.eval('window.__penn.setPeople(false)');
+      assert.equal((await page.eval('window.__penn.peopleState()'))[0].visible, false, 'the switch hides people');
+      await page.eval('window.__penn.setPeople(true)');
+    });
+
     // Rendering and loading budgets: deterministic counts, not timings. The
     // limits leave about 25 percent over today's figures (medium: 0.91M
     // triangles at the gate, 97 draw calls; low: 0.51M and 73; 2.46 MB

@@ -1,0 +1,106 @@
+// Where people go. Each journey is a polyline of points in feet, in the
+// model frame, with the corridor width (ft) people may spread across and the
+// level the point lies on. Journeys follow the documented public route; the
+// patterns of movement are interpretive (E32). Pure data and geometry, so it
+// can be checked against the walkable floors in a test.
+
+// [x, z, width, level]
+const P = (x, z, w, level) => ({ x, z, w, level });
+
+const entry = (side) => [
+  P(-28, side * 200, 10, 'sidewalk'), P(-28, side * 30, 10, 'sidewalk'), P(-10, side * 6, 8, 'sidewalk'),
+  P(6, 0, 8, 'arcade'), P(30, 0, 24, 'arcade'), P(110, 0, 30, 'arcade'), P(250, 0, 30, 'arcade'),
+  P(305, 0, 30, 'arcade'), P(322, 0, 24, 'arcade'), P(372, 0, 24, 'waitingRoom'),
+  P(395, 0, 30, 'waitingRoom'), P(455, 0, 20, 'waitingRoom'), P(490, 0, 26, 'waitingRoom'),
+];
+
+// The last steps to an open platform: through the passage into the gap
+// between two stair openings (openings at x 534 to 558 ft, centered on each
+// platform), along the gate line, through the gate and down the stair
+// (Gibbs Fig. 2), then along the platform clear of its column line.
+const toPlatform = (zc) => {
+  const gap = zc > 0 ? 18 : -18;
+  return [
+    P(515, gap, 8, 'concourse'), P(575, gap, 8, 'concourse'), P(575, zc, 4, 'concourse'),
+    P(560, zc, 3, 'concourse'), P(511, zc, 3, 'platform'), P(500, zc + 4, 3, 'platform'),
+    P(470, zc + 4, 3, 'platform'), P(400, zc + 4, 3, 'platform'),
+  ];
+};
+
+export const JOURNEYS = Object.freeze({
+  // Departing passengers: from up or down the avenue to a train.
+  departSouth: { points: [...entry(-1), ...toPlatform(-37.5)], weight: 2 },
+  departMiddle: { points: [...entry(-1), ...toPlatform(0)], weight: 3 },
+  departNorth: { points: [...entry(1), ...toPlatform(37.5)], weight: 2 },
+  // Arriving passengers, reversed (the exit concourse is not yet built, so
+  // they come up the departure stairs).
+  arriveMiddle: { points: [...entry(1), ...toPlatform(0)].reverse(), weight: 2 },
+  arriveNorth: { points: [...entry(-1), ...toPlatform(37.5)].reverse(), weight: 2 },
+  // People going along Seventh Avenue.
+  avenueNorth: { points: [P(-29, -210, 9, 'sidewalk'), P(-29, 210, 9, 'sidewalk')], weight: 2 },
+  avenueSouth: { points: [P(-26, 210, 9, 'sidewalk'), P(-26, -210, 9, 'sidewalk')], weight: 2 },
+});
+
+// People who stay: looping walks and places to stand.
+export const LOOPS = Object.freeze({
+  waitingRoom: { points: [P(385, -95, 16, 'waitingRoom'), P(430, -40, 16, 'waitingRoom'), P(425, 45, 16, 'waitingRoom'), P(385, 100, 16, 'waitingRoom'), P(400, 0, 16, 'waitingRoom')], weight: 4 },
+  concourse: { points: [P(600, -80, 20, 'concourse'), P(690, -40, 20, 'concourse'), P(690, 60, 20, 'concourse'), P(610, 95, 20, 'concourse'), P(590, 20, 14, 'concourse')], weight: 3 },
+  arcade: { points: [P(60, 0, 28, 'arcade'), P(270, 0, 28, 'arcade')], weight: 1 },
+});
+
+export const STANDS = Object.freeze([
+  P(400, -70, 30, 'waitingRoom'), P(410, 70, 30, 'waitingRoom'), P(440, -110, 12, 'waitingRoom'),
+  P(620, -30, 30, 'concourse'), P(640, 50, 30, 'concourse'), P(585, -60, 10, 'concourse'),
+  P(470, -2, 6, 'platform'), P(-24, -60, 8, 'sidewalk'), P(150, 8, 20, 'arcade'),
+]);
+
+// Point at distance d (ft) along a polyline, with the corridor width there,
+// the level ahead and the direction of travel.
+export function along(points, d) {
+  let left = d;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1];
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    if (left <= len || i === points.length - 2) {
+      const t = len > 0 ? Math.min(1, left / len) : 1;
+      return {
+        x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t,
+        w: Math.min(a.w, b.w), level: t < 0.5 ? a.level : b.level, levels: [a.level, b.level],
+        dx: len > 0 ? (b.x - a.x) / len : 1, dz: len > 0 ? (b.z - a.z) / len : 0,
+        done: i === points.length - 2 && left >= len,
+      };
+    }
+    left -= len;
+  }
+  const p = points[points.length - 1];
+  return { ...p, levels: [p.level, p.level], dx: 1, dz: 0, done: true };
+}
+
+export function pathLength(points) {
+  let s = 0;
+  for (let i = 0; i < points.length - 1; i++) s += Math.hypot(points[i + 1].x - points[i].x, points[i + 1].z - points[i].z);
+  return s;
+}
+
+// Samples every `step` ft along every journey and loop, at the centerline
+// and both edges of its corridor: what a test checks for floor beneath.
+export function samples(step = 4) {
+  const out = [];
+  const all = { ...JOURNEYS, ...LOOPS };
+  for (const [name, { points }] of Object.entries(all)) {
+    const pts = LOOPS[name] ? [...points, points[0]] : points;
+    const L = pathLength(pts);
+    for (let d = 0; d <= L; d += step) {
+      const p = along(pts, d);
+      for (const k of [-0.5, 0, 0.5]) {
+        out.push({ name, d, x: p.x - p.dz * p.w * k, z: p.z + p.dx * p.w * k, levels: p.levels });
+      }
+    }
+  }
+  for (const [i, s] of STANDS.entries()) {
+    for (const [kx, kz] of [[0, 0], [-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]]) {
+      out.push({ name: `stand ${i}`, d: 0, x: s.x + kx * s.w, z: s.z + kz * s.w, levels: [s.level, s.level] });
+    }
+  }
+  return out;
+}
