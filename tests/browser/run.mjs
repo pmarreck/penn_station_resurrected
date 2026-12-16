@@ -1,4 +1,4 @@
-import { serviceBays, streetStairs, movingStair } from './routes.mjs';
+import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs';
 // Browser checks against the built site, served at the GitHub Pages project
 // subpath: the page loads without errors or missing files, renders every
 // viewpoint, and a visitor can walk the whole first route with the keyboard,
@@ -236,6 +236,7 @@ async function main() {
       }
     });
 
+    await check('route: descend and return at all six open gates, starting at Gate to the trains', () => departures(page, walkRoute));
     await check('route: climb to both side streets and walk back down', () => streetStairs(page, walkRoute));
     await check('route: ride from the exit concourse to the private street and reach 33rd Street', () => movingStair(page, walkRoute));
 

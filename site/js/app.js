@@ -12,7 +12,7 @@ import { People } from './world/people.js';
 import { Traffic } from './world/traffic.js';
 import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
-import { LEVEL } from './world/plan.js';
+import { LEVEL, m, WEST_OPENING } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel, StoryFinder } from './ui/placards.js';
 import { PlanMap, levelOf, planTransform, EXIT_LEVEL_BELOW, TRACK_LEVEL_BELOW } from './ui/map.js';
 import { Soundscape } from './audio/soundscape.js';
@@ -244,9 +244,10 @@ function step(dt, render = true) {
   camera.rotation.set(controls.pitch, controls.yaw, 0);
 
   const zone = zoneForFloor(player.floorName) ?? 'street';
-  // The track level's steel can only be seen from below the concourse floor
-  // or near the stair openings at the gates (x 534 to 558 ft).
-  const showTracks = camera.position.y < LEVEL.concourse - 1 || (camera.position.x > 155 && camera.position.x < 178);
+  // Look down either gate row, including the wide west openings.
+  const showTracks = camera.position.y < LEVEL.concourse - 1 ||
+    (camera.position.x > 155 && camera.position.x < 178) ||
+    (camera.position.x > m(WEST_OPENING.x0-55) && camera.position.x < m(WEST_OPENING.x1+10));
   for (const o of station.trackLevel) o.visible = showTracks;
   const stationTime = stationClock(now);
   people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks);

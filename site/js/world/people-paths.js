@@ -3,7 +3,7 @@
 // level the point lies on. Journeys follow the documented public route; the
 // patterns of movement are interpretive (E32). Pure data and geometry, so it
 // can be checked against the walkable floors in a test.
-import { TRACKS } from './plan.js';
+import { TRACKS, departureZ } from './plan.js';
 
 // [x, z, width, level]
 const P = (x, z, w, level) => ({ x, z, w, level });
@@ -16,16 +16,17 @@ const entry = (side) => [
 ];
 
 // The last steps to an open platform: into the concourse between two of the
-// east row's stair wells (x 534 to 558 ft, centered on each platform), across
+// east row's stair wells (x 534 to 558 ft, following the gates), across
 // to the platform's gate on the west gate line (x 655 ft), through it and
 // down the stair west into the opening (Gibbs Fig. 2), then along the
 // platform clear of its column line.
 const toPlatform = (zc) => {
+  const gate = departureZ(zc), aisle = zc + (zc < 0 ? -5 : 5);
   const gap = zc >= 0 ? 18 : -18;
   return [
-    P(515, gap, 8, 'concourse'), P(575, gap, 8, 'concourse'), P(630, zc, 6, 'concourse'),
-    P(650, zc, 3, 'concourse'), P(702, zc, 3, 'platform'), P(712, zc + 4, 3, 'platform'),
-    P(760, zc + 4, 3, 'platform'), P(830, zc + 4, 3, 'platform'),
+    P(515, gap, 8, 'concourse'), P(575, gap, 8, 'concourse'), P(630, gate, 6, 'concourse'),
+    P(650, gate, 3, 'concourse'), P(702, gate, 3, 'platform'), P(712, aisle, 3, 'platform'),
+    P(760, aisle, 3, 'platform'), P(830, aisle, 3, 'platform'),
   ];
 };
 

@@ -132,7 +132,7 @@ export class Kit {
   // A straight flight of stairs between two levels. The flight runs along
   // +x or -x (axis 'x') or along z, from (a, yA) to (b, yB) with treads
   // spanning c0..c1 across. Visible treads and risers, walkable as a slope.
-  stairs(key, axis, a, b, yA, yB, c0, c1, risers, { name = 'stairs', sideKey = null } = {}) {
+  stairs(key, axis, a, b, yA, yB, c0, c1, risers, { name = 'stairs', sideKey = null, nosing = null } = {}) {
     const run = b - a;
     const rise = yB - yA;
     const n = Math.max(1, risers);
@@ -143,6 +143,14 @@ export class Kit {
       const s1 = s0 + tread;
       const top = yA + (i + 1) * step;
       const bottom = Math.min(yA, yB) - 0.25;
+      if (nosing) {
+        const front = (rise > 0 ? s0 : s1) + Math.sign(rise * run) * 0.028;
+        const g = new THREE.PlaneGeometry(c1-c0, 0.055).rotateX(-Math.PI/2);
+        const center = (c0+c1)/2;
+        if (axis === 'x') g.rotateY(Math.PI/2).translate(front,top+0.003,center);
+        else g.translate(center,top+0.003,front);
+        this.add(nosing,g,{shadow:false});
+      }
       if (axis === 'x') this.box(key, s0, bottom, c0, s1, top, c1, { collide: false });
       else this.box(key, c0, bottom, s0, c1, top, s1, { collide: false });
     }

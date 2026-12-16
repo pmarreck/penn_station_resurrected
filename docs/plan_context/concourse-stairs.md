@@ -99,3 +99,18 @@ Compare with `tests/browser/compare.mjs F2-concourse F3-gates` on a built
 site. Use the same camera specifications on the earlier site to isolate the
 geometry change. Day and dusk comparisons use June 21 at 19:00 UTC and
 June 22 at 00:35 UTC respectively, in the 2026 simulation clock.
+
+## Clearance at the gate lines (E50)
+
+The platform pitch is a fit across many stair symbols, not a measured
+offset for every flight. Two stairs centered at ±51 ft would overlap each
+inner roof row. With a 4.2 ft half-width and a roughly 2.3 ft plinth
+half-width, the 3.33 ft center separation is inadequate. Use ±56 ft for the
+affected departure stairs and both corresponding wells, leaving the full
+stair width and the platform and exit axes intact. Railings and the passenger
+routes follow the revised flights. Check all six open gates in both directions.
+
+The west opening in [2016815392](https://www.loc.gov/item/2016815392/)
+shows track level under the low vaults. Away from the central causeway the
+platform lights stop at the edge of the overhead deck. The top and underside
+of each panel now come from the same plan, including the narrow stairwells.

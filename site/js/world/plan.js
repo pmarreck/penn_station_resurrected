@@ -318,3 +318,43 @@ export const MOVING_STAIR = Object.freeze({
   streetHalf: 26, streetEnd: 416, passageSouth: 244, passageNorth: 282,
   steps: 48, speed: 0.42, // horizontal m/s
 });
+
+// E50. With a uniform 51 ft platform pitch the adjacent stairs would run
+// through the bases of the roof columns at ±47.67 ft. Keep the surveyed
+// steel grid and shift both departures on each affected island out 5 ft.
+// Track, train, elevator and arrivals center lines stay where they were.
+export function departureZ(platformZ) {
+  return Math.abs(platformZ) === TRACKS.pitch ? platformZ + Math.sign(platformZ)*5 : platformZ;
+}
+
+// One footprint for the walking surface, its luminous underside and the
+// fixtures fixed to it. Both sides of the slab stop at the same openings.
+export function concourseDeck() {
+  const [east,west] = PLATFORM_STAIR.rows;
+  const edge = CONCOURSE.endZ, end = CONCOURSE.westWall;
+  const westEdge = WEST_OPENING.halfWidth, half = WEST_APPROACH.halfWidth;
+  const panels = [];
+  const add = (x0,z0,x1,z1, name = 'concourse') => panels.push({x0,z0,x1,z1,name});
+  function cut(row, limit, name) {
+    const other = row.top + row.dir * PLATFORM_STAIR.wellLength;
+    const a = Math.min(row.top,other), b = Math.max(row.top,other);
+    const w = PLATFORM_STAIR.halfWidth + 0.6;
+    let start = -limit;
+    for (const z of stairPlatforms(row).map(departureZ)) {
+      if (Math.abs(z) >= limit) continue;
+      add(a,start,b,z-w,name);
+      start = z+w;
+    }
+    add(a,start,b,limit,name);
+    return other;
+  }
+  const eastEnd = cut(east,edge);
+  add(CONCOURSE.eastWallFace,-edge,eastEnd,edge);
+  add(east.top,-edge,west.top,edge);
+  add(west.top,-edge,end,-westEdge);
+  add(west.top,westEdge,end,edge);
+  const causeway = 'concourse, west causeway';
+  const westEnd = cut(west,half,causeway);
+  add(westEnd,-half,end,half,causeway);
+  return panels;
+}

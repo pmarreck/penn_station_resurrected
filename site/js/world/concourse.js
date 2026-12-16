@@ -4,7 +4,7 @@
 // Sources: R1 p. 15; F&O'B pp. 197-201, Plates LXIX-LXX; Gibbs Fig. 2; F2,
 // F3. The steel is in concourse-steel.js.
 import * as THREE from 'three';
-import { m, CONCOURSE as C, LEVEL, PLATFORM_STAIR as PS, WEST_OPENING as WO, WEST_APPROACH as A, TRACKS, stairPlatforms } from './plan.js';
+import { m, CONCOURSE as C, LEVEL, PLATFORM_STAIR as PS, WEST_OPENING as WO, WEST_APPROACH as A, TRACKS, stairPlatforms, departureZ, concourseDeck } from './plan.js';
 import { heightVault, wallWithOpenings } from './shapes.js';
 import * as G from './concourse-geometry.js';
 import { vaultGlass } from './vault-glass.js';
@@ -26,32 +26,11 @@ export function buildConcourse(kit, quality) {
   // floor opens over the tracks from the west gate line to the west wall,
   // the west-row stairs descending into it (WEST_OPENING).
   const [EAST, WEST] = PS.rows;
-  const eastStairs = stairPlatforms(EAST), westStairs = stairPlatforms(WEST);
-  const oA = EAST.top + EAST.dir * PS.wellLength, oB = EAST.top;   // east openings' x range (ft)
-  kit.slab('vaultFloor', m(x0), m(-ze), m(oA), m(ze), y, 0.5, { name: 'concourse' });
-  kit.slab('vaultFloor', m(oB), m(-ze), m(WO.x0), m(ze), y, 0.5, { name: 'concourse' });
-  let zPrev = -ze;
-  for (const zc of eastStairs) {
-    kit.slab('vaultFloor', m(oA), m(zPrev), m(oB), m(zc - PS.halfWidth - 0.6), y, 0.5, { name: 'concourse' });
-    zPrev = zc + PS.halfWidth + 0.6;
+  const eastStairs = stairPlatforms(EAST).map(departureZ), westStairs = stairPlatforms(WEST).map(departureZ);
+  const covered = westStairs.filter(z => Math.abs(z) < A.halfWidth);
+  for (const {x0,z0,x1,z1,name} of concourseDeck()) {
+    kit.slab('vaultFloor', m(x0), m(z0), m(x1), m(z1), y, 0.5, {name});
   }
-  kit.slab('vaultFloor', m(oA), m(zPrev), m(oB), m(ze), y, 0.5, { name: 'concourse' });
-  for (const s of [-1, 1]) {
-    const [a, b] = [s * WO.halfWidth, s * ze].sort((p, q) => p - q);
-    kit.slab('vaultFloor', m(WO.x0), m(a), m(x1), m(b), y, 0.5, { name: 'concourse' });
-  }
-  // The causeway down the central bay (WEST_APPROACH), with the well of the
-  // central platform's west stair, which runs on beneath it.
-  const covered = westStairs.filter((z) => Math.abs(z) < A.halfWidth);
-  const wellEnd = WEST.top + WEST.dir * PS.wellLength;
-  let zw = -A.halfWidth;
-  for (const zc of covered) {
-    const [w0, w1] = [zc - PS.halfWidth - 0.6, zc + PS.halfWidth + 0.6];
-    kit.slab('vaultFloor', m(WO.x0), m(zw), m(x1), m(w0), y, 0.5, { name: 'concourse, west causeway' });
-    kit.slab('vaultFloor', m(wellEnd), m(w0), m(x1), m(w1), y, 0.5, { name: 'concourse, west causeway' });
-    zw = w1;
-  }
-  kit.slab('vaultFloor', m(WO.x0), m(zw), m(x1), m(A.halfWidth), y, 0.5, { name: 'concourse, west causeway' });
 
   // ---- Court walls -----------------------------------------------------
   eastScreen(kit);
@@ -263,13 +242,15 @@ function stairOpening(kit, zc, y, row) {
   const end = row.top + row.dir * PS.wellLength;
   const xa = m(Math.min(row.top, end)), xb = m(Math.max(row.top, end));
   const xg = m(row.top), xe = m(end);
+  // Steel fascia hides the cut edges of the glass courses.
+  for (const zz of [z0,z1]) kit.box('iron',xa, y-m(3), zz-0.04, xb, y, zz+0.04, {collide:false});
+  kit.box('iron',xe-0.04,y-m(3),z0,xe+0.04,y,z1,{collide:false});
   for (const zz of [z0, z1]) {
     kit.box('iron', xa, y + rail - 0.05, zz - 0.04, xb, y + rail + 0.03, zz + 0.04, { collide: false });
     for (let x = xa; x <= xb; x += 0.15) kit.box('iron', x - 0.012, y, zz - 0.012, x + 0.012, y + rail, zz + 0.012, { collide: false });
     kit.walk.addWall(xa, zz, xb, zz, y - 0.5, y + rail, 'stair railing');
   }
-  kit.box('iron', xe - 0.05, y, z0, xe + 0.05, y + rail, z1, { collide: false });
-  kit.walk.addWall(xe, z0, xe, z1, y - 0.5, y + rail, 'stair railing');
+  pipeRail(kit,end,z0/m(1),end,z1/m(1),y);
   // Gate posts and the open gate leaves.
   for (const zz of [z0, z1]) {
     kit.box('iron', xg - 0.08, y, zz - 0.08, xg + 0.08, y + 1.6, zz + 0.08, { collide: false });
@@ -279,7 +260,7 @@ function stairOpening(kit, zc, y, row) {
   // four-sided numeral head at the top showing the departure time and a
   // four-sided card box for the destination below it (E22, E28).
   for (const zz of [z0 - 0.9, z1 + 0.9]) {
-    const px = xg - row.dir * 0.6;
+    const px = xg - row.dir * (zc === 0 ? 0.6 : m(4.5));
     kit.box('iron', px - 0.32, y, zz - 0.32, px + 0.32, y + 0.5, zz + 0.32, { name: 'indicator post' });
     kit.cylinder('iron', px, zz, y + 0.5, y + 3.35, 0.14, 0.11, { segments: 12, collide: false });
     kit.cylinder('iron', px, zz, y + 3.95, y + 4.3, 0.1, 0.1, { segments: 10, collide: false });
@@ -317,7 +298,7 @@ function gateLine(kit, stairs, y, x1) {
     // four-sided numeral head at the top showing the departure time and a
     // four-sided card box for the destination below it (E22, E28).
     for (const zz of [m(z0) - 0.9, m(z1) + 0.9]) {
-      const px = m(G) - 0.6;
+      const px = m(G - 5);
       kit.box('iron', px - 0.32, y, zz - 0.32, px + 0.32, y + 0.5, zz + 0.32, { name: 'indicator post' });
       kit.cylinder('iron', px, zz, y + 0.5, y + 3.35, 0.14, 0.11, { segments: 12, collide: false });
       kit.cylinder('iron', px, zz, y + 3.95, y + 4.3, 0.1, 0.1, { segments: 10, collide: false });

@@ -2,7 +2,7 @@
 // trusses, groin trusses over the three groined bays, the rafter and purlin
 // grid under the glass, and the small latticed arches of the lower roofs.
 // F&O'B pp. 197-201; Plates LXIX-LXX; photographs F2, F3 (E07).
-import { m, CONCOURSE as C, LEVEL } from './plan.js';
+import { m, CONCOURSE as C, LEVEL, TRACKS, WEST_OPENING, WEST_APPROACH, platformCentersZ } from './plan.js';
 import * as G from './concourse-geometry.js';
 import { BarSet, latticeColumn, archTruss, groinTruss, glazingGrid, latticeBetween } from './ironwork.js';
 
@@ -144,6 +144,19 @@ export function buildConcourseSteel(kit, quality) {
     }
   }
 
+  // The freestanding posts in 2016815392 run up from the platforms to
+  // the low roof. Keep the stair lanes clear on both sides of the axis.
+  for (const zc of platformCentersZ()) {
+    if (Math.abs(zc) <= WEST_APPROACH.halfWidth || Math.abs(zc) >= WEST_OPENING.halfWidth) continue;
+    const z = m(zc-Math.sign(zc)*8.5);
+    const beam = y + m(C.lowerRoofTop) - 1.8;
+    kit.box('iron',G.XW,beam,z-0.21,m(C.westWall),beam+1.8,z+0.21,{collide:false});
+    for (const x of C.lowerRoofX.map(m)) {
+      kit.box('ironLight',x-0.40,LEVEL.platform,z-0.40,x+0.40,LEVEL.platform+1.2,z+0.40,{collide:false});
+      latticeColumn(steel,x,z,LEVEL.platform+1.2,beam,m(2),{spacing:fine?1.55:2.4,angle:0.10});
+      kit.walk.addBox(x-0.40,z-0.40,x+0.40,z+0.40,LEVEL.platform,beam,'west roof support');
+    }
+  }
   kit.object(steel.build());
   kit.object(grid.build());
   kit.stats.steelBars = steel.count + grid.count;

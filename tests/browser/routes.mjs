@@ -55,3 +55,23 @@ export async function movingStair(page, walkRoute) {
   const outside = await walkRoute(page, [ft(407.3,362),ft(420,362),ft(420,287)]);
   assert.equal(outside.s.floor, 'West 33rd Street sidewalk');
 }
+
+// Step through both rows of gates, beyond the landing and onto the
+// platform. Return up the same flight to detect one-way obstructions.
+export async function departures(page, walkRoute) {
+  for (const [gate,dir] of [[558,-1],[655,1]]) for (const [number,z] of [[6,0],[5,-56],[7,56]]) {
+    const point = distance => ft(gate + dir*distance,z);
+    if (number === 6 && dir === -1) {
+      const start = await page.eval("__penn.view('gate')");
+      assert.equal(start.floor,'concourse');
+      assert.ok(Math.abs(start.z) < 0.1 && Math.cos(start.yaw) < 0.01 && Math.sin(start.yaw)>0.99);
+    } else {
+      await page.eval(`__penn.visit(${gate-dir*12},${z},'concourse')`);
+    }
+    const trip = await walkRoute(page,[point(51)]);
+    assert.ok(trip.floors.has('stair to platform '+number) && trip.floors.has('stair landing'));
+    assert.equal(trip.s.floor,'platform '+number);
+    const back = await walkRoute(page,[point(-9)]);
+    assert.equal(back.s.floor,'concourse');
+  }
+}

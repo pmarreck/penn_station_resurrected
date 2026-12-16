@@ -2,7 +2,7 @@
 // tracks and the columns that carry the building, the exit concourse bridge
 // overhead and trains serving the three open platforms. Sources: R1 pp. 16-17;
 // Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
-import { m, LEVEL, MOVING_STAIR as M, TRACKS, PLATFORM_STAIR as PS, WEST_OPENING as WO, platformCentersZ, stairPlatforms, CONCOURSE as C, EXIT_CONCOURSE as EC } from './plan.js';
+import { m, LEVEL, MOVING_STAIR as M, TRACKS, PLATFORM_STAIR as PS, departureZ, concourseDeck, platformCentersZ, stairPlatforms, CONCOURSE as C, EXIT_CONCOURSE as EC } from './plan.js';
 import { BarSet } from './ironwork.js';
 import { Trains } from './trains.js';
 import { buildExitConcourse } from './exitconcourse.js';
@@ -25,15 +25,21 @@ export function buildTracks(kit, quality) {
   // glass that glows with daylight (2016815393).
   const ceiling = yC - m(3);
   const zA = m(centers[0] - 40), zB = m(centers[centers.length - 1] + 40);
-  for (const [xa, xb, key] of [[x0, C.eastWallFace, 'concrete'], [C.eastWallFace, WO.x0, 'vaultUnderside'], [C.westWall, x1, 'concrete']]) {
-    if (xb > xa) kit.box(key, m(xa), ceiling, zA, m(xb), ceiling + m(1.5), zB, { collide: false, shadow: false });
+  const deck = concourseDeck();
+  const overhead = (x,z) => x < C.eastWallFace || x >= C.westWall || Math.abs(z) > C.endZ ||
+    deck.some(p => x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1);
+  for (const [xa,xb] of [[x0,C.eastWallFace],[C.westWall,x1]]) {
+    kit.box('concrete', m(xa), ceiling, zA, m(xb), ceiling + m(1.5), zB, { collide:false, shadow:false });
   }
-  // Over the west opening the track level is open to the concourse's low
-  // vaults; beyond the opening's ends the vault-light floor goes on.
-  for (const s of [-1, 1]) {
-    const [a, b] = [m(s * WO.halfWidth), s > 0 ? zB : zA].sort((p, q) => p - q);
-    kit.box('vaultUnderside', m(WO.x0), ceiling, a, m(WO.x1), ceiling + m(1.5), b, { collide: false, shadow: false });
+  for (const p of deck) {
+    kit.box('vaultUnderside', m(p.x0), ceiling, m(p.z0), m(p.x1), yC-0.5, m(p.z1), { collide:false, shadow:false });
   }
+  for (const [a,b] of [[zA,m(-C.endZ)],[m(C.endZ),zB]]) {
+    kit.box('vaultUnderside', m(C.eastWallFace), ceiling, a, m(C.westWall), ceiling+m(1.5), b, { collide:false, shadow:false });
+  }
+  // Continuous roadbed between the pairs of tracks. Otherwise a strip
+  // of sky appears down the middle of the open west bays.
+  kit.box('ballast', m(x0), yR-m(1.6), zA, m(x1), yR-m(0.75), zB, { collide:false, shadow:false });
   buildExitConcourse(kit, centers, WALKABLE_PLATFORMS.map((k) => centers[k + (centers.length - 1) / 2]), yP);
 
   // Ends of the modeled track level fade into dark tunnel mouths.
@@ -62,7 +68,6 @@ export function buildTracks(kit, quality) {
     for (const s of [-1, 1]) {
       const tz = zc + s * (half + TRACKS.edgeToTrack);
       const gauge = m(4 + 8.5 / 12) / 2;
-      kit.box('ballast', m(x0), yR - m(1.6), m(tz - 5), m(x1), yR - m(0.75), m(tz + 5), { collide: false });
       for (const g of [-gauge, gauge]) rails.add(v(m(x0), yR - 0.08, m(tz) + g), v(m(x1), yR - 0.08, m(tz) + g), 0.07, 0.15);
       const tieStep = quality === 'low' ? m(4) : m(2);
       for (let x = m(x0); x < m(x1); x += tieStep) ties.add(v(x, yR - m(0.6), m(tz) - 1.3), v(x, yR - m(0.6), m(tz) + 1.3), 0.22, 0.16);
@@ -70,6 +75,7 @@ export function buildTracks(kit, quality) {
     const underPassage = x => zc > M.passageSouth && x >= M.axis-13 && x <= EC.x0;
     // Columns along the platform center line carrying the floors above.
     for (let x = 360; x < x1; x += 27.67) {
+      if (!overhead(x,zc)) continue;
       if (PS.rows.some((r) => stairPlatforms(r).includes(zc) && Math.abs(x - (r.top + r.dir * PS.run / 2)) < PS.run / 2 + 4)) continue;
       // Nor through the exit concourse's stairs and elevator (Fig. 3).
       if (x > EC.elevator.x0 - 1 && x < EC.elevator.x1 + 1) continue;
@@ -85,12 +91,13 @@ export function buildTracks(kit, quality) {
     // Nernst units about 20 ft apart, as high as the ceiling allows (Gibbs
     // p. 269).
     for (let x = 340; x < x1; x += 20) {
-      if (underPassage(x)) continue;
+      if (underPassage(x) || !overhead(x,zc-0.5) || !overhead(x,zc+0.5)) continue;
+      kit.box('iron', m(x)-0.045, ceiling-0.31, m(zc)-0.045, m(x)+0.045, ceiling, m(zc)+0.045, {collide:false, shadow:false});
       kit.lamps = kit.lamps || [];
       kit.box('lampGlobe', m(x) - 0.15, ceiling - 0.6, m(zc) - 0.15, m(x) + 0.15, ceiling - 0.3, m(zc) + 0.15, { collide: false, shadow: false });
       if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });
     }
-    for (const row of PS.rows) if (stairPlatforms(row).includes(zc)) platformStair(kit, row, zc, k, yC, yP, idx + 1);
+    for (const row of PS.rows) if (stairPlatforms(row).includes(zc)) platformStair(kit, row, departureZ(zc), k, yC, yP, idx + 1);
   });
 
   kit.trains = new Trains(kit);
@@ -116,9 +123,13 @@ function platformStair(kit, row, zc, k, yC, yP, number) {
   const yMid = yC + (yP - yC) * (Math.abs(top - land0) / (PS.run - PS.landingLength));
   const risers = 44;
   const r1 = Math.round(risers * (Math.abs(top - land0) / (PS.run - PS.landingLength)));
-  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${number}`, sideKey: 'iron' });
+  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${number}`, sideKey: 'iron', nosing: 'iron' });
   kit.slab('concrete', m(l0), c0, m(l1), c1, yMid, 0.4, { name: 'stair landing', walk: true });
-  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${number}`, sideKey: 'iron' });
+  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${number}`, sideKey: 'iron', nosing: 'iron' });
+  // Carry the two stair parapets across the intermediate landing.
+  for (const [z,d] of [[c0,-1],[c1,1]]) {
+    kit.box('iron',m(l0),yMid-0.45,z,m(l1),yMid+1,z+d*0.30,{collide:false});
+  }
   kit.walk.addWall(m(l0), c0, m(l1), c0, yMid - 1, yMid + 2, 'landing side');
   kit.walk.addWall(m(l0), c1, m(l1), c1, yMid - 1, yMid + 2, 'landing side');
   if (!WALKABLE_PLATFORMS.includes(k)) {
