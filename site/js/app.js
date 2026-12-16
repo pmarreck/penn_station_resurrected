@@ -5,7 +5,7 @@ import { SimClock, stationClock } from './core/nytime.js';
 import { Controls, intentToWorld } from './ui/controls.js';
 import { Hud } from './ui/hud.js';
 import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
-import { Atmosphere } from './world/atmosphere.js';
+import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
@@ -63,6 +63,9 @@ let placardPanel = null;
 let entered = false;
 let planMap = null;
 let audio = null;
+// Set by every jump (viewpoint, map, test placement) so the light of the new
+// place applies at once instead of adapting from the old one.
+let jumped = true;
 const footsteps = new StepCounter();
 const prefs = { sound: true, people: true };
 let hud = null;
@@ -70,6 +73,7 @@ let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
 
 function placeAt(name) {
+  jumped = true;
   const v = viewpoint(name);
   const f = station.walk.highestFloorAt(v.x, v.z, v.floorY + 0.5);
   player.x = v.x;
@@ -100,6 +104,7 @@ function goTo(x, z, level) {
 }
 
 function standAt(x, z, f) {
+  jumped = true;
   Object.assign(player, { x, z, y: f.y, eyeY: f.y, vx: 0, vz: 0, floorName: f.floor.name });
 }
 
@@ -191,7 +196,8 @@ function step(dt, render = true) {
 
   const zone = zoneForFloor(player.floorName) ?? 'street';
   const now = clock.instant();
-  const sky = atmosphere.update(now, camera.position, zone, dt, station.materials);
+  const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
+  jumped = false;
   station.clocks.update(stationClock(now));
   if (audio) {
     audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationClock(now).secondsOfDay / 3600 });
@@ -332,8 +338,12 @@ Object.assign(api, {
     step(0, render);
     return api.state();
   },
+  // The lighting blend now, and the target for each zone.
+  lighting: () => ({ ...atmosphere.zoneBlend, zones: ZONES }),
   audio: () => (audio ? { state: audio.ctx.state, zone: audio.zone, sound: prefs.sound, people: prefs.people } : null),
   setSound, setPeople,
+  trimExposure: (f) => { atmosphere.trim = f; },
+  setPlacards: (on) => { placardPanel.setEnabled(on); step(0); },
   // Render the whole soundscape offline in a zone and measure it, so tests
   // can hear it without an audio device.
   async soundCheck({ zone = 'waitingRoom', seconds = 2, people = true, weather = 'clear', enabled = true, steps = 0, hour = 9 } = {}) {
@@ -378,6 +388,7 @@ Object.assign(api, {
   // the photograph's field of view, without walking physics.
   matched(spec) {
     const ft = 0.3048;
+    jumped = true;
     player.x = spec.x * ft; player.z = spec.z * ft;
     const f = station.walk.highestFloorAt(player.x, player.z, (spec.floorBelow ?? 1e9) * ft);
     player.y = f ? f.y : 0; player.eyeY = player.y; player.vx = player.vz = 0;

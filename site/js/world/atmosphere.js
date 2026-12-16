@@ -9,16 +9,25 @@ import { solarPosition, directionToModel } from '../core/sun.js';
 
 // How much open sky each kind of space sees, and the eye's adaptation there.
 // Estimates tuned against the archival photographs (E24).
+// Per zone: sky = share of skylight reaching the visitor; exposure = how far
+// the eye opens, calibrated so the matched views of F2, F3 and F1 reach
+// about 48 to 52 percent mean brightness, a little under the prints (51 and
+// 72); sun = share of direct sun (the concourse's wire glass scatters most
+// of it, and F2 and F3 show few hard shadows); fill = the diffuse light
+// that scattering adds; night = the exposure when only lamps light the place,
+// set so lamplit interiors read at about 30 to 35 percent (E24, E29). lamps =
+// lamps burning by day: the platforms, under the concourse, were lamplit
+// at all hours.
 export const ZONES = {
-  street: { sky: 1.0, exposure: 1.0 },
-  colonnade: { sky: 0.7, exposure: 1.1 },
-  arcade: { sky: 0.32, exposure: 1.9 },
-  loggia: { sky: 0.36, exposure: 1.8 },
-  waitingRoom: { sky: 0.42, exposure: 1.75 },
-  subRoom: { sky: 0.3, exposure: 2.0 },
-  concourse: { sky: 0.75, exposure: 1.25 },
-  stairs: { sky: 0.3, exposure: 2.0 },
-  platform: { sky: 0.14, exposure: 2.6 },
+  street: { sky: 1.0, exposure: 1.0, night: 2.2, sun: 1, fill: 1 },
+  colonnade: { sky: 0.7, exposure: 1.3, night: 2.4, sun: 1, fill: 1 },
+  arcade: { sky: 0.32, exposure: 3.8, night: 3.4, sun: 1, fill: 1 },
+  loggia: { sky: 0.36, exposure: 3.8, night: 3.4, sun: 1, fill: 1 },
+  waitingRoom: { sky: 0.42, exposure: 6.2, night: 3.4, sun: 1, fill: 1.15 },
+  subRoom: { sky: 0.3, exposure: 4.0, night: 3.4, sun: 1, fill: 1 },
+  concourse: { sky: 0.75, exposure: 3.2, night: 4.3, sun: 0.15, fill: 1.8 },
+  stairs: { sky: 0.3, exposure: 4.0, night: 4.3, sun: 1, fill: 1, lamps: 0.6 },
+  platform: { sky: 0.14, exposure: 5.0, night: 9.5, sun: 1, fill: 1, lamps: 1 },
 };
 
 export function twilightFactor(elevation) {
@@ -69,7 +78,8 @@ export class Atmosphere {
     }
     this.lamps = [];
     this.zone = ZONES.street;
-    this.zoneBlend = { sky: 1, exposure: 1 };
+    this.zoneBlend = { sky: 1, exposure: 1, night: 2.2, sun: 1, fill: 1, lamps: 0 };
+    this.trim = 1;   // exposure trim for calibration against photographs
     this.dayFactor = 1;
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.fog = new THREE.FogExp2(0xb8b2a6, 0.0016);
@@ -94,7 +104,8 @@ export class Atmosphere {
     this.weather = kind;
   }
 
-  update(instant, viewer, zoneName, dt, materials) {
+  // `snap` skips the eye's adaptation, after a jump to another place.
+  update(instant, viewer, zoneName, dt, materials, snap = false) {
     const sp = solarPosition(instant);
     const d = directionToModel(sp.azimuth, sp.elevation);
     this.sunDir.set(d.x, d.y, d.z).normalize();
@@ -117,35 +128,41 @@ export class Atmosphere {
     const sunUp = Math.max(0, Math.min(1, (sp.elevation + 1) / 8));
     const warm = Math.max(0, Math.min(1, sp.elevation / 25));
     this.sun.color.setRGB(1, 0.72 + 0.26 * warm, 0.5 + 0.42 * warm);
-    this.sun.intensity = 3.2 * sunUp * (1 - overcast * 0.92);
-    this.sun.visible = this.sun.intensity > 0.01;
+    this.sunBase = 3.2 * sunUp * (1 - overcast * 0.92);
     // Follow the visitor so shadows stay sharp nearby.
     this.sun.target.position.copy(viewer);
     this.sun.position.copy(viewer).addScaledVector(this.sunDir, 300);
 
     // Adapt between spaces over a second or so, as eyes do.
     const z = ZONES[zoneName] || ZONES.street;
-    const k = 1 - Math.exp(-dt / 0.9);
+    const k = snap ? 1 : 1 - Math.exp(-dt / 0.9);
     this.zoneBlend.sky += (z.sky - this.zoneBlend.sky) * k;
     this.zoneBlend.exposure += (z.exposure - this.zoneBlend.exposure) * k;
+    this.zoneBlend.sun += (z.sun - this.zoneBlend.sun) * k;
+    this.zoneBlend.fill += (z.fill - this.zoneBlend.fill) * k;
+    this.zoneBlend.night += (z.night - this.zoneBlend.night) * k;
+    this.zoneBlend.lamps += ((z.lamps ?? 0) - this.zoneBlend.lamps) * k;
+    this.sun.intensity = this.sunBase * this.zoneBlend.sun;
+    this.sun.visible = this.sun.intensity > 0.01;
 
     const skyLight = 0.02 + 1.05 * day * (1 - overcast * 0.35);
-    this.hemi.intensity = skyLight * this.zoneBlend.sky * 1.15;
+    this.hemi.intensity = skyLight * this.zoneBlend.sky * 1.15 * this.zoneBlend.fill;
     // Outdoors the fill is blue sky; indoors it is light bounced off warm
     // travertine and granite.
     const w = Math.max(0, Math.min(1, (this.zoneBlend.sky - 0.3) / 0.7));
-    this.hemi.color.setRGB(1.0 - 0.28 * w + 0.1 * overcast * w, 0.9 - 0.1 * w, 0.74 + 0.18 * w);
+    this.hemi.color.setRGB(0.98 - 0.26 * w + 0.1 * overcast * w, 0.93 - 0.13 * w, 0.84 + 0.08 * w);
     this.hemi.groundColor.setRGB(0.55, 0.47, 0.37);
     const night = 1 - day;
-    const lampsOn = night > 0.35 || overcast > 0.8 && day < 0.6;
-    const lampLevel = Math.max(0, Math.min(1, (night - 0.2) / 0.5));
+    const lampsOn = night > 0.35 || overcast > 0.8 && day < 0.6 || this.zoneBlend.lamps > 0.3;
+    const lampLevel = Math.max(this.zoneBlend.lamps, Math.min(1, Math.max(0, (night - 0.2) / 0.5)));
     this.lampFill.intensity = lampLevel * (0.5 + 0.6 * (1 - this.zoneBlend.sky));
 
-    // Exposure: interior adaptation, brighter at night so lamplit rooms read.
-    const nightBoost = 1 + night * 1.2;
+    // Exposure: the eye adapts to daylight in each place by day and to its
+    // lamps by night.
+    const adapt = this.zoneBlend.exposure + (this.zoneBlend.night - this.zoneBlend.exposure) * night;
     // Eyes open up under cloud, as they do at night.
     const cloudBoost = 1 + overcast * 0.9 * day;
-    this.renderer.toneMappingExposure = 0.22 * this.zoneBlend.exposure * nightBoost * cloudBoost;
+    this.renderer.toneMappingExposure = 0.22 * adapt * cloudBoost * this.trim;
 
     // Glass glows with the sky behind it; lamps glow when lit.
     if (materials) {

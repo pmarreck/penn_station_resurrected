@@ -95,6 +95,9 @@ async function main() {
       const names = await page.eval('window.__penn.viewpoints()');
       for (const name of names) {
         await page.eval(`window.__penn.view(${JSON.stringify(name)})`);
+        // A jump takes the new place's light at once, not the old place's.
+        const lit = await page.eval('(() => { const l = window.__penn.lighting(); return [l.sky, l.zones[window.__penn.state().zone].sky]; })()');
+        assert.ok(Math.abs(lit[0] - lit[1]) < 1e-9, `${name}: lit as sky ${lit[0]}, zone wants ${lit[1]}`);
         const file = await page.screenshot(path.join(OUT, `${name}.png`));
         const stat = await fs.stat(file);
         assert.ok(stat.size > 20000, `${name} screenshot is suspiciously small (${stat.size} bytes)`);
