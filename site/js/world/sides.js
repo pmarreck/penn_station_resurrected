@@ -5,9 +5,11 @@
 // onto the court below, with its entrance portico, clock and eagles; more
 // pilastered wall where the court runs on to the cab stand; and west of the
 // court the four-story front to Eighth Avenue. Behind the colonnade the
-// drive descends in an open court from the street's level at the pavilion
-// to the concourse's at the cab stand; over it, from the portico, the
-// bridge leads to the arched doorway at the end of the waiting room.
+// drive descends from the street's level at the pavilion to the waiting
+// room's and runs on beside the room to the cab stand, in a space two
+// stories high under the attic floor, open to the street through the
+// colonnade (Gibbs p. 242); over it, from the portico, the bridge leads to
+// the arched doorway at the end of the waiting room.
 import * as THREE from 'three';
 import { m, FRONT, BUILDING, LEVEL, SIDE_ENTRANCE as S, WAITING_ROOM as W } from './plan.js';
 import { makeFrame } from './frame.js';
@@ -20,11 +22,13 @@ const CONCOURSE_END_WALL = 524;     // x where the concourse's end wall begins (
 const WR_X = [W.centerX - W.halfWidth - 6, W.centerX + W.halfWidth + 6];   // the waiting room's end walls
 
 // The drive's floor height (m) at x (ft): level with the street to the
-// pavilion, falling evenly to the concourse's level at the cab stand.
+// pavilion, falling evenly to the waiting room's level and running on at it
+// beside the room to the cab stand ("a driveway leading down to the
+// waiting-room and on its level", Gibbs p. 242; Fig. 2).
 export function driveHeight(x) {
   if (x <= S.driveStart) return LEVEL.sidewalk;
-  if (x >= S.driveFoot) return LEVEL.concourse;
-  return LEVEL.sidewalk + ((x - S.driveStart) / (S.driveFoot - S.driveStart)) * (LEVEL.concourse - LEVEL.sidewalk);
+  if (x >= S.driveLevel) return LEVEL.waitingRoom;
+  return LEVEL.sidewalk + ((x - S.driveStart) / (S.driveLevel - S.driveStart)) * (LEVEL.waitingRoom - LEVEL.sidewalk);
 }
 
 export function buildSides(kit) {
@@ -98,15 +102,20 @@ function slopedSlab(kit, key, x0, x1, za, zb, heightAt, thickness) {
   kit.add(key, g);
 }
 
-// The open court of the carriage drive between the street's wall and the
-// building, its floor falling toward the cab stand; the drive enters from
-// under the pavilion and goes on into the cab stand at the concourse.
+// The carriage drive between the street's wall and the building, its floor
+// falling to the waiting room's level; the drive enters from under the
+// pavilion and goes on into the cab stand at the concourse.
 function buildCourt(kit, s) {
   const zi = m(s * S.courtInner), zo = out(s, -4.5);
   const [za, zb] = [Math.min(zi, zo), Math.max(zi, zo)];
-  const low = LEVEL.concourse - 0.6;
-  slopedSlab(kit, 'asphalt', S.driveStart, S.driveFoot, za, zb, driveHeight, 0.6);
-  slopedSlab(kit, 'asphalt', S.driveFoot, S.courtEnd, za, zb, driveHeight, 0.6);
+  const low = LEVEL.waitingRoom - 0.6;
+  slopedSlab(kit, 'asphalt', S.driveStart, S.driveLevel, za, zb, driveHeight, 0.6);
+  slopedSlab(kit, 'asphalt', S.driveLevel, S.courtEnd, za, zb, driveHeight, 0.6);
+  // The driveway's ceiling at the attic floor's level (Gibbs p. 242: "the
+  // first two stories are given up to driveway spaces, the ceiling being at
+  // the attic floor level").
+  const [ca, cb] = [Math.min(zi, out(s, -3)), Math.max(zi, out(s, -3))];
+  kit.box('graniteShade', m(S.driveStart), ORDER_TOP - m(2), ca, m(S.courtEnd), ORDER_TOP, cb, { collide: false });
   // The retaining wall under the street's sidewalk.
   kit.box('granite', m(S.driveStart), low, ...pair(zspan(s, -4.5, 0), m(S.courtEnd), 0));
   // The building's walls along the court, where the waiting room's and the

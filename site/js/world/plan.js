@@ -233,7 +233,7 @@ export const SIDE_ENTRANCE = Object.freeze({
   atticHalfWidth: 59.3,
   bridgeHalfWidth: 9.1,                  // the bridge, 18 ft 2 in between its walls (P1)
   courtInner: 163.2,                     // |z| of the court's inner wall (P1; the waiting room's end walls)
-  driveStart: 70,                        // x where the drive leaves the pavilion for the open court
-  driveFoot: 560,                        // x where it reaches the concourse's level, at the cab stand
+  driveStart: 70,                        // x where the drive leaves the pavilion
+  driveLevel: 314,                       // x where it reaches the waiting room's level (Gibbs Fig. 2: the carriage court beside the room)
   courtEnd: 590,
 });
