@@ -3,6 +3,7 @@
 // colors, drawn as a few instanced meshes. They walk the journeys in
 // people-paths.js with the visitor's own collision model, loiter in the
 // halls, or stand waiting; their number follows the hour (E32).
+import { Painted } from './painted.js';
 import * as THREE from 'three';
 import { JOURNEYS, LOOPS, STANDS, along, pathLength } from './people-paths.js';
 import { rng, crowdDensity } from '../audio/acoustics.js';
@@ -20,19 +21,17 @@ const lathe = (profile, segs = 10) => new THREE.LatheGeometry(profile.map(([r, y
 function geometries() {
   const coat = lathe([[0.0, 0.5], [0.2, 0.5], [0.21, 0.75], [0.19, 1.05], [0.2, 1.3], [0.22, 1.42], [0.12, 1.47], [0.06, 1.5]], 10);
   coat.scale(1, 1, 0.72);
-  const arm = new THREE.CylinderGeometry(0.05, 0.06, 0.62, 6);
-  const arms = [-1, 1].map((s) => arm.clone().translate(s * 0.235, 1.12, 0));
-  const man = mergeAll([coat, ...arms]);
+  const sleeve = lathe([[0.042,-0.65],[0.048,-0.51],[0.066,-0.49],[0.061,-0.30],[0.074,-0.07],[0.049,0.036],[0,0.055]], 7);
+  const man = coat;
   const dress = mergeAll([
     lathe([[0.0, 0.02], [0.33, 0.02], [0.28, 0.4], [0.2, 0.85], [0.15, 0.98], [0.17, 1.15], [0.18, 1.3], [0.11, 1.36], [0.05, 1.39]], 12).scale(1, 1, 0.8),
-    ...[-1, 1].map((s) => arm.clone().scale(0.85, 0.9, 0.85).translate(s * 0.2, 1.08, 0)),
   ]);
   const head = new THREE.SphereGeometry(0.1, 8, 6).scale(1, 1.15, 1);
   const derby = mergeAll([new THREE.CylinderGeometry(0.15, 0.15, 0.015, 12), new THREE.SphereGeometry(0.1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.1, 1)]);
   const wide = mergeAll([new THREE.CylinderGeometry(0.24, 0.24, 0.02, 14), new THREE.CylinderGeometry(0.09, 0.11, 0.1, 10).translate(0, 0.05, 0)]);
   const leg = new THREE.CylinderGeometry(0.055, 0.05, 0.85, 6).translate(0, -0.425, 0);
   const shoe = new THREE.BoxGeometry(0.09, 0.07, 0.22).translate(0, -0.85, 0.05);
-  return { man, dress, head, derby, wide, leg: mergeAll([leg, shoe]) };
+  return { man, dress, sleeve, head, derby, wide, leg: mergeAll([leg, shoe]) };
 }
 
 function mergeAll(list) {
@@ -96,20 +95,55 @@ export class People {
       head: inst(g.head, count, mat(0.7)), derby: inst(g.derby, men.length, mat(0.6)), wide: inst(g.wide, women.length, mat(0.8)),
       leg: inst(g.leg, men.length * 2, mat(0.8)),
     };
+    // Small costume details travel with the body. Keep these out of the
+    // shadow pass, where only the silhouette of the coat and hat matters.
+    const accessory = (name, p, n = count) => {
+      const piece = p.mesh(name);
+      const mesh = inst(piece.geometry,n,piece.material);
+      mesh.name = name;
+      mesh.castShadow = false;
+      this.mesh[name] = mesh;
+    };
+    const detail = new Painted();
+    detail.round(0xf3ddbb,[0,-0.109,0],0.097,0.068);
+    detail.box(0xe3d3b5,[0,-0.16,0.089],[0.091,0.106,0.068]);
+    detail.box(0x9b4a36,[0,-0.196,0.125],[0.055,0.153,0.035]);
+    detail.box(0xd1a252,[0,-0.295,0.149],[0.023,0.023,0.015]);
+    detail.round(0x513328,[0,0.035,-0.044],0.094,0.128);
+    detail.round(0xa27744,[0,0.117,0],0.104,0.031);
+    detail.box(0xb98562,[0,-0.01,0.1],[0.028,0.044,0.027]);
+    for(const d of [-1,1]) {
+      detail.box(0x30221b,[d*0.042,0.019,0.092],[0.021,0.013,0.012]);
+      detail.limb(0xeadabc,[d*0.087,-0.12,0.066],[0,-0.183,0.135],0.018);
+    }
+    accessory('collars',detail);
+    const bag = new Painted();
+    bag.box(0x8e522b,[0,-0.235,0],[0.175,0.31,0.48]);
+    for (const d of [-1,1]) {
+      bag.box(0x3f261a,[0,-0.235,d*0.147],[0.185,0.318,0.029]);
+      bag.box(0xc29850,[0,-0.075,d*0.147],[0.1,0.023,0.04]);
+      bag.box(0x35271d,[0,-0.044,d*0.064],[0.028,0.08,0.028]);
+    }
+    bag.box(0x35271d,[0,-0.01,0],[0.029,0.027,0.154]);
+    accessory('valises',bag);
+    const paper=new Painted();
+    paper.box(0xeee2c3,[0,0,0.433],[0.455,0.32,0.013]);
+    paper.box(0x4c4136,[0,0.12,0.443],[0.39,0.025,0.004]);
+    for (let i=0;i<7;i++) paper.box(0x988c74,[0,0.08-i*0.031,0.443],[0.39,0.009,0.004]);
+    accessory('newspapers',paper,nStand);
+    this.mesh.sleeve = inst(g.sleeve, count*2, mat());
+    this.mesh.sleeve.castShadow=false;
     const col = new THREE.Color();
-    men.forEach((a, k) => {
-      a.slot = k;
-      this.mesh.man.setColorAt(k, col.setHex(COATS[Math.floor(this.r() * COATS.length)]));
-      this.mesh.derby.setColorAt(k, col.setHex(HATS[Math.floor(this.r() * HATS.length)]));
-      for (const j of [0, 1]) this.mesh.leg.setColorAt(k * 2 + j, col.setHex(0x1b1a19));
+    men.forEach(a => {
+      a.coat = COATS[Math.floor(this.r() * COATS.length)];
+      a.hat = HATS[Math.floor(this.r() * HATS.length)];
     });
-    women.forEach((a, k) => {
-      a.slot = k;
-      this.mesh.dress.setColorAt(k, col.setHex(DRESSES[Math.floor(this.r() * DRESSES.length)]));
-      this.mesh.wide.setColorAt(k, col.setHex(WOMEN_HATS[Math.floor(this.r() * WOMEN_HATS.length)]));
+    women.forEach(a => {
+      a.coat = DRESSES[Math.floor(this.r() * DRESSES.length)];
+      a.hat = WOMEN_HATS[Math.floor(this.r() * WOMEN_HATS.length)];
     });
-    this.agents.forEach((a) => this.mesh.head.setColorAt(a.i, col.setHex(SKIN[Math.floor(this.r() * SKIN.length)])));
-    for (const m of Object.values(this.mesh)) m.instanceColor.needsUpdate = true;
+    for (const a of this.agents) a.skin = SKIN[Math.floor(this.r()*SKIN.length)];
+    this.color = col;
     for (const a of this.agents) this._place(a);
     this._m = new THREE.Matrix4();
     this._q = new THREE.Quaternion();
@@ -184,40 +218,42 @@ export class People {
 
   _draw(showTracks) {
     const { _m: m, _q: q, _e: e, _v: v, _s: s } = this;
-    const hide = () => m.makeScale(0, 0, 0);
+    // Pack only active passengers. A hidden instance scaled to zero would
+    // still submit every triangle, even on a nearly empty night shift.
+    for (const mesh of Object.values(this.mesh)) mesh.count = 0;
     for (const a of this.agents) {
-      const gone = a.hidden || (!showTracks && a.y < this.levels.concourse - 2);
+      if (a.hidden || (!showTracks && a.y < this.levels.concourse - 2)) continue;
       const h = a.height;
-      const swing = Math.sin(a.stride * 4.4 + a.phase) * (a.kind === 'stand' ? 0 : 0.42);
-      const bob = Math.abs(Math.cos(a.stride * 4.4 + a.phase)) * 0.025;
-      const set = (mesh, k, dy, rotX = 0) => {
-        if (gone) hide();
-        else {
-          q.setFromEuler(e.set(rotX, a.heading, 0, 'YXZ'));
-          m.compose(v.set(a.x, a.y + dy * h + bob, a.z), q, s.set(h, h, h));
-        }
-        mesh.setMatrixAt(k, m);
+      const standing = a.kind === 'stand';
+      const swing = standing ? 0 : Math.sin(a.stride * 4.4 + a.phase) * 0.42;
+      const bob = standing ? 0 : Math.abs(Math.cos(a.stride * 4.4 + a.phase)) * 0.025;
+      const put = (name, dy, color, side = 0, angle = 0) => {
+        const mesh = this.mesh[name];
+        q.setFromEuler(e.set(angle, a.heading, 0, 'YXZ'));
+        v.set(a.x + side*h*Math.cos(a.heading), a.y + dy*h + bob, a.z - side*h*Math.sin(a.heading));
+        m.compose(v, q, s.set(h,h,h));
+        if (color !== null) mesh.setColorAt(mesh.count, this.color.setHex(color));
+        mesh.setMatrixAt(mesh.count++, m);
       };
-      if (a.woman) {
-        set(this.mesh.dress, a.slot, 0);
-        set(this.mesh.wide, a.slot, 1.58);
-        set(this.mesh.head, a.i, 1.47);
-      } else {
-        set(this.mesh.man, a.slot, 0);
-        set(this.mesh.derby, a.slot, 1.67);
-        set(this.mesh.head, a.i, 1.58);
-        for (const j of [0, 1]) {
-          const side = j ? 0.09 : -0.09;
-          if (gone) hide();
-          else {
-            q.setFromEuler(e.set(j ? swing : -swing, a.heading, 0, 'YXZ'));
-            v.set(side, 0, 0).applyAxisAngle(THREE.Object3D.DEFAULT_UP, a.heading);
-            m.compose(v.set(a.x + v.x * h, a.y + 0.88 * h + bob, a.z + v.z * h), q, s.set(h, h, h));
-          }
-          this.mesh.leg.setMatrixAt(a.slot * 2 + j, m);
-        }
+      const head = a.woman ? 1.47 : 1.58;
+      put(a.woman ? 'dress' : 'man',0,a.coat);
+      put(a.woman ? 'wide' : 'derby',head+0.099,a.hat);
+      put('head',head,a.skin);
+      put('collars',head,null);
+      const reading = standing && a.i % 2 === 0;
+      const carrying = !standing && a.i % 3 === 1;
+      const shoulder = head-0.19;
+      for (const d of [-1,1]) {
+        const loaded = carrying && d === 1;
+        if (!a.woman) put('leg',0.88,0x1b1a19,d*0.09,d*swing);
+        put('sleeve',shoulder,a.coat,d*(a.woman ? 0.205 : 0.234),reading ? -0.83 : loaded ? 0 : -d*swing*0.81);
       }
+      if (carrying) put('valises',shoulder-0.63,null,0.278);
+      if (reading) put('newspapers',shoulder-0.39,null);
     }
-    for (const mesh of Object.values(this.mesh)) mesh.instanceMatrix.needsUpdate = true;
+    for (const mesh of Object.values(this.mesh)) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
   }
 }

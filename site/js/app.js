@@ -236,6 +236,8 @@ function step(dt, render = true) {
   const showTracks = camera.position.y < LEVEL.concourse - 1 || (camera.position.x > 155 && camera.position.x < 178);
   for (const o of station.trackLevel) o.visible = showTracks;
   people.update(dt, player, stationClock(now).secondsOfDay / 3600, showTracks);
+  station.shine.occupants.visible = prefs.people;
+  station.shine.brush.rotation.y = reducedMotion ? 0 : 0.24 * Math.sin(now.getTime() * 0.021);
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
   station.clocks.update(stationClock(now));

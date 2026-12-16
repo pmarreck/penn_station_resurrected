@@ -12,7 +12,7 @@ stand under the glass and steel of the concourse.
 ## What is modeled
 
 - The Seventh and Eighth Avenue entrances, side streets, bridges, carriage drives and cab stands.
-- The vestibule and the shopping arcade, the loggia and the grand stairway.
+- The vestibule, furnished arcade windows, [shoe stand](https://pmarreck.github.io/penn_station_resurrected/?view=shoeshine), loggia and grand stairway. Shop names and merchandise are imagined.
 - The general waiting room with its Corinthian columns, coffered vault and
   lunette windows, the two sub-waiting rooms and the passage west.
 - The concourse: the three east–west glass barrels crossed by the north–south

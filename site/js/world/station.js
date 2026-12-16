@@ -19,6 +19,7 @@ export const VIEWPOINTS = {
   street: { label: 'Seventh Avenue', x: -88, z: -250, eye: 5.3, heading: 52, pitch: 5, level: 'sidewalk' },
   entrance: { label: 'Main entrance', x: 6, z: 0, eye: 5.3, heading: 0, pitch: 4, level: 'arcade' },
   arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
+  shoeshine: { label: "Shoe shine", x: 87, z: -8, eye: 5.3, heading: 270, pitch: -8, level: "arcade" },
   loggia: { label: 'Head of the grand stairway', x: 312, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
   waitingRoom: { label: 'General waiting room', x: 432, z: -96, eye: 5.3, heading: 92, pitch: 14, level: 'waitingRoom' },
   stairView: { label: 'Waiting room, toward the stair', x: 455, z: 0, eye: 5.3, heading: 180, pitch: 10, level: 'waitingRoom' },
@@ -28,7 +29,7 @@ export const VIEWPOINTS = {
   platform: { label: 'Platform', x: 470, z: 2, eye: 5.3, heading: 0, pitch: 2, level: 'platform' },
 };
 
-export const DESTINATIONS = ['street', 'arcade', 'loggia', 'waitingRoom', 'concourse', 'gate', 'platform'];
+export const DESTINATIONS = ['street', 'arcade', 'shoeshine', 'loggia', 'waitingRoom', 'concourse', 'gate', 'platform'];
 
 // Zone (lighting) for a floor name.
 export function zoneForFloor(name = '') {
@@ -81,7 +82,7 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
   group.add(kit.indicators.build());
   const trackLevel = [];
   group.traverse((o) => { if (o.userData.level === 'tracks') trackLevel.push(o); });
-  return { group, walk, materials, trackLevel, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
+  return { group, walk, materials, trackLevel, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.

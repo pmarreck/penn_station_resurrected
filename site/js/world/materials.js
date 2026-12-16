@@ -91,7 +91,7 @@ export function makeMaterials(quality = 'medium') {
     carRoof: std({ color: 0x2c2826, roughness: 0.8 }, 1),
     // Exterior windows with a dim interior behind: dark, faintly reflective.
     facadeGlass: std({ color: 0x1c1f22, roughness: 0.12, metalness: 0.6 }, 1),
-    shopGlass: new THREE.MeshStandardMaterial({ color: 0x9fb0b0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false }),
+    shopGlass: new THREE.MeshStandardMaterial({ color: 0x9fb0b0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.17, depthWrite: false }),
     // Lit rooms seen through glass: shops, restaurants, offices (2016815387
     // shows the arcade shops bright behind their windows).
     shopInterior: std({ color: 0xcbb894, roughness: 0.9, emissive: 0x6a4a28, emissiveIntensity: 0.3 }, 1),

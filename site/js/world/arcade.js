@@ -4,6 +4,8 @@
 // (arcade toward the loggia) and 2016811186 (the stair from the waiting room).
 import * as THREE from 'three';
 import { m, ARCADE, LOGGIA, GRAND_STAIR, LEVEL, FRONT, WAITING_ROOM } from './plan.js';
+import { furnishShops } from './shops.js';
+import { shoeStand } from './shoeshine.js';
 import { heightVault, wallWithOpenings, lathe } from './shapes.js';
 
 const SPRING = ARCADE.springing;      // ft above the arcade floor
@@ -40,6 +42,9 @@ export function buildArcade(kit) {
   kit.slab('stoneFloor', m(ARCADE.x0), m(-hw), m(ARCADE.x1), m(hw), y, 0.3, { name: 'arcade' });
   const bays = Math.round((ARCADE.x1 - ARCADE.x0) / ARCADE.bay);
   const bayCenters = Array.from({ length: bays }, (_, i) => ARCADE.x0 + (i + 0.5) * ARCADE.bay);
+  furnishShops(kit, bayCenters);
+  kit.shine = shoeStand(kit.walk);
+  kit.object(kit.shine.station);
   heightVault(kit, 'coffers', {
     x0: m(ARCADE.x0), x1: m(ARCADE.x1), z0: m(-hw), z1: m(hw), step: 0.5,
     height: (x, z) => {
@@ -65,7 +70,9 @@ export function buildArcade(kit) {
     for (const xc of bayCenters) {
       const a = m(xc - ARCADE.bay / 2 + 2), b = m(xc + ARCADE.bay / 2 - 2);
       const gz = face + s * 0.15;
-      kit.box('darkWood', a, y, gz - 0.12, b, y + 0.7, gz + 0.12, { collide: false });                    // stall riser
+      for (const [l, r] of [[a,m(xc)-0.94],[m(xc)+0.94,b]]) {
+        kit.box('darkWood', l, y, gz - 0.12, r, y + 0.7, gz + 0.12, { collide: false });
+      }
       kit.box('shopGlass', a + 0.08, y + 0.7, gz - 0.02, b - 0.08, yf(13), gz + 0.02, { collide: false, shadow: false });
       kit.box('darkWood', a, yf(13), gz - 0.12, b, yf(15), gz + 0.12, { collide: false });                // transom bar
       kit.box('shopGlass', a + 0.08, yf(15), gz - 0.02, b - 0.08, yf(26), gz + 0.02, { collide: false, shadow: false });
@@ -74,10 +81,10 @@ export function buildArcade(kit) {
         kit.box('darkWood', mx - 0.05, y + 0.7, gz - 0.1, mx + 0.05, yf(26), gz + 0.1, { collide: false });
       }
       // The shop beyond the glass: a lit room volume.
-      kit.box('shopInterior', a, y, face + s * m(ARCADE.shopDepth), b, yf(26), face + s * (m(ARCADE.shopDepth) + 0.2), { collide: false });
-      kit.box('shopInterior', a, y + 0.01, face + s * 0.3, b, y + 0.05, face + s * m(ARCADE.shopDepth), { collide: false });
-      kit.box('shopInterior', a, yf(26.5), face + s * 0.3, b, yf(27.5), face + s * m(ARCADE.shopDepth), { collide: false });
-      for (const xs of [a - 0.15, b]) kit.box('shopInterior', xs, y, face + s * 0.3, xs + 0.15, yf(27.5), face + s * m(ARCADE.shopDepth), { collide: false });
+      kit.box('shopInterior', a, y, face + s * m(ARCADE.shopDepth), b, yf(27.5), face + s * (m(ARCADE.shopDepth) + 0.2), { collide: false });
+      kit.box('shopInterior', a, y - 0.12, face, b, y + 0.02, face + s * m(ARCADE.shopDepth), { collide: false });
+      kit.box('shopInterior', a, yf(26.5), face, b, yf(27.5), face + s * m(ARCADE.shopDepth), { collide: false });
+      for (const xs of [a - 0.15, b]) kit.box('shopInterior', xs, y, face, xs + 0.15, yf(27.5), face + s * m(ARCADE.shopDepth), { collide: false });
       kit.walk.addWall(a, gz, b, gz, y - 1, y + 4, 'shop window');
       // Lunette windows above the cornice (clerestory onto the skylit courts).
       lunetteWindow(kit, s, m(xc), m(zw), yf(SPRING), m(LUNETTE_R));
