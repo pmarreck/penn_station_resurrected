@@ -47,6 +47,15 @@
     <p id="clock-note" class="note"></p>
   </div>
   <div class="menu-row">
+    <span class="label" id="weather-label">Weather</span>
+    <div class="menu-buttons" role="radiogroup" aria-labelledby="weather-label">
+      <button type="button" data-weather="clear" role="radio" aria-checked="true">Clear</button>
+      <button type="button" data-weather="overcast" role="radio" aria-checked="false">Overcast</button>
+      <button type="button" data-weather="rain" role="radio" aria-checked="false">Rain</button>
+      <button type="button" data-weather="snow" role="radio" aria-checked="false">Snow</button>
+    </div>
+  </div>
+  <div class="menu-row">
     <label for="quality">Quality</label>
     <select id="quality">
       <option value="low">Low (phones)</option>

@@ -143,7 +143,9 @@ export class Atmosphere {
 
     // Exposure: interior adaptation, brighter at night so lamplit rooms read.
     const nightBoost = 1 + night * 1.2;
-    this.renderer.toneMappingExposure = 0.22 * this.zoneBlend.exposure * nightBoost;
+    // Eyes open up under cloud, as they do at night.
+    const cloudBoost = 1 + overcast * 0.9 * day;
+    this.renderer.toneMappingExposure = 0.22 * this.zoneBlend.exposure * nightBoost * cloudBoost;
 
     // Glass glows with the sky behind it; lamps glow when lit.
     if (materials) {

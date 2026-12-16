@@ -11,7 +11,7 @@ function fmt12(h, m) {
 }
 
 export class Hud {
-  constructor({ clock, onTeleport, onQuality, destinations, quality, buildInfo, aboutHtml }) {
+  constructor({ clock, onTeleport, onQuality, onWeather, destinations, quality, buildInfo, aboutHtml }) {
     this.clock = clock;
     this.onTeleport = onTeleport;
     this.hidden = false;
@@ -38,6 +38,13 @@ export class Hud {
       this.clock.setNewYorkMinutes(Number(this.slider.value));
       if (this.paused) this.pausedAt = this.clock.instant().getTime();
     });
+    this.weatherButtons = [...document.querySelectorAll('[data-weather]')];
+    for (const b of this.weatherButtons) {
+      b.addEventListener('click', () => {
+        onWeather(b.dataset.weather);
+        this.showWeather(b.dataset.weather);
+      });
+    }
     const q = $('quality');
     q.value = quality;
     q.addEventListener('change', () => onQuality(q.value));
@@ -63,6 +70,10 @@ export class Hud {
 
   show() {
     this.menuButton.hidden = false;
+  }
+
+  showWeather(kind) {
+    for (const b of this.weatherButtons) b.setAttribute('aria-checked', String(b.dataset.weather === kind));
   }
 
   setPaused(p) {

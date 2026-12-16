@@ -6,6 +6,7 @@ import { Controls, intentToWorld } from './ui/controls.js';
 import { Hud } from './ui/hud.js';
 import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
 import { Atmosphere } from './world/atmosphere.js';
+import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { ABOUT_HTML } from './about.js';
 
 const params = new URLSearchParams(location.search);
@@ -51,6 +52,7 @@ if (params.get('t')) {
 
 let station = null;
 let atmosphere = null;
+let weather = null;
 let hud = null;
 let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
@@ -65,6 +67,13 @@ function placeAt(name) {
   player.vx = player.vz = 0;
   player.floorName = f ? f.floor.name : '';
   controls.setLook(v.yaw, v.pitch);
+}
+
+function setWeather(kind) {
+  weather.set(kind);
+  atmosphere.setWeather(kind);
+  hud.showWeather(kind);
+  api.weather = kind;
 }
 
 function resize() {
@@ -105,6 +114,7 @@ function step(dt, render = true) {
   const now = clock.instant();
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials);
   station.clocks.update(stationClock(now));
+  weather.update(now.getTime() / 1000 % 3600, camera.position);
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
   hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
   if (render) {
@@ -130,6 +140,7 @@ async function start() {
   scene.add(station.group);
   atmosphere = new Atmosphere(scene, renderer, { quality: QUALITY });
   atmosphere.setLamps(station.lamps);
+  weather = new Weather(scene, station.materials, { quality: QUALITY });
   controls = new Controls(renderer.domElement, {
     onToggleMenu: () => hud.toggleMenu(),
     onToggleMap: () => {},
@@ -142,6 +153,7 @@ async function start() {
     buildInfo: buildInfo ? `Build ${buildInfo.revision}` : '',
     aboutHtml: ABOUT_HTML,
     onTeleport: (name) => placeAt(name),
+    onWeather: (kind) => setWeather(kind),
     onQuality: (q) => {
       try { localStorage.setItem('penn.quality', q); } catch { /* private mode */ }
       const u = new URL(location.href);
@@ -150,6 +162,7 @@ async function start() {
     },
   });
   if (TEST) hud.setPaused(true);
+  setWeather(WEATHER_KINDS.includes(params.get('weather')) ? params.get('weather') : 'clear');
   const startView = VIEWPOINTS[params.get('view')] ? params.get('view') : 'street';
   placeAt(startView);
   step(0);
@@ -199,6 +212,7 @@ Object.assign(api, {
     step(0);
   },
   viewpoints: () => Object.keys(VIEWPOINTS),
+  setWeather(kind) { setWeather(kind); step(0); },
   render() { step(0); },
   // Matched-camera comparisons: place the eye exactly (feet, degrees) with
   // the photograph's field of view, without walking physics.

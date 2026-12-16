@@ -41,7 +41,7 @@ async function main() {
     page = await chrome.newPage();
     await page.init();
     // A fixed summer afternoon so screenshots are comparable between runs.
-    const query = '?test&quality=' + (process.env.PENN_QUALITY || 'medium') + '&t=' + (process.env.PENN_TIME || '2026-06-21T20:00:00Z') + '&view=street';
+    const query = '?test&quality=' + (process.env.PENN_QUALITY || 'medium') + '&t=' + (process.env.PENN_TIME || '2026-06-21T20:00:00Z') + '&view=street' + (process.env.PENN_WEATHER ? '&weather=' + process.env.PENN_WEATHER : '');
     await page.goto(server.url + query);
 
     await check('page builds the station without errors', async () => {
@@ -158,6 +158,18 @@ async function main() {
       assert.ok(Math.abs(d.yaw - c.yaw) > 0.1, `touch look changed yaw by ${d.yaw - c.yaw}`);
       assert.ok(d.pitch > c.pitch, 'dragging upward looks up');
       await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    });
+
+    await check('weather: every kind renders on the street and under the glass', async () => {
+      for (const kind of ['overcast', 'rain', 'snow', 'clear']) {
+        await page.eval(`window.__penn.setWeather('${kind}')`);
+        assert.equal(await page.eval('window.__penn.weather'), kind);
+        for (const v of ['street', 'concourse']) {
+          await page.eval(`window.__penn.view('${v}')`);
+          await page.screenshot(path.join(OUT, `weather-${kind}-${v}.png`));
+        }
+      }
+      assert.deepEqual(await page.eval('window.__penn.errors'), []);
     });
 
     await check('no errors after walking', async () => {
