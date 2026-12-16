@@ -218,12 +218,14 @@ export function coffers(size = 512) {
       const rosette = oct < 0.07 ? 1 : 0;
       const step = Math.floor(depth * 3) / 3;
       height[(y) * size + x] = step + rosette * 0.6;
-      const k = (0.78 + step * 0.22 + rosette * 0.1) * (0.95 + (n(x / size, y / size) - 0.5) * 0.1);
+      // Pale throughout (F1): the recesses read by their shading, so the
+      // coffer floors are only a little darker than the ribs.
+      const k = (0.91 + step * 0.09 + rosette * 0.06) * (0.96 + (n(x / size, y / size) - 0.5) * 0.08);
       const i = (y * size + x) * 4;
-      d[i] = 202 * k; d[i + 1] = 188 * k; d[i + 2] = 160 * k; d[i + 3] = 255;
+      d[i] = 206 * k; d[i + 1] = 194 * k; d[i + 2] = 170 * k; d[i + 3] = 255;
     }
   });
-  return { map, normalMap: normalFromHeight(height, size, 6) };
+  return { map, normalMap: normalFromHeight(height, size, 9) };
 }
 
 export function concrete(size = 256) {
