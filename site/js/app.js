@@ -76,6 +76,7 @@ window.addEventListener('resize', resize);
 
 let last = performance.now();
 let running = false;
+let eyeHeight = WALKER.eyeHeight;
 
 function step(dt, render = true) {
   hud.tickClock();
@@ -97,7 +98,7 @@ function step(dt, render = true) {
   // The eye follows stairs smoothly rather than step by step.
   player.eyeY += (player.y - player.eyeY) * (1 - Math.exp(-dt / 0.12));
   const bob = reducedMotion ? 0 : Math.sin(player.bob) * 0.012;
-  camera.position.set(player.x, player.eyeY + WALKER.eyeHeight + bob, player.z);
+  camera.position.set(player.x, player.eyeY + eyeHeight + bob, player.z);
   camera.rotation.set(controls.pitch, controls.yaw, 0);
 
   const zone = zoneForFloor(player.floorName);
@@ -196,6 +197,23 @@ Object.assign(api, {
   },
   viewpoints: () => Object.keys(VIEWPOINTS),
   render() { step(0); },
+  // Matched-camera comparisons: place the eye exactly (feet, degrees) with
+  // the photograph's field of view, without walking physics.
+  matched(spec) {
+    const ft = 0.3048;
+    player.x = spec.x * ft; player.z = spec.z * ft;
+    const f = station.walk.highestFloorAt(player.x, player.z, (spec.floorBelow ?? 1e9) * ft);
+    player.y = f ? f.y : 0; player.eyeY = player.y; player.vx = player.vz = 0;
+    player.floorName = f ? f.floor.name : '';
+    camera.fov = spec.fov ?? 70;
+    camera.updateProjectionMatrix();
+    eyeHeight = (spec.eye ?? 5.3) * ft;
+    const h = (spec.heading * Math.PI) / 180;
+    controls.setLook(Math.atan2(-Math.cos(h), -Math.sin(h)), (spec.pitch * Math.PI) / 180);
+    step(0);
+    eyeHeight = WALKER.eyeHeight;
+    return api.state();
+  },
 });
 
 start().catch((e) => {

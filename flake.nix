@@ -63,7 +63,7 @@
           # Node and headless Chromium for ./test and ./run.
           test-tools = pkgs.buildEnv {
             name = "penn-station-test-tools";
-            paths = [ pkgs.nodejs_24 ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.chromium ];
+            paths = [ pkgs.nodejs_24 pkgs.imagemagick ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.chromium ];
           };
         });
 
