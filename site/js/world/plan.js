@@ -178,13 +178,18 @@ export function concourseBays() {
   return [[z[0], z[1]], [z[1], z[2]], [z[2], z[3]]];
 }
 
-// Track level. Eleven platforms (R1 p. 17) on a 37.5 ft pitch measured from
-// the stair positions on the waiting-room level plan (Gibbs Fig. 2); platform
-// edge 5 ft 3 in from track center (Gibbs p. 261).
+// Track level. Eleven platforms (R1 p. 17), the central one on the building's
+// axis, on a 51 ft pitch: the platform stairs on Gibbs Figs. 2 and 3 (full-
+// resolution scans) are 113.7 and 115.2 px apart, and the drawings' north-
+// south scale is 2.22 px/ft, from the general waiting room's clear length of
+// 314 ft 4 in (R1 p. 12) between its end walls on Fig. 2. The outer platforms
+// lie under 31st and 33rd Streets. Platform edge 5 ft 3 in from track center
+// (Gibbs p. 261); the width assumes 13 ft between the two tracks between
+// platforms (E15).
 export const TRACKS = Object.freeze({
-  pitch: 37.5,
+  pitch: 51,
   count: 11,
-  platformWidth: 16,                     // estimated (E15)
+  platformWidth: 27.5,                   // 51 - 2 x 5.25 - 13, estimated (E15)
   edgeToTrack: 5.25,
   x0: 250,
   x1: 900,
@@ -233,11 +238,11 @@ export const WEST_OPENING = Object.freeze({
 // street level leads to the Eighth Avenue entrance. The hall's height is
 // estimated.
 export const WEST_APPROACH = Object.freeze({
-  halfWidth: 18,                         // the causeway, between its railings
+  halfWidth: 24,                         // the causeway, between its railings
   sideFlights: [686.7, 712.1],
-  sideFlightZ: [6.6, 17.7],              // |z| of each side flight
+  sideFlightZ: [10, 23.7],               // |z| of each side flight
   topFlight: [718.3, 728.4],             // the landing lies between the flights
-  doors: Object.freeze([[-17, -9], [-7, 7], [9, 17]]),   // z, through the west wall (piers estimated)
+  doors: Object.freeze([[-23, -11.5], [-9.5, 9.5], [11.5, 23]]),   // z, through the west wall
   doorHeight: 12,
   hallFloor: 0.51,                       // m: the entrance portico's floor (eighth.js)
   hallHeight: 26,
@@ -247,7 +252,7 @@ export const WEST_APPROACH = Object.freeze({
 // main concourse, for arriving passengers. Its place is Gibbs Fig. 3 (plan at
 // exit concourse level, p. 244) registered to Fig. 2 by the two drawings'
 // frames, which are at one scale 52 scan rows apart: x 574.6 to 635.8 ft. On
-// each platform's center line a stair about 6 ft wide rises to it from
+// each platform's center line a stair about 8 ft wide rises to it from
 // either side and an elevator stands between them in the concourse (Fig. 3;
 // R1 p. 15 "two stairways and one elevator from each platform"; Gibbs p. 242
 // "stairways at either side from each platform").
@@ -255,8 +260,8 @@ export const EXIT_CONCOURSE = Object.freeze({
   x0: 575,
   x1: 635,
   stairRun: 22,                          // ft; drawn about 24
-  stairHalfWidth: 3,
-  elevator: Object.freeze({ x0: 599.5, x1: 610, halfWidth: 2.8 }),
+  stairHalfWidth: 4.2,                   // drawn about 8 ft 4 in wide
+  elevator: Object.freeze({ x0: 599.5, x1: 610, halfWidth: 3.8 }),
 });
 
 // The platforms (their centers, ft) whose stairs in a row rise into the

@@ -4,7 +4,7 @@
 // Sources: R1 p. 15; F&O'B pp. 197-201, Plates LXIX-LXX; Gibbs Fig. 2; F2,
 // F3. The steel is in concourse-steel.js.
 import * as THREE from 'three';
-import { m, CONCOURSE as C, LEVEL, PASSAGE, PLATFORM_STAIR as PS, WEST_OPENING as WO, WEST_APPROACH as A, stairPlatforms } from './plan.js';
+import { m, CONCOURSE as C, LEVEL, PASSAGE, PLATFORM_STAIR as PS, WEST_OPENING as WO, WEST_APPROACH as A, TRACKS, stairPlatforms } from './plan.js';
 import { heightVault, wallWithOpenings } from './shapes.js';
 import * as G from './concourse-geometry.js';
 import { buildConcourseSteel } from './concourse-steel.js';
@@ -354,7 +354,7 @@ function stairOpening(kit, zc, y, row) {
     kit.cylinder('iron', px, zz, y + 3.95, y + 4.3, 0.1, 0.1, { segments: 10, collide: false });
     kit.box('iron', px - 0.42, y + 4.85, zz - 0.42, px + 0.42, y + 4.95, zz + 0.42, { collide: false });
     kit.cylinder('iron', px, zz, y + 4.95, y + m(16), 0.08, 0.02, { segments: 8, collide: false });
-    kit.indicators.add(px, y, zz, Math.round(zc / 37.5) + 5);
+    kit.indicators.add(px, y, zz, Math.round(zc / TRACKS.pitch) + (TRACKS.count - 1) / 2);
   }
 }
 
@@ -392,7 +392,7 @@ function gateLine(kit, stairs, y, x1) {
       kit.cylinder('iron', px, zz, y + 3.95, y + 4.3, 0.1, 0.1, { segments: 10, collide: false });
       kit.box('iron', px - 0.42, y + 4.85, zz - 0.42, px + 0.42, y + 4.95, zz + 0.42, { collide: false });
       kit.cylinder('iron', px, zz, y + 4.95, y + m(16), 0.08, 0.02, { segments: 8, collide: false });
-      kit.indicators.add(px, y, zz, Math.round(zc / 37.5) + 5);
+      kit.indicators.add(px, y, zz, Math.round(zc / TRACKS.pitch) + (TRACKS.count - 1) / 2);
     }
   });
 }

@@ -47,3 +47,18 @@ the outgoing stair's lower flight and in under it to the exit stair's foot.
 ## Still open
 
 - F2's viewpoint was not rechecked against the west row.
+
+## The drawings' north-south scale (corrected the same morning)
+
+The figures' north-south scale had been taken as about 3 px/ft by assuming
+the outer lines of Fig. 3 were the building's faces; it is 2.22 px/ft, from
+the general waiting room's clear length of 314 ft 4 in (R1 p. 12) between
+its end walls on Fig. 2 (columns 434 and 1132), and the concourse column rows
+at ±47.67 ft fall where that scale puts them. The platform pitch is therefore
+51 ft, not 37.5 (Fig. 2's stairs 113.7 px apart, Fig. 3's 115.2), with the
+central platform on the axis and the outer platforms under the side streets;
+Gibbs gives platforms 20 to 40 ft wide (pp. 259-261), which the old 16 ft
+estimate fell short of. The causeway is 48 ft wide and the exit stairs about
+8 ft, on the same correction. Fig. 2 also shows a third stair north of the
+axis in each row (z about +153 ft) where the concourse runs on north toward
+the Long Island section; the model keeps both rows symmetric.

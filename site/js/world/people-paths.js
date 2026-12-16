@@ -3,6 +3,7 @@
 // level the point lies on. Journeys follow the documented public route; the
 // patterns of movement are interpretive (E32). Pure data and geometry, so it
 // can be checked against the walkable floors in a test.
+import { TRACKS } from './plan.js';
 
 // [x, z, width, level]
 const P = (x, z, w, level) => ({ x, z, w, level });
@@ -42,16 +43,16 @@ const viaExit = (zc, side, fromEast) => [
 
 export const JOURNEYS = Object.freeze({
   // Departing passengers: from up or down the avenue to a train.
-  departSouth: { points: [...entry(-1), ...toPlatform(-37.5)], weight: 2 },
+  departSouth: { points: [...entry(-1), ...toPlatform(-TRACKS.pitch)], weight: 2 },
   departMiddle: { points: [...entry(-1), ...toPlatform(0)], weight: 3 },
-  departNorth: { points: [...entry(1), ...toPlatform(37.5)], weight: 2 },
+  departNorth: { points: [...entry(1), ...toPlatform(TRACKS.pitch)], weight: 2 },
   // Arriving passengers leave by the exit concourse, as the station was
   // planned (R1 pp. 16-17): along the platform, up its stair to the exit
   // concourse, and out at the 31st or 33rd Street end.
   arriveMiddle: { points: viaExit(0, 1, true), weight: 1 },
   arriveMiddleWest: { points: viaExit(0, -1, false), weight: 1 },
-  arriveSouth: { points: viaExit(-37.5, -1, false), weight: 1 },
-  arriveNorth: { points: viaExit(37.5, 1, true), weight: 1 },
+  arriveSouth: { points: viaExit(-TRACKS.pitch, -1, false), weight: 1 },
+  arriveNorth: { points: viaExit(TRACKS.pitch, 1, true), weight: 1 },
   // People going along Seventh Avenue.
   avenueNorth: { points: [P(-29, -210, 9, 'sidewalk'), P(-29, 210, 9, 'sidewalk')], weight: 2 },
   avenueSouth: { points: [P(-26, 210, 9, 'sidewalk'), P(-26, -210, 9, 'sidewalk')], weight: 2 },
