@@ -325,3 +325,30 @@ export function sashGlass(size = 256) {
   }, { srgb: false });
   return { map: color, emissiveMap: glow, alphaMap: alpha };
 }
+
+// Guastavino tile vaulting: thin flat tiles laid in herringbone, as on the
+// concourse's lower vaults (photograph 2016815389; HABS names Guastavino
+// for the concourse ceiling). One repeat is about 1.2 m.
+export function herringbone(size = 512) {
+  const n = fbm(4, 8, 91);
+  const height = new Float32Array(size * size);
+  const tilesPer = 8;                       // tile lengths per repeat
+  const map = canvasTexture(size, (d) => {
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = (x / size) * tilesPer, v = (y / size) * tilesPer;
+      // Rotate 45 degrees and stagger: each tile is 2 units long, 1 wide,
+      // alternating direction in a zigzag.
+      const a = u + v, b = u - v;
+      const col = Math.floor(a);
+      const along = col % 2 === 0 ? b : b + 1;
+      const fa = a - col, fb = along / 2 - Math.floor(along / 2);
+      const joint = Math.min(fa, 1 - fa) < 0.06 || Math.min(fb, 1 - fb) < 0.035;
+      const tone = 0.88 + 0.16 * n(Math.floor(a) / 13.7, Math.floor(along / 2) / 9.3);
+      const k = joint ? 0.72 : tone * (0.97 + (n(x / size, y / size) - 0.5) * 0.06);
+      height[y * size + x] = joint ? 0.3 : 0.6;
+      const i = (y * size + x) * 4;
+      d[i] = 214 * k; d[i + 1] = 196 * k; d[i + 2] = 168 * k; d[i + 3] = 255;
+    }
+  });
+  return { map, normalMap: normalFromHeight(height, size, 2.5) };
+}

@@ -24,6 +24,7 @@ export function makeMaterials(quality = 'medium') {
   const gDrum = T.graniteDrums(size);
   const tDrum = T.travertineDrums(size);
   const flute = T.flutes(size);
+  const herring = T.herringbone(size);
   const sash = T.sashGlass(Math.max(128, size / 2));
 
   const mats = {
@@ -41,6 +42,7 @@ export function makeMaterials(quality = 'medium') {
     // Waiting-room vault: plaster coffers in travertine color (Gibbs p. 255).
     coffers: std({ map: coff.map, normalMap: coff.normalMap, roughness: 0.9, color: 0xffffff }, 3.05),
     plaster: std({ color: 0xe4d6b8, roughness: 0.92 }, 2),
+    guastavino: std({ map: herring.map, normalMap: herring.normalMap, roughness: 0.85, color: 0xffffff }, 1.2),
     // Concourse floor of vault lights in concrete (F2, F3; F&O'B p. 199).
     vaultFloor: std({ map: vault.map, normalMap: vault.normalMap, roughness: 0.6, color: 0xffffff }, 1.6),
     concrete: std({ map: conc.map, normalMap: conc.normalMap, roughness: 0.9, color: 0xffffff }, 2),

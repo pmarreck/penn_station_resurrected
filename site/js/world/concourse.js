@@ -103,6 +103,10 @@ export function buildConcourse(kit, quality) {
   // (E33).
   const SC = (C.endWallX[0] + C.endWallX[1]) / 2;      // ft, the middle bay
   const RISE = 10, LAND = 4, RUN = 16.4;
+  // Photograph 2016815389 shows the cab doorway beside the lattice column,
+  // under a large mullioned window and an arched one in the vault's lunette.
+  const CAB = [560, 580];
+  const WINDOWS = [{ u: SC - 35, rect: [15, 27], arch: [30, 42] }, { u: SC + 35, rect: [5, 13], arch: [17, 33] }];
   for (const s of [-1, 1]) {
     const at = s > 0 ? m(ze) : m(-ze - 4);
     const zs = (v) => m(s * v);
@@ -111,9 +115,11 @@ export function buildConcourse(kit, quality) {
       axis: 'z', at, u0: m(x0 - 4), u1: m(x1 + 4), y0: y, y1: yf(C.lowerRoofTop + 4), thickness: m(4),
       openings: [
         { u0: m(SC - 8), u1: m(SC + 8), y0: yf(RISE), y1: yf(RISE + 24), arch: true },
-        ...[SC - 35, SC + 35].map((u) => ({ u0: m(u - 5), u1: m(u + 5), y0: yf(17), y1: yf(33), arch: true })),
-        ...[SC - 35, SC + 35].map((u) => ({ u0: m(u - 5), u1: m(u + 5), y0: yf(5), y1: yf(13), arch: false })),
-        { u0: m(536), u1: m(552), y0: y, y1: yf(12), arch: false },
+        ...WINDOWS.flatMap((w) => [
+          { u0: m(w.u - 5), u1: m(w.u + 5), y0: yf(w.arch[0]), y1: yf(w.arch[1]), arch: true },
+          { u0: m(w.u - 5), u1: m(w.u + 5), y0: yf(w.rect[0]), y1: yf(w.rect[1]), arch: false },
+        ]),
+        { u0: m(CAB[0]), u1: m(CAB[1]), y0: y, y1: yf(10), arch: false },
         { u0: m(662), u1: m(690), y0: y, y1: yf(10), arch: false },
       ],
       name: 'concourse end wall',
@@ -121,14 +127,15 @@ export function buildConcourse(kit, quality) {
     // What lies beyond the openings, closed in this version: the stair
     // vestibule behind glazed doors, the cab stand and the west passage.
     const [d0, d1] = span(ze + 4, ze + 12);
-    kit.box('shopInterior', m(SC - 8), yf(RISE), d0, m(SC + 8), yf(RISE + 24), d1, { name: 'street stair vestibule' });
-    kit.box('tunnelDark', m(536), y, d0, m(552), yf(12), d1, { name: 'cab stand' });
+    kit.box('travertine', m(SC - 8), yf(RISE), d0, m(SC + 8), yf(RISE + 24), d1, { name: 'street stair vestibule' });
+    kit.box('tunnelDark', m(CAB[0]), y, d0, m(CAB[1]), yf(10), d1, { name: 'cab stand' });
     kit.box('tunnelDark', m(662), y, d0, m(690), yf(10), d1, { name: 'west passage' });
     // Window glass and a mullion, set within the wall's thickness.
     const [w0, w1] = span(ze + 1.5, ze + 1.6), [i0, i1] = span(ze + 1.3, ze + 1.5);
-    for (const u of [SC - 35, SC + 35]) {
-      kit.box('facadeGlass', m(u - 5), yf(5), w0, m(u + 5), yf(33), w1, { collide: false, shadow: false });
-      kit.box('iron', m(u) - 0.05, yf(5), i0, m(u) + 0.05, yf(33), i1, { collide: false });
+    for (const w of WINDOWS) {
+      kit.box('facadeGlass', m(w.u - 5), yf(w.rect[0]), w0, m(w.u + 5), yf(w.arch[1]), w1, { collide: false, shadow: false });
+      kit.box('iron', m(w.u) - 0.05, yf(w.rect[0]), i0, m(w.u) + 0.05, yf(w.arch[1]), i1, { collide: false });
+      for (const h of [(w.rect[0] * 2 + w.rect[1]) / 3, (w.rect[0] + w.rect[1] * 2) / 3]) kit.box('iron', m(w.u - 5), yf(h) - 0.05, i0, m(w.u + 5), yf(h) + 0.05, i1, { collide: false });
     }
     // Glazed doors at the landing: bronze frames, four leaves and a fanlight.
     const [g0, g1] = span(ze + 1.4, ze + 1.55);
@@ -147,9 +154,9 @@ export function buildConcourse(kit, quality) {
     // Lettering over the cab-stand doorway on the north side (F2).
     if (s > 0) {
       const sign = letteredBand('CARRIAGES AND TAXICABS', 1024, 96);
-      const sg = new THREE.PlaneGeometry(m(15), m(1.4));
+      const sg = new THREE.PlaneGeometry(m(18), m(1.5));
       sg.rotateY(Math.PI);
-      sg.translate(m(544), yf(13), m(ze) - 0.01);
+      sg.translate(m((CAB[0] + CAB[1]) / 2), yf(11.2), m(ze) - 0.01);
       kit.object(new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: sign, transparent: true, roughness: 0.8 })));
     }
   }
@@ -157,7 +164,7 @@ export function buildConcourse(kit, quality) {
 
   // ---- Lower roofs: Guastavino tile vaults on three sides ---------------
   const lowTop = yf(C.lowerRoofTop);
-  const tile = 'plaster';
+  const tile = 'guastavino';
   for (const s of [-1, 1]) {
     // North and south bands.
     lowVaults(kit, tile, m(x0), m(G.XW / 0.3048), s > 0 ? m(C.mainZ[3]) : m(-ze), s > 0 ? m(ze) : m(C.mainZ[0]), y, lowTop);
