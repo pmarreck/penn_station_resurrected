@@ -75,16 +75,22 @@ export class Clocks {
     const facePlain = new THREE.MeshStandardMaterial({ map: plainTex, roughness: 0.55, emissive: 0xfff1d6, emissiveIntensity: 0, emissiveMap: plainTex });
     const bronze = new THREE.MeshStandardMaterial({ color: 0x4d3b26, metalness: 0.85, roughness: 0.4 });
     this.faceMaterials = [faceRoman, facePlain];
-    const s = new THREE.Matrix4();
-    for (const d of this.dials) {
-      const face = new THREE.Mesh(faceGeo, d.kind === 'time' ? faceRoman : facePlain);
-      face.matrixAutoUpdate = false;
-      face.matrix.copy(d.matrix).multiply(s.makeScale(d.radius, d.radius, d.radius));
-      const rim = new THREE.Mesh(rimGeo, bronze);
-      rim.matrixAutoUpdate = false;
-      rim.matrix.copy(face.matrix);
-      this.group.add(face, rim);
-    }
+    // One instanced mesh per kind of face and one for all the rims, so the
+    // dials cost three draw calls however many there are.
+    const s = new THREE.Matrix4(), f = new THREE.Matrix4();
+    const kinds = { time: [], indicator: [] };
+    for (const d of this.dials) (kinds[d.kind] ??= []).push(d);
+    const instanced = (geo, mat, list) => {
+      const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
+      mesh.count = list.length;
+      list.forEach((d, i) => mesh.setMatrixAt(i, f.copy(d.matrix).multiply(s.makeScale(d.radius, d.radius, d.radius))));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      this.group.add(mesh);
+    };
+    instanced(faceGeo, faceRoman, kinds.time);
+    instanced(faceGeo, facePlain, kinds.indicator);
+    instanced(rimGeo, bronze, this.dials);
     // Hands: a unit bar from the center outward along +y, scaled per dial.
     const hand = new THREE.BoxGeometry(1, 1, 1);
     hand.translate(0, 0.5, 0);
