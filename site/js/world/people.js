@@ -15,6 +15,7 @@ const HATS = [0x1a1714, 0x2a241e, 0x3a3128, 0x121212];
 const WOMEN_HATS = [0x2a241e, 0x4a3f33, 0x1a1a1f, 0x6b5a48, 0x3d2b2b];
 const SKIN = [0xe0bfa0, 0xd2a888, 0xb8876a, 0x8d5f45, 0xeac9ad, 0x6b4634];
 const JACKETS = [0x983e2a, 0x2a5372, 0x456345, 0x996125, 0x63304a, 0x355f61];
+const trousers = new THREE.Color(0x282322), socks = new THREE.Color(0x937956), leather = new THREE.Color(0x211714);
 
 export function hipHeight(cycle, run) {
   const wave = Math.sin(cycle * 2*Math.PI);
@@ -23,13 +24,14 @@ export function hipHeight(cycle, run) {
 
 // In body coordinates, +z is forward. Move the planted foot back at the
 // speed of the body. In flight the heel lifts, then swings through.
-export function legPose(phase, run, hip, standing) {
+export function legPose(phase, run, hip, standing, covered = false) {
   const contact = 0.5 - 0.15 * run;
   const reach = 0.34;
   const swing = Math.max(0, (phase - contact) / (1 - contact));
   const z = standing ? 0 : phase < contact ? reach * (1 - 2 * phase / contact)
     : -reach * Math.cos(Math.PI * swing);
   const y = 0.075 + (standing ? 0 : (0.13 + 0.15 * run) * Math.sin(Math.PI * swing) ** 2);
+  if (covered) return {z,y};
   // Two equal segments. Bend the knee toward the front of the trousers.
   const axis = Math.atan2(-z, hip-y);
   const bend = Math.acos(Math.min(1, Math.hypot(z, hip-y) / 0.84));
@@ -46,7 +48,8 @@ function geometries() {
   const sleeve = lathe([[0.05,-0.335],[0.065,-0.29],[0.074,-0.07],[0.049,0.036],[0,0.055]], 7);
   const man = coat;
   const dress = mergeAll([
-    lathe([[0.0, 0.02], [0.33, 0.02], [0.28, 0.4], [0.2, 0.85], [0.15, 0.98], [0.17, 1.15], [0.18, 1.3], [0.11, 1.36], [0.05, 1.39]], 12).scale(1, 1, 0.8),
+    // Allow for the full 6.3 cm drop of the hips at heel strike.
+    lathe([[0.0, 0.078], [0.33, 0.078], [0.28, 0.4], [0.2, 0.85], [0.15, 0.98], [0.17, 1.15], [0.18, 1.3], [0.11, 1.36], [0.05, 1.39]], 12).scale(1, 1, 0.8),
   ]);
   // Heads and hands share an ellipsoid batch, upper and lower arms a sleeve.
   const skin = new THREE.SphereGeometry(1, 8, 5);
@@ -183,7 +186,6 @@ export class People {
     accessory('newspapers',paper,nStand);
     this.mesh.sleeve = inst(g.sleeve, count*4, mat());
     this.mesh.sleeve.castShadow=false;
-    const col = new THREE.Color();
     men.forEach(a => {
       a.coat = COATS[Math.floor(this.r() * COATS.length)];
       a.hat = HATS[Math.floor(this.r() * HATS.length)];
@@ -194,13 +196,19 @@ export class People {
     });
     for (const a of this.agents) a.skin = SKIN[Math.floor(this.r()*SKIN.length)];
     for (const a of runners) a.coat = JACKETS[a.playmate];
-    this.color = col;
-    for (const a of this.agents) this._place(a);
+    // Convert the costume palette to linear light just once.
+    for (const a of this.agents) {
+      for (const key of ['coat','hat','skin']) a[key] = new THREE.Color(a[key]);
+      this._place(a);
+    }
+    for (const mesh of Object.values(this.mesh)) {
+      if (!mesh.material.vertexColors) {
+        mesh.colors = new Array(mesh.instanceMatrix.count);
+        mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(mesh.colors.length*3),3);
+        mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      }
+    }
     this._m = new THREE.Matrix4();
-    this._q = new THREE.Quaternion();
-    this._e = new THREE.Euler();
-    this._v = new THREE.Vector3();
-    this._s = new THREE.Vector3();
     this.view = new THREE.Frustum();
     // Leave room for outstretched limbs and shadows cast into the frame.
     this.bounds = new THREE.Sphere(new THREE.Vector3(), 12);
@@ -297,7 +305,7 @@ export class People {
   }
 
   _draw(showTracks) {
-    const { _m: m, _q: q, _e: e, _v: v, _s: s } = this;
+    const m = this._m;
     // Pack only active passengers. A hidden instance scaled to zero would
     // still submit every triangle, even on a nearly empty night shift.
     for (const mesh of Object.values(this.mesh)) mesh.count = 0;
@@ -312,10 +320,19 @@ export class People {
       const sin = Math.sin(a.heading), cos = Math.cos(a.heading);
       const put = (name, dy, color, side = 0, angle = 0, forward = 0, width = 1, length = width, depth = width) => {
         const mesh = this.mesh[name];
-        q.setFromEuler(e.set(angle, a.heading, 0, 'YXZ'));
-        v.set(a.x + h*(side*cos + forward*sin), a.y + dy*h, a.z + h*(forward*cos - side*sin));
-        m.compose(v, q, s.set(h*width,h*length,h*depth));
-        if (color !== null) mesh.setColorAt(mesh.count, this.color.setHex(color));
+        // Every part shares the heading. The only local rotation is
+        // about X, so write Ry(heading) Rx(angle) scale directly.
+        const c = angle ? Math.cos(angle) : 1, s = angle ? Math.sin(angle) : 0;
+        m.set(
+          cos*h*width, sin*s*h*length, sin*c*h*depth, a.x + h*(side*cos + forward*sin),
+          0,           c*h*length,    -s*h*depth,     a.y + dy*h,
+          -sin*h*width,cos*s*h*length, cos*c*h*depth, a.z + h*(forward*cos - side*sin),
+          0,0,0,1);
+        if (color !== null && mesh.colors[mesh.count] !== color) {
+          mesh.colors[mesh.count] = color;
+          mesh.setColorAt(mesh.count, color);
+          mesh.colorsDirty = true;
+        }
         mesh.setMatrixAt(mesh.count++, m);
       };
       const head = (a.woman ? 1.47 : 1.58) + bob;
@@ -324,7 +341,7 @@ export class People {
         put('man',0.45+bob,a.coat,0,0,0,1,0.7);
         put('caps',head+0.115,null,0,0,0,size);
       } else {
-        put(a.woman ? 'dress' : 'man',a.woman ? 0 : bob,a.coat);
+        put(a.woman ? 'dress' : 'man',bob,a.coat);
         put(a.woman ? 'wide' : 'derby',head+0.099,a.hat);
       }
       put('skin',head,a.skin,0,0,0,0.1*size,0.115*size);
@@ -334,12 +351,12 @@ export class People {
       const shoulder = head-0.19;
       for (const d of [-1,1]) {
         const phase = (a.cycle + (d === 1 ? 0 : 0.5)) % 1;
-        const pose = legPose(phase, a.run, hip, standing);
+        const pose = legPose(phase, a.run, hip, standing, a.woman);
         if (!a.woman) {
-          put('leg',hip,0x282322,d*0.09,pose.thigh,0,a.child ? 1.26 : 1,1);
-          put('leg',pose.kneeY,a.child ? 0x937956 : 0x282322,d*0.09,pose.shin,pose.kneeZ,a.child ? 0.72 : 0.94,1);
+          put('leg',hip,trousers,d*0.09,pose.thigh,0,a.child ? 1.26 : 1,1);
+          put('leg',pose.kneeY,a.child ? socks : trousers,d*0.09,pose.shin,pose.kneeZ,a.child ? 0.72 : 0.94,1);
         }
-        put('shoe',pose.y,0x211714,d*0.09,0,a.woman ? pose.z*0.8 : pose.z);
+        put('shoe',pose.y,leather,d*0.09,0,a.woman ? pose.z*0.8 : pose.z);
         const loaded = carrying && d === 1;
         const side = d*(a.woman ? 0.205 : 0.234);
         const swing = standing || loaded ? 0 : pose.z * (0.95 + a.run*0.85);
@@ -354,8 +371,14 @@ export class People {
       if (reading) put('newspapers',shoulder-0.39,null);
     }
     for (const mesh of Object.values(this.mesh)) {
+      if (!mesh.count) continue;
+      mesh.instanceMatrix.clearUpdateRanges();
+      mesh.instanceMatrix.addUpdateRange(0,16*mesh.count);
       mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      if (mesh.colorsDirty) {
+        mesh.instanceColor.needsUpdate = true;
+        mesh.colorsDirty = false;
+      }
     }
   }
 }

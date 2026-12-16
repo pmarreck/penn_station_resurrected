@@ -56,6 +56,12 @@ function heightFn(h) {
   return (px, pz) => y + gx * (px - x) + gz * (pz - z);
 }
 
+// A pair of signed 16-bit cell coordinates fits in an exact number.
+// Keep distant cells distinct if a caller uses an unusually fine grid.
+function cell(x,z) {
+  return Math.abs(x) < 32768 && Math.abs(z) < 32768 ? x*65536 + z : `${x},${z}`;
+}
+
 export class WalkWorld {
   constructor(cellSize = 4) {
     this.cellSize = cellSize;
@@ -70,11 +76,11 @@ export class WalkWorld {
     const s = this.cellSize;
     const cx0 = Math.floor((b.x0 - pad) / s), cx1 = Math.floor((b.x1 + pad) / s);
     const cz0 = Math.floor((b.z0 - pad) / s), cz1 = Math.floor((b.z1 + pad) / s);
-    for (let cx = cx0; cx <= cx1; cx++) for (let cz = cz0; cz <= cz1; cz++) fn(`${cx},${cz}`);
+    for (let cx = cx0; cx <= cx1; cx++) for (let cz = cz0; cz <= cz1; cz++) fn(cell(cx,cz));
   }
 
   _cellKey(x, z) {
-    return `${Math.floor(x / this.cellSize)},${Math.floor(z / this.cellSize)}`;
+    return cell(Math.floor(x / this.cellSize),Math.floor(z / this.cellSize));
   }
 
   addFloor(poly, height, name = 'floor') {
@@ -186,6 +192,7 @@ export class WalkWorld {
         cx = w.ax + t * dx; cz = w.az + t * dz; rr = r;
       }
       let ox = p.x - cx, oz = p.z - cz;
+      if (ox*ox + oz*oz >= rr*rr) continue;
       let d = Math.hypot(ox, oz);
       if (d >= rr) continue;
       if (d < EPS) {
@@ -222,11 +229,13 @@ export class WalkWorld {
 
   _tryAt(p, x, z, walker) {
     const q = { x, y: p.y, z };
+    let settled = false;
     for (let k = 0; k < 4; k++) {
-      if (!this._pushOut(q, q.y, walker.radius, walker.bodyHeight)) break;
+      if (!this._pushOut(q, q.y, walker.radius, walker.bodyHeight)) { settled = true; break; }
     }
     const f = this.floorAt(q.x, q.z, p.y, walker.stepUp, walker.stepDown);
     if (!f) return null;
+    if (settled && f.y === p.y) return q;
     q.y = f.y;
     // Re-check walls at the new height (a stair may have lifted the walker
     // into the span of a different wall).

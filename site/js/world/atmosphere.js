@@ -53,6 +53,24 @@ export function twilightFactor(elevation) {
   return t * t * (3 - 2 * t);
 }
 
+// Keep the shader program stable as a lamp fades out. Three still evaluates
+// the full physical lighting model for a black light unless we guard it.
+// The first check is uniform across the draw (all lamps are off by day in
+// the public rooms). The second skips fragments beyond a lamp's range.
+function localLightChunk() {
+  const source = THREE.ShaderChunk.lights_fragment_begin;
+  const start = source.indexOf('getPointLightInfo(');
+  const direct = source.indexOf('RE_Direct(',start);
+  const end = source.indexOf(';',direct);
+  if (start < 0 || direct < 0 || end < 0 || end > source.indexOf('#pragma unroll_loop_end',start)) {
+    throw Error('Unexpected Three.js point light loop');
+  }
+  return source.slice(0,start) + 'if (pointLight.color != vec3(0.)) {\n' +
+    source.slice(start,direct) + 'if (directLight.visible) ' +
+    source.slice(direct,end+1) + '\n}' + source.slice(end+1);
+}
+const localLights = localLightChunk();
+
 // Three's physical materials sample the filtered environment for both
 // diffuse and specular light. Mix the two cubes at the same direction and
 // roughness while crossing a threshold. Preserve custom glass and floor code.
@@ -67,6 +85,7 @@ function blendReflections(material, room, weight) {
     before.call(this, shader, renderer);
     shader.uniforms.stationRoom = room;
     shader.uniforms.skyShare = weight;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', localLights);
     shader.fragmentShader = shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>', [
       '#ifdef ENVMAP_TYPE_PMREM',
       'uniform samplerCube stationRoom;',

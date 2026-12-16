@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { siteModule } from '../support/site.mjs';
 
 const { WalkWorld, WALKER, pointInPolygon } = await siteModule('js/core/walk.js');
@@ -100,7 +101,7 @@ test('a fast move cannot tunnel through a thin wall', () => {
   assert.ok(p.x < 0, `x=${p.x}`);
 });
 
-const { hipHeight, legPose } = await siteModule('js/world/people.js');
+const { People, hipHeight, legPose } = await siteModule('js/world/people.js');
 
 test('walking and running knees bend forward, meet the ankle and plant each sole', () => {
   for (const run of [0, 0.25, 0.5, 0.75, 1]) {
@@ -121,4 +122,46 @@ test('walking and running knees bend forward, meet the ankle and plant each sole
     }
     assert.ok(lift > 0.12 + 0.14*run && flex > 0.8);
   }
+});
+
+test('the dress follows the head throughout a stride and its hem stays above the floor', async () => {
+  const { LEVEL } = await siteModule('js/world/plan.js');
+  const people = new People(new WalkWorld(), LEVEL, { count:60 });
+  const a = people.agents.find(p => p.kind === 'walk' && p.woman);
+  for (const p of people.agents) p.hidden = p !== a;
+  Object.assign(a,{x:0, y:0, z:-3, heading:1.3});
+  const {dress,skin,shoe} = people.mesh;
+  dress.geometry.computeBoundingBox();
+  const hem = dress.geometry.boundingBox.min.y;
+  const body = new THREE.Matrix4(), head = new THREE.Matrix4(), boot = new THREE.Matrix4();
+  let lo = Infinity, hi = -Infinity;
+  for (let i=0; i<48; i++) {
+    a.cycle = i/48;
+    people._draw(true);
+    assert.equal(dress.count,1);
+    dress.getMatrixAt(0,body);
+    skin.getMatrixAt(0,head);
+    shoe.getMatrixAt(0,boot);
+    const y = body.elements[13];
+    lo = Math.min(lo,y);
+    hi = Math.max(hi,y);
+    assert.ok(Math.abs(head.elements[13] - y - 1.47*a.height) < 1e-6);
+    assert.ok(y + hem*a.height > 0);
+    assert.ok(Math.abs(body.elements[8] - a.height*Math.sin(a.heading)) < 1e-6);
+    assert.ok(Math.abs(boot.elements[13] - head.elements[13]) > a.height);
+  }
+  assert.ok(hi-lo > 0.05);
+  assert.equal(dress.instanceColor.version,1,'unchanged fabric needs only the initial color upload');
+});
+
+test('a level step resolves its floor once and still checks walls on a rise', () => {
+  const w = room();
+  const floor = w.floorAt.bind(w);
+  let queries = 0;
+  w.floorAt = (...args) => { queries++; return floor(...args); };
+  w.move({x:1,y:0,z:1},0.05,0);
+  assert.equal(queries,1);
+  queries = 0;
+  w.move({x:-1,y:0.2,z:1},-0.05,0);
+  assert.equal(queries,2);
 });

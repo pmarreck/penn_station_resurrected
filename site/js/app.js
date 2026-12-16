@@ -43,7 +43,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = QUALITY === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 stage.appendChild(renderer.domElement);
 renderer.domElement.setAttribute('tabindex', '0');
 renderer.domElement.setAttribute('aria-label', 'The station. Use the keyboard or touch to walk.');
@@ -386,7 +386,13 @@ async function start() {
   if (TEST) hud.setPaused(true);
   setWeather(WEATHER_KINDS.includes(params.get('weather')) ? params.get('weather') : 'clear');
   links.restore();
-  step(0);
+  // Resolve the starting light and visible instances first. Compile the
+  // other rooms' materials here too, before turning a corner can stall
+  // the walk on a new shader program.
+  step(0, false);
+  await renderer.compileAsync(scene, camera);
+  renderer.render(scene, camera);
+  api.frames++;
   api.buildMs = performance.now() - t0;
   api.stats = { ...station.stats, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls };
   loading.textContent = '';
@@ -454,6 +460,7 @@ Object.assign(api, {
   frameStats: () => ({
     triangles: renderer.info.render.triangles,
     calls: renderer.info.render.calls,
+    programs: renderer.info.programs.length,
     memory: { ...renderer.info.memory },
   }),
   // The lighting blend now, and the target for each zone.

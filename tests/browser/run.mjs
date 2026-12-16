@@ -149,8 +149,12 @@ async function main() {
     await check('Mac Firefox plays all three local calls with bounded peaks and silent endings', () => calls(page));
     await check('every viewpoint renders a non-blank image', async () => {
       const names = await page.eval('window.__penn.viewpoints()');
+      const prepared = await page.eval('__penn.frameStats().programs');
+      assert.ok(prepared > 0);
       for (const name of names) {
         await page.eval(`window.__penn.view(${JSON.stringify(name)})`);
+        assert.equal(await page.eval('__penn.frameStats().programs'),prepared,
+          name + ' required another shader program during the walk');
         // A jump takes the new place's light at once, not the old place's.
         const lit = await page.eval('(() => { const l = window.__penn.lighting(); return [l.sky, l.zones[window.__penn.state().zone].sky]; })()');
         assert.ok(Math.abs(lit[0] - lit[1]) < 1e-9, `${name}: lit as sky ${lit[0]}, zone wants ${lit[1]}`);

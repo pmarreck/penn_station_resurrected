@@ -133,3 +133,14 @@ test('the chandelier over the ticket offices stays lit and light swaps are conti
     }
   }
 });
+
+test('merged architecture shares vertices while keeping every triangle and its material', () => {
+  const batches = scene.filter(o => o.isMesh && !o.matrixAutoUpdate && !o.isInstancedMesh);
+  let vertices = 0, corners = 0;
+  for (const {geometry:g} of batches) {
+    if (!g.index) continue;
+    vertices += g.attributes.position.count;
+    corners += g.index.count;
+  }
+  assert.ok(corners > 100000 && vertices < corners * 0.75, JSON.stringify({vertices,corners}));
+});

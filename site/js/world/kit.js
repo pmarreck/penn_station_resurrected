@@ -44,14 +44,15 @@ export function barMatrix(a, b, len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z
   return out;
 }
 
-function normalize(g) {
-  // Merging needs identical attribute sets.
-  let geo = g.index ? g.toNonIndexed() : g;
+function normalize(geo) {
+  // Preserve shared vertices across adjacent triangles. Only shapes
+  // supplied as triangle soup need a new index for the merged batch.
   for (const name of Object.keys(geo.attributes)) {
     if (name !== 'position' && name !== 'normal' && name !== 'uv') geo.deleteAttribute(name);
   }
   if (!geo.attributes.normal) geo.computeVertexNormals();
   if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+  if (!geo.index) geo.setIndex(Array.from({length:geo.attributes.position.count}, (_,i) => i));
   return geo;
 }
 

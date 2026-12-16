@@ -62,6 +62,11 @@ export function dialTexture(size = 512, { roman = true } = {}) {
 export class Clocks {
   constructor() {
     this.dials = [];       // { matrix, radius }
+    this.pose = new THREE.Matrix4();
+    this.scale = new THREE.Matrix4();
+    this.offset = new THREE.Matrix4();
+    this.hourRotation = new THREE.Matrix4();
+    this.minuteRotation = new THREE.Matrix4();
     this.group = new THREE.Group();
     this.group.name = 'clocks';
   }
@@ -115,18 +120,19 @@ export class Clocks {
 
   update(clock) {
     if (!this.hours) return;
-    const tmp = new THREE.Matrix4(), rot = new THREE.Matrix4(), sc = new THREE.Matrix4(), off = new THREE.Matrix4();
+    const {pose:tmp, scale:sc, offset:off, hourRotation, minuteRotation} = this;
+    const a = handAngles(clock);
+    hourRotation.makeRotationZ(-a.hour);
+    minuteRotation.makeRotationZ(-a.minute);
     this.dials.forEach((d, i) => {
-      const secs = clock.secondsOfDay;
-      const a = handAngles({ secondsOfDay: secs });
       const r = d.radius;
       // Hour hand: short and broad; minute hand: long and slender. The
       // dial faces +z in its own frame; clockwise from 12 is -z rotation.
       off.makeTranslation(0, 0, 0.02 * r + 0.01);
-      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.hour)).multiply(sc.makeScale(r * 0.105, r * 0.52, 0.01 * r + 0.01));
+      tmp.copy(d.matrix).multiply(off).multiply(hourRotation).multiply(sc.makeScale(r * 0.105, r * 0.52, 0.01 * r + 0.01));
       this.hours.setMatrixAt(i, tmp);
       off.makeTranslation(0, 0, 0.03 * r + 0.015);
-      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.minute)).multiply(sc.makeScale(r * 0.052, r * 0.88, 0.01 * r + 0.01));
+      tmp.copy(d.matrix).multiply(off).multiply(minuteRotation).multiply(sc.makeScale(r * 0.052, r * 0.88, 0.01 * r + 0.01));
       this.minutes.setMatrixAt(i, tmp);
     });
     this.hours.instanceMatrix.needsUpdate = true;
