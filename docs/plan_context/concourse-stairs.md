@@ -1,44 +1,60 @@
-# Openings in the main concourse's west part
+# Where the gates and platform stairs stand in the main concourse
 
-Status: open (2026-12-16). The first question, whether the gates stand
-where the model has them, is settled; what remains is the west part.
+Status: evidence points to a restructure (2026-12-16, revised the same
+night). An earlier note on this page concluded from F2 and F3 that the gates
+stand where the model has them; that conclusion did not hold, because the
+concourse is nearly symmetric east to west and those photographs fit either
+side.
 
-## Settled: the gates and platform stairs are on the east side
+## What the model has
 
-The model has the gates, train indicators and platform stairs in a row along
-the concourse's east wall (E16, E22). The matched photographs F2
-(2016815390) and F3 (2016795652) both show the gates and the paired
-indicator posts along the base of the wall with the great arched windows,
-which is that east wall. Gibbs's sentence on p. 242, that the waiting
-passenger "may enter the main concourse to the west, where the gates leading
-to the outgoing train platform stairs are located", places the concourse
-west of the waiting room; it does not put the gates at the concourse's west
-side. No change.
+Gates, train indicators and the outgoing platform stairs in a row along the
+concourse's east side, openings at x 534 to 558 ft, the stairs descending
+east (E16, E22). The concourse floor is otherwise solid vault lights; the
+west bays (x 653 to 737 ft) are floor.
 
-## Open: what is in the concourse's west part
+## Evidence
 
-- Gibbs Fig. 2 (plan at the waiting room level, local copy
-  `.local/references/waiting_room.png`) draws the concourse's west part,
-  toward Eighth Avenue, with the platform edges below showing through it and
-  a long stair to each platform: openings in the floor over the tracks.
-- F3's camera, at about x 690 ft in the model, stands beside an iron pipe
-  railing with a bent end (lower left of the photograph), the kind that
-  guards a stair or an opening.
-- Photograph 2016815392 ("Track level, main and exits, concourses") looks up
-  from the track level through a large opening to the glass roof, with
-  stairs and lattice columns running down to the platforms.
-- The exit-concourse-level plan (`.local/references/concourse.png`) marks
-  areas "Open to Tracks".
-- Gibbs p. 242: under the main concourse "there is an exit concourse ...
-  having stairways at either side from each platform, for incoming
-  passengers". The west openings may be where those stairs and the exit
-  concourse are seen from above, or a separate arrangement.
+- Gibbs Fig. 2, plan at the waiting room level (ASCE Trans. 69 p. 243;
+  full-resolution scan from archive.org,
+  sim_american-society-of-civil-engineers-transactions_1910_69, leaf n460,
+  kept locally as `.local/references/asce/n460.jpg`):
+  - In the concourse's west part, a row of long stairs, about 40 ft each
+    (the run the 24 ft drop to the platforms needs), drawn whole, one to
+    each platform. Their heads stand on a straight railing line at about
+    x 649 ft with small marks at each head (gates); they descend west into
+    an area drawn open to the tracks (platform edges below show through)
+    that reaches the west wall at about x 730 ft.
+  - Along the concourse's east side, a row of short stairs with arrows,
+    drawn only where they pass narrow openings before continuing under the
+    floor: the model's E16 row. Their position at the exit concourse's
+    east edge fits Gibbs's "stairways at either side from each platform,
+    for incoming passengers" (p. 242), i.e. exit stairs, not the outgoing
+    stairs.
+- Photograph 2016815392 ("Track level, main and exits, concourses"), taken
+  from the track level in the west open area looking east: the long stairs
+  come down toward the camera from a railed edge where indicator posts
+  stand; beyond and below that edge the exit concourse deck crosses under
+  the main concourse; the east wall's great arched windows show in the far
+  background; overhead is the glass roof, with nothing between.
+- Gibbs p. 242: the main concourse is "the assembly space for outgoing
+  passengers, prior to their admission to the stairways ... leading down to
+  the track platforms".
+- F3 (2016795652): the camera stands beside a pipe railing with a bent end,
+  as at an opening; read with Fig. 2, it looks west at the gates with the
+  west wall behind them, not east.
 
-## Next steps
+## Plan of the restructure
 
-1. Measure Fig. 2's west openings, railings and stairs against the
-   concourse's column grid (Plate LXX intervals) and against P1.
-2. Read Gibbs pp. 242-262 and the plate captions for what those stairs
-   serve, and compare with the model's exit concourse (E36).
-3. Model the openings with pipe railings and their stairs; check the F3
-   view, the route checks and the people's routes.
+1. Open the main concourse floor over the tracks from the gate line (x about
+   649 ft) to the west wall, with pipe railings and the gates at the stair
+   heads; light reaches the track level there from the roof.
+2. Move the outgoing platform stairs there, descending west from the gates
+   to each platform; move the train indicators and the gate fences with
+   them.
+3. Close the main concourse floor over the east row and make those stairs
+   the exit stairs on the exit concourse's east side, from each platform up
+   to the exit concourse.
+4. Update the people's departure routes, the route checks, the placards
+   about gates and stairs, the matched views F2 and F3 (their headings may
+   mirror), and E16, E22, E35 and E36.
