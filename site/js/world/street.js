@@ -24,6 +24,17 @@ export function buildStreet(kit) {
   kit.box('granite', m(FAR_CURB), road - 0.2, m(-STREET_Z), m(FAR_CURB) + 0.15, y0, m(STREET_Z), { collide: false });
   // Roadway, walkable: a visitor of 1910 could cross the avenue.
   kit.slab('asphalt', m(FAR_CURB), m(-STREET_Z), m(CURB), m(STREET_Z), road, 0.3, { name: 'Seventh Avenue' });
+  // Two streetcar tracks down the middle of the avenue (2016812426), each
+  // with two rails and the conduit slot between them that New York's
+  // underground-conduit lines used. Track centers 5 ft either side of the
+  // crown; gauge 4 ft 8.5 in.
+  for (const tc of [-5, 5]) {
+    const xc = (CURB + FAR_CURB) / 2 + tc;
+    for (const dx of [-2.35, 0, 2.35]) {
+      const w = dx === 0 ? 0.03 : 0.07;
+      kit.box(dx === 0 ? 'tunnelDark' : 'iron', m(xc + dx) - w, road - 0.004, m(-STREET_Z), m(xc + dx) + w, road + 0.004, m(STREET_Z), { collide: false, shadow: false });
+    }
+  }
   // Far sidewalk.
   kit.slab('sidewalk', m(FAR_HOUSE_LINE), m(-STREET_Z), m(FAR_CURB), m(STREET_Z), y0, 0.3, { name: 'east sidewalk' });
   // The ends of the modeled street are closed so nobody walks into the void.
@@ -108,11 +119,15 @@ function buildColonnade(kit) {
   }
   // Coffered ceiling of the colonnade.
   kit.box('granite', m(0), top - 0.05, z0, m(FRONT.depth), top + 0.2, z1, { collide: false });
-  // Attic above, set back slightly, with a raised central block for the clock.
-  kit.box('granite', m(1.0), top + ent, z0, m(FRONT.depth + 6), m(FRONT.atticTop), z1, { collide: false });
-  kit.box('granite', m(0.5), m(FRONT.atticTop) - 0.6, z0, m(FRONT.depth + 6), m(FRONT.atticTop), z1, { collide: false });
+  // Above the colonnade's cornice, a balustrade with open sky behind it
+  // (2016812426); only the central entrance block rises, carrying the clock.
   const ch = m(FRONT.entranceHalfWidth);
-  kit.box('granite', m(1.0), m(FRONT.atticTop), -ch, m(FRONT.depth + 6), m(FRONT.pavilionTop), ch, { collide: false });
+  kit.box('granite', m(0.6), top + ent, z0, m(FRONT.depth + 6), top + ent + 0.25, z1, { collide: false });
+  for (const [za, zb] of [[z0, -ch], [ch, z1]]) {
+    balustrade(kit, m(0.2), m(1.3), za, zb, top + ent + 0.25);
+  }
+  kit.box('granite', m(1.0), top + ent, -ch, m(FRONT.depth + 6), m(FRONT.pavilionTop), ch, { collide: false });
+  kit.box('granite', m(0.5), m(FRONT.atticTop) - 0.6, -ch - 0.3, m(FRONT.depth + 6), m(FRONT.atticTop), ch + 0.3, { collide: false });
   // The Seventh Avenue clock: dial 7 ft across (R1 p. 10; Gibbs p. 267 gives
   // 6 ft for the four exterior clocks), center 61 ft above the sidewalk on
   // the axis of 32nd Street, in a granite surround (E28).
@@ -136,7 +151,7 @@ function buildFrontWall(kit) {
   }
   wallWithOpenings(kit, 'granite', {
     axis: 'x', at: m(FRONT.depth), u0: m(-FRONT.colonnadeHalfLength - 4), u1: m(FRONT.colonnadeHalfLength + 4),
-    y0: 0, y1: m(FRONT.atticTop), thickness: m(t), openings, name: 'Seventh Avenue front wall',
+    y0: 0, y1: m(FRONT.columnHeight + FRONT.entablature) + 0.5, thickness: m(t), openings, name: 'Seventh Avenue front wall',
   });
   // Window glazing and dark interiors behind the side windows.
   for (const o of openings) {
@@ -149,19 +164,46 @@ function buildFrontWall(kit) {
 }
 
 function buildPavilions(kit) {
-  // End pavilions with the carriage entrances at the corners (R1 p. 10-11:
-  // drives about 63 ft wide). Granite masses; the drives are not modeled
-  // beyond their mouths in this version.
+  // End pavilions over the carriage entrances (R1 pp. 10-11: drives about
+  // 63 ft wide; Gibbs p. 249: carriages pass between the columns of the end
+  // porticoes, as at the Brandenburg Gate). Photograph 2016812426 shows a
+  // portico of four Doric columns under a pediment before each pavilion,
+  // the block rising behind (E34). The drives beyond are not yet modeled.
+  const stylo = 0;
+  const top = m(FRONT.columnHeight), ent = m(FRONT.entablature);
   for (const s of [-1, 1]) {
-    const zIn = s * (FRONT.colonnadeHalfLength + 4);
-    const zOut = s * BUILDING.halfWidth;
-    const za = Math.min(zIn, zOut), zb = Math.max(zIn, zOut);
-    kit.box('granite', m(-2), 0, m(za), m(70), m(FRONT.pavilionTop), m(zb), { name: 'pavilion' });
-    // Pediment-like cap.
-    kit.box('granite', m(-3), m(FRONT.pavilionTop - 3), m(za - 1), m(70), m(FRONT.pavilionTop), m(zb + 1), { collide: false });
-    // Dark carriage-drive mouth.
-    const mid = (za + zb) / 2;
-    kit.box('tunnelDark', m(-2.05), 0, m(mid - 12), m(-1.9), m(30), m(mid + 12), { collide: false });
+    const zs = (v) => m(s * v);
+    const lo = (a, b) => Math.min(zs(a), zs(b)), hi = (a, b) => Math.max(zs(a), zs(b));
+    // Four columns continuing the colonnade's rhythm, then the corner pier.
+    const cols = [1, 2, 3, 4].map((k) => FRONT.colonnadeHalfLength + k * FRONT.columnSpacing);
+    for (const z of cols) doricColumn(kit, 3.2, s * z, stylo);
+    // Entablature and pediment over the portico.
+    const [e0, e1] = [lo(157, 217.5), hi(157, 217.5)];
+    kit.box('granite', m(0.4), top, e0, m(14), top + ent * 0.78, e1, { collide: false });
+    kit.box('granite', m(-0.9), top + ent * 0.78, e0, m(14), top + ent, e1, { collide: false });
+    for (const z of [...cols, ...cols.slice(0, -1).map((z, i) => (z + cols[i + 1]) / 2)]) {
+      kit.box('granite', m(0.35), top + ent * 0.4, zs(z) - m(0.9), m(0.6), top + ent * 0.76, zs(z) + m(0.9), { collide: false });
+    }
+    const tri = new THREE.Shape();
+    const half = m(30.25), rise = m(11);
+    tri.moveTo(-half, 0); tri.lineTo(half, 0); tri.lineTo(0, rise); tri.lineTo(-half, 0);
+    const ped = new THREE.ExtrudeGeometry(tri, { depth: m(14.5), bevelEnabled: false });
+    ped.rotateY(-Math.PI / 2);
+    ped.translate(m(13.6), top + ent, zs(187.25));
+    kit.add('granite', ped);
+    // Raking cornices along the pediment's slopes.
+    for (const k of [-1, 1]) {
+      kit.bar('granite', { x: m(-0.9) + 0.25, y: top + ent, z: zs(187.25) + k * half }, { x: m(-0.9) + 0.25, y: top + ent + rise, z: zs(187.25) }, m(1.4), m(1.0));
+    }
+    // The pavilion block behind, with the dark mouth of the carriage drive.
+    kit.box('granite', m(14), 0, lo(157, BUILDING.halfWidth), m(70), m(FRONT.pavilionTop), hi(157, BUILDING.halfWidth), { name: 'pavilion' });
+    kit.box('granite', m(13), m(FRONT.pavilionTop - 3), lo(156, BUILDING.halfWidth + 1), m(70), m(FRONT.pavilionTop), hi(156, BUILDING.halfWidth + 1), { collide: false });
+    kit.box('tunnelDark', m(13.9), 0, lo(166, 210), m(14), m(30), hi(166, 210), { collide: false });
+    // The corner pier closing the portico on the side street.
+    kit.box('granite', m(-1), 0, lo(211, BUILDING.halfWidth + 1.5), m(14), top, hi(211, BUILDING.halfWidth + 1.5), { name: 'portico pier' });
+    // The portico floor is the carriageway, at the level of the street.
+    kit.walk.addRectFloor(m(-2), lo(157, BUILDING.halfWidth - 3), m(14), hi(157, BUILDING.halfWidth - 3), LEVEL.sidewalk, 'Seventh Avenue sidewalk');
+    kit.box('asphalt', m(-1.5), -0.05, lo(157, BUILDING.halfWidth - 3), m(14), 0.005, hi(157, BUILDING.halfWidth - 3), { collide: false });
   }
 }
 
@@ -177,4 +219,18 @@ export function buildStreetLamps(kit) {
     const z = -n * 22.5 + i * 45;
     streetLantern(kit, m(CURB + 2), m(z), LEVEL.sidewalk);
   }
+}
+
+// A stone balustrade along z from za to zb (meters) between x0 and x1:
+// plinth, balusters and rail, 3 ft 9 in high.
+function balustrade(kit, x0, x1, za, zb, y) {
+  const h = m(3.75);
+  kit.box('granite', x0, y, za, x1, y + 0.25, zb, { collide: false });
+  kit.box('granite', x0 - 0.05, y + h - 0.25, za, x1 + 0.05, y + h, zb, { collide: false });
+  const xc = (x0 + x1) / 2;
+  for (let z = za + 0.2; z < zb - 0.1; z += 0.34) {
+    lathe(kit, 'graniteColumn', xc, z, [[0.07, 0], [0.11, 0.1], [0.06, 0.3], [0.12, 0.55], [0.06, 0.8], [0.09, h - 0.5]].map(([r, yy]) => [r, yy + y + 0.25]), 6);
+  }
+  // Pedestals every 13 ft 4 in, over the columns.
+  for (let z = za; z <= zb; z += m(FRONT.columnSpacing)) kit.box('granite', x0 - 0.05, y, z - 0.3, x1 + 0.05, y + h, z + 0.3, { collide: false });
 }

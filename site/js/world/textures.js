@@ -159,9 +159,10 @@ export function asphalt(size = 512) {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const v = n(x / size, y / size);
       height[y * size + x] = v;
-      const k = 70 + v * 40;
+      // Sheet asphalt weathered light and dusty, as 2016812426 shows it.
+      const k = 118 + v * 30;
       const i = (y * size + x) * 4;
-      d[i] = k; d[i + 1] = k * 0.97; d[i + 2] = k * 0.93; d[i + 3] = 255;
+      d[i] = k; d[i + 1] = k * 0.96; d[i + 2] = k * 0.9; d[i + 3] = 255;
     }
   });
   return { map, normalMap: normalFromHeight(height, size, 4) };
