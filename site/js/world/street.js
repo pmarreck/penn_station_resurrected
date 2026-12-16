@@ -46,42 +46,51 @@ function buildPavilions(kit) {
   // 63 ft wide; Gibbs p. 249: carriages pass between the columns of the end
   // porticoes, as at the Brandenburg Gate). Photograph 2016812426 shows a
   // portico of four Doric columns under a pediment before each pavilion,
-  // the block rising behind (E34). The drives beyond are not yet modeled.
+  // the block rising behind (E34); P1 places them (E38). The drives beyond
+  // are not yet modeled.
   const stylo = 0;
   const top = m(FRONT.columnHeight), ent = m(FRONT.entablature);
   for (const s of [-1, 1]) {
     const zs = (v) => m(s * v);
     const lo = (a, b) => Math.min(zs(a), zs(b)), hi = (a, b) => Math.max(zs(a), zs(b));
-    // Four columns continuing the colonnade's rhythm, then the corner pier.
-    const cols = [1, 2, 3, 4].map((k) => FRONT.colonnadeHalfLength + k * FRONT.columnSpacing);
-    for (const z of cols) doricColumn(kit, 3.2, s * z, stylo);
-    // Entablature and pediment over the portico.
+    // The drive's mouth between four columns (P1, E38): an engaged column at
+    // each corner wall and, between them, a pair of free columns one behind
+    // the other on each side of the carriageway, about the drive's center.
+    const C = 187.4, F = -0.5, B = 7.7;          // ft
+    const front = [C - 23.8, C - 8.85, C + 8.85, C + 23.8];
+    for (const z of front) doricColumn(kit, F, s * z, stylo);
+    for (const z of front.slice(1, 3)) doricColumn(kit, B, s * z, stylo);
+    // Entablature and pediment over the portico, forward over the front row.
     const [e0, e1] = [lo(157, 217.5), hi(157, 217.5)];
-    kit.box('granite', m(0.4), top, e0, m(14), top + ent * 0.78, e1, { collide: false });
-    kit.box('granite', m(-0.9), top + ent * 0.78, e0, m(14), top + ent, e1, { collide: false });
-    for (const z of [...cols, ...cols.slice(0, -1).map((z, i) => (z + cols[i + 1]) / 2)]) {
-      kit.box('granite', m(0.35), top + ent * 0.4, zs(z) - m(0.9), m(0.6), top + ent * 0.76, zs(z) + m(0.9), { collide: false });
+    const ax = F - 0.45 * FRONT.columnDiameter;   // architrave face
+    kit.box('granite', m(ax), top, e0, m(14), top + ent * 0.38, e1, { collide: false });
+    kit.box('granite', m(ax + 0.2), top + ent * 0.38, e0, m(14), top + ent * 0.78, e1, { collide: false });
+    kit.box('granite', m(ax - 1.3), top + ent * 0.78, e0, m(14), top + ent, e1, { collide: false });
+    for (const z of [...front, ...front.slice(0, -1).map((z, i) => (z + front[i + 1]) / 2)]) {
+      kit.box('granite', m(ax - 0.05), top + ent * 0.4, zs(z) - m(0.9), m(ax + 0.2), top + ent * 0.76, zs(z) + m(0.9), { collide: false });
     }
     const tri = new THREE.Shape();
     const half = m(30.25), rise = m(11);
     tri.moveTo(-half, 0); tri.lineTo(half, 0); tri.lineTo(0, rise); tri.lineTo(-half, 0);
-    const ped = new THREE.ExtrudeGeometry(tri, { depth: m(14.5), bevelEnabled: false });
+    const ped = new THREE.ExtrudeGeometry(tri, { depth: m(14 - (ax - 1.3)), bevelEnabled: false });
     ped.rotateY(-Math.PI / 2);
-    ped.translate(m(13.6), top + ent, zs(187.25));
+    ped.translate(m(14), top + ent, zs(C));
     kit.add('granite', ped);
     // Raking cornices along the pediment's slopes.
     for (const k of [-1, 1]) {
-      kit.bar('granite', { x: m(-0.9) + 0.25, y: top + ent, z: zs(187.25) + k * half }, { x: m(-0.9) + 0.25, y: top + ent + rise, z: zs(187.25) }, m(1.4), m(1.0));
+      kit.bar('granite', { x: m(ax - 1.3) + 0.25, y: top + ent, z: zs(C) + k * half }, { x: m(ax - 1.3) + 0.25, y: top + ent + rise, z: zs(C) }, m(1.4), m(1.0));
     }
     // The pavilion block behind, with the dark mouth of the carriage drive.
     kit.box('granite', m(14), 0, lo(157, BUILDING.halfWidth), m(70), m(FRONT.pavilionTop), hi(157, BUILDING.halfWidth), { name: 'pavilion' });
     kit.box('granite', m(13), m(FRONT.pavilionTop - 3), lo(156, BUILDING.halfWidth + 1), m(70), m(FRONT.pavilionTop), hi(156, BUILDING.halfWidth + 1), { collide: false });
     kit.box('tunnelDark', m(13.9), 0, lo(166, 210), m(14), m(30), hi(166, 210), { collide: false });
-    // The corner pier closing the portico on the side street.
+    // The corner walls flanking the drive, holding the engaged columns: on
+    // the side street, and next to the side colonnade, which they close.
     kit.box('granite', m(-1), 0, lo(211, BUILDING.halfWidth + 1.5), m(14), top, hi(211, BUILDING.halfWidth + 1.5), { name: 'portico pier' });
+    kit.box('granite', m(-1), 0, lo(157, 166), m(14), top, hi(157, 166), { name: 'portico pier' });
     // The portico floor is the carriageway, at the level of the street.
-    kit.walk.addRectFloor(m(-2), lo(157, BUILDING.halfWidth - 3), m(14), hi(157, BUILDING.halfWidth - 3), LEVEL.sidewalk, 'Seventh Avenue sidewalk');
-    kit.box('asphalt', m(-1.5), -0.05, lo(157, BUILDING.halfWidth - 3), m(14), 0.005, hi(157, BUILDING.halfWidth - 3), { collide: false });
+    kit.walk.addRectFloor(m(ax - 2), lo(157, BUILDING.halfWidth - 3), m(14), hi(157, BUILDING.halfWidth - 3), LEVEL.sidewalk, 'Seventh Avenue sidewalk');
+    kit.box('asphalt', m(ax - 1.5), -0.05, lo(166, 210), m(14), 0.005, hi(166, 210), { collide: false });
   }
 }
 
