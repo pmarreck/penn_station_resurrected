@@ -20,7 +20,7 @@ stand under the glass and steel of the concourse.
   barrel, the double-latticed columns branching into cantilever arch trusses,
   the groin trusses, the east screen, lower roofs and glazed end walls, the platform stairs
   with their gates and indicators.
-- The track level: platforms, tracks, the exit-concourse bridge and a train.
+- The track level: platforms, tracks, the exit-concourse bridge and three scheduled trains.
 - Adjustable New York time, dusk lamps, clouds, rain and snow.
 
 Dimensions and levels come from primary sources: the Pennsylvania Railroad's
@@ -39,6 +39,7 @@ with procedural materials.
   placards off or on, `H` to hide everything.
 - On touch the left thumb walks and the right thumb looks. Tap the time to change it or the weather.
 - Hold `F` or Stories for directions to nearby placards. Across Seventh Avenue, press `C` or tap the clock prompt to look up. Repeat to return.
+- Open the time menu and choose Arrival or Last call to watch a train on platform 6. These controls set the simulation time. The timetable and calls are imagined. Spoken calls require a local English system voice.
 - Sound starts when you enter. The menu lets you mute sound, conversation or music separately, or turn off the
   people for a solitary walk.
 

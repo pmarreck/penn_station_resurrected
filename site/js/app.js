@@ -4,6 +4,7 @@ import { WALKER } from './core/walk.js';
 import { SimClock, stationClock } from './core/nytime.js';
 import { Controls, intentToWorld } from './ui/controls.js';
 import { Hud } from './ui/hud.js';
+import { TrainCalls } from './ui/train-calls.js';
 import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
 import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
@@ -53,10 +54,12 @@ camera.rotation.order = 'YXZ';
 // Time: the real instant in New York, adjustable. ?t= fixes an instant for
 // screenshots and tests.
 const clock = new SimClock();
-if (params.get('t')) {
-  const t = Date.parse(params.get('t'));
-  if (!Number.isNaN(t)) clock.shift(t - Date.now());
+const startTime = Date.parse(params.get("t"));
+function holdTime(ms) {
+  clock.setPaused(true);
+  clock.shift(ms - clock.instant().getTime());
 }
+if (Number.isFinite(startTime)) holdTime(startTime);
 
 let station = null;
 let atmosphere = null;
@@ -64,6 +67,7 @@ let weather = null;
 let placards = [];
 let placardPanel = null;
 const finder = new StoryFinder();
+const calls = new TrainCalls();
 let entered = false;
 let planMap = null;
 let people = null;
@@ -246,8 +250,11 @@ function step(dt, render = true) {
   jumped = false;
   station.clocks.update(stationTime);
   station.indicators.update(stationTime.secondsOfDay, sky.lampsOn);
+  api.trains = station.trains.update(stationTime.secondsOfDay, showTracks, prefs.people);
+  calls.update(api.trains,player,zone,hud,prefs,entered && audio);
+  api.boards = station.indicators.shown;
   if (audio) {
-    audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationTime.secondsOfDay / 3600, passing: hud.paused ? [] : passing });
+    audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationTime.secondsOfDay / 3600, passing: hud.paused ? [] : passing, trains: api.trains, paused: hud.paused });
   }
   weather.update(now.getTime() / 1000 % 3600, camera.position);
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
@@ -369,6 +376,7 @@ async function start() {
 function enter() {
   document.getElementById('intro').hidden = true;
   entered = true;
+  if (!TEST && Number.isFinite(startTime)) clock.setPaused(false);
   controls.enabled = true;
   hud.show();
   renderer.domElement.focus();
@@ -444,7 +452,7 @@ Object.assign(api, {
   setPlacards: (on) => { placardPanel.setEnabled(on); step(0); },
   // Render the whole soundscape offline in a zone and measure it, so tests
   // can hear it without an audio device.
-  async soundCheck({ zone = 'waitingRoom', seconds = 2, people = true, music = true, conversation = true, weather = 'clear', enabled = true, steps = 0, hour = 10 } = {}) {
+  async soundCheck({ zone = 'waitingRoom', seconds = 2, people = true, music = true, conversation = true, weather = 'clear', enabled = true, steps = 0, hour = 10, trains = [], paused = false } = {}) {
     const rate = 24000;
     const ctx = new OfflineAudioContext(2, Math.round(seconds * rate), rate);
     const s = new Soundscape(ctx, { voices: 6 });
@@ -454,7 +462,7 @@ Object.assign(api, {
     s.setConversation(conversation);
     if (people && conversation && enabled) await s.crowd.load();
     s.setWeather(weather);
-    s.update({ zone, x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0, hour, horizon: seconds });
+    s.update({ zone, trains, paused, x: trains[0]?.x ?? 0, y: trains.length ? -12 : 1.6, z: 0, yaw: 0, pitch: 0, hour, horizon: seconds });
     for (let i = 0; i < steps; i++) s.step(i % 2, false, 0.2 + i * 0.5);
     const b = await ctx.startRendering();
     let sum = 0, peak = 0, bad = 0;
@@ -477,8 +485,7 @@ Object.assign(api, {
   placards: () => placards.map(({ id, level, at, y }) => ({ id, level, at, y })),
   look(yaw, pitch, render = true) { controls.setLook(yaw, pitch); if (render) step(0); },
   setTime(iso) {
-    clock.resetToNow();
-    clock.shift(Date.parse(iso) - Date.now());
+    holdTime(Date.parse(iso));
     hud.setPaused(true);
     step(0);
   },

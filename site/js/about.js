@@ -17,8 +17,10 @@ publication). No photograph is used as a surface: everything you see is
 modeled geometry with procedural materials.</p>
 <p>The sun and sky follow the real time over Seventh Avenue. The station's
 clocks keep Eastern Standard Time, as New York did all year in 1910. The
-train indicators show illustrative departures, not a 1910 timetable. The
-weather is yours to choose in the menu.</p>
+train indicators show an imagined timetable. Watch a train arrive or leave
+platform 6 from the time menu. A caption and an optional local device voice
+suggest an employee calling the destination. The words and timing are invented.
+The weather is yours to choose in the menu.</p>
 <p>Footsteps, voices, street sounds and trains echo differently in each room.
 The voices come from a modern recording of indistinct conversation,
 <a href="https://freesound.org/people/IENBA/sounds/653920/">Small Crowd Walla</a>

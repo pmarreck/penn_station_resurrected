@@ -39,6 +39,7 @@
 </nav>
 <aside id="stories" class="placard" aria-label="Nearby stories" hidden></aside>
 <div id="where" class="where" aria-live="polite" hidden></div>
+<div id="train-call" class="where train-call" role="status" hidden></div>
 <div id="touch-hint" class="touch-hint" hidden></div>
 <aside id="placard" class="placard" aria-label="Museum placard" aria-live="polite" hidden>
   <button id="look-clock" type="button" hidden>Look up at the clock <kbd>C</kbd></button>
@@ -60,6 +61,8 @@
       <button id="time-pause" type="button" aria-pressed="false">Pause time</button>
     </div>
     <p id="clock-note" class="note"></p>
+    <p class="note">Watch a train at platform 6. This sets the time for an illustrative service.</p>
+    <div class="menu-buttons"><button id="watch-arrival" type="button">Arrival</button><button id="watch-departure" type="button">Last call</button></div>
   </div>
   <div class="menu-row">
     <span class="label" id="weather-label">Weather</span>
@@ -74,6 +77,7 @@
     <label class="check"><input id="sound-toggle" type="checkbox" checked> Sound</label>
     <label class="check"><input id="people-toggle" type="checkbox" checked> People (off for a solitary walk)</label>
     <label class="check"><input id="conversation-toggle" type="checkbox" checked> Conversation</label>
+    <label class="check"><input id="calls-toggle" type="checkbox" checked> Train calls (spoken if a local English voice is available)</label>
     <label class="check"><input id="music-toggle" type="checkbox" checked> Music (an organ grinder up the avenue)</label>
   </div>
   <div class="menu-row">

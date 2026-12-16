@@ -1,9 +1,10 @@
 // Track level: the stairs from the concourse, the high-level platforms, the
 // tracks and the columns that carry the building, the exit concourse bridge
-// overhead and a train standing at the platform. Sources: R1 pp. 16-17;
+// overhead and trains serving the three open platforms. Sources: R1 pp. 16-17;
 // Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
 import { m, LEVEL, TRACKS, PLATFORM_STAIR as PS, WEST_OPENING as WO, platformCentersZ, stairPlatforms, CONCOURSE as C, EXIT_CONCOURSE as EC } from './plan.js';
 import { BarSet } from './ironwork.js';
+import { Trains } from './trains.js';
 import { buildExitConcourse } from './exitconcourse.js';
 
 const v = (x, y, z) => ({ x, y, z });
@@ -83,8 +84,7 @@ export function buildTracks(kit, quality) {
     for (const row of PS.rows) if (stairPlatforms(row).includes(zc)) platformStair(kit, row, zc, k, yC, yP, idx + 1);
   });
 
-  // A train standing on the north track of the central platform (E23).
-  train(kit, m(centers[(centers.length - 1) / 2] + half + TRACKS.edgeToTrack), yR, m(400), m(820));
+  kit.trains = new Trains(kit);
 
   // Tagged so the walk can skip drawing them while the visitor is upstairs.
   for (const set of [rails, ties]) {
@@ -115,41 +115,5 @@ function platformStair(kit, row, zc, k, yC, yP, number) {
   if (!WALKABLE_PLATFORMS.includes(k)) {
     // Closed gate: block the head of the stair.
     kit.walk.addWall(m(top), c0, m(top), c1, yC - 1, yC + 2, 'closed gate');
-  }
-}
-
-function train(kit, z, yR, xa, xb) {
-  // A Pennsylvania Railroad DD1 electric locomotive and steel P70 coaches,
-  // massing and windows only (E23). Car floor at platform height.
-  const floor = yR + m(3 + 10 / 12);
-  const w = m(10) / 2;
-  let x = xb;
-  const cars = [];
-  // Locomotive (two semi-permanently coupled halves, about 64 ft).
-  cars.push({ len: m(64), h: m(14.5), loco: true });
-  for (let i = 0; i < 4; i++) cars.push({ len: m(80), h: m(13.5), loco: false });
-  for (const c of cars) {
-    const x1c = x, x0c = x - c.len;
-    if (x0c < xa) break;
-    const bottom = yR + m(1.2);
-    kit.box('tuscan', x0c + 0.2, floor - 0.2, z - w, x1c - 0.2, yR + c.h * 0.78, z + w, { name: 'train' });
-    kit.box('carRoof', x0c + 0.1, yR + c.h * 0.78, z - w - 0.05, x1c - 0.1, yR + c.h * 0.84, z + w + 0.05, { collide: false });
-    if (!c.loco) {
-      // Clerestory roof of the P70.
-      kit.box('carRoof', x0c + 1.5, yR + c.h * 0.84, z - w * 0.55, x1c - 1.5, yR + c.h * 0.95, z + w * 0.55, { collide: false });
-      kit.box('windowGlass', x0c + 1.5, yR + c.h * 0.86, z - w * 0.56, x1c - 1.5, yR + c.h * 0.92, z + w * 0.56, { collide: false, shadow: false });
-      // Side windows.
-      for (let wx = x0c + 2.5; wx < x1c - 2.5; wx += 1.25) {
-        for (const s of [-1, 1]) {
-          kit.box('tunnelDark', wx, floor + 0.85, z + s * w - 0.02, wx + 0.75, floor + 1.75, z + s * w + 0.02, { collide: false });
-        }
-      }
-    } else {
-      for (const s of [-1, 1]) kit.box('tunnelDark', x1c - 2.2, floor + 1.4, z + s * w - 0.02, x1c - 1.2, floor + 2.2, z + s * w + 0.02, { collide: false });
-    }
-    // Trucks and underframe.
-    kit.box('iron', x0c + 0.4, bottom, z - w + 0.3, x1c - 0.4, floor - 0.2, z + w - 0.3, { collide: false });
-    for (const tx of [x0c + 2.8, x1c - 2.8]) kit.box('iron', tx - 1.4, yR, z - w + 0.2, tx + 1.4, bottom + 0.2, z + w - 0.2, { collide: false });
-    x = x0c - 0.9;
   }
 }

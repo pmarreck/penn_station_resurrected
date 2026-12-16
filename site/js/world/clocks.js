@@ -123,10 +123,9 @@ export class Clocks {
   }
 }
 
-// Illustrative departure offsets for the gate indicators: each gate shows a
-// departure some minutes after the current station time, rounded to five
-// minutes, so the dials read like a working station without claiming a
-// historical timetable (E28).
+// Initial offsets for assigning the clockface of the hourly services. The
+// dispatcher plans eight to fifty minutes ahead, on five-minute marks. The
+// displayed times stay fixed between trains (see services.js).
 export function departureOffset(gateIndex, secondsOfDay) {
   const minutes = secondsOfDay / 60;
   const lead = 8 + ((gateIndex * 17) % 41);

@@ -10,6 +10,7 @@
 // departures and destinations are illustrative (E28).
 import * as THREE from 'three';
 import { departureOffset } from './clocks.js';
+import { SERVICES, nextBoardTime } from '../core/services.js';
 
 // Destinations served from Penn Station in its first years, Pennsylvania
 // Railroad on the lower-numbered tracks and Long Island Rail Road on the
@@ -86,7 +87,7 @@ export class Indicators {
     let dirty = false;
     const g = this.canvas.getContext('2d');
     for (let gate = 0; gate < this.gates; gate++) {
-      const text = shownTime(secondsOfDay / 60 + departureOffset(gate, secondsOfDay));
+      const text = shownTime(nextBoardTime(gate, secondsOfDay, departureOffset(gate, 0)));
       if (text === this.shown[gate]) continue;
       this.shown[gate] = text;
       dirty = true;
@@ -103,7 +104,7 @@ export class Indicators {
       g.fillStyle = '#e9e1cc';
       g.fillRect(W * 0.47, y + ROW * 0.14, W * 0.5, ROW * 0.72);
       g.fillStyle = '#1d1a16';
-      const name = DESTINATIONS[gate % DESTINATIONS.length];
+      const name = SERVICES.find(s => s.platform === gate+1)?.destination ?? DESTINATIONS[gate];
       g.font = `${Math.round(ROW * (name.length > 11 ? 0.34 : 0.42))}px Georgia, "Times New Roman", serif`;
       g.fillText(name, W * 0.72, y + ROW * 0.52);
     }

@@ -27,6 +27,7 @@ export const VIEWPOINTS = {
   concourseNorth: { label: 'Concourse, toward 33rd Street', x: 600, z: -110, eye: 5.3, heading: 95, pitch: 16, level: 'concourse' },
   gate: { label: 'Gate to the trains', x: 566, z: 0, eye: 5.3, heading: 180, pitch: -8, level: 'concourse' },
   platform: { label: 'Platform', x: 470, z: 2, eye: 5.3, heading: 0, pitch: 2, level: 'platform' },
+  locomotive: { label: "Electric locomotive", x: 817, z: -3, eye: 5.3, heading: 134, pitch: 0, level: "platform" },
 };
 
 export const DESTINATIONS = ['street', 'arcade', 'shoeshine', 'loggia', 'waitingRoom', 'concourse', 'gate', 'platform'];
@@ -82,7 +83,7 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
   group.add(kit.indicators.build());
   const trackLevel = [];
   group.traverse((o) => { if (o.userData.level === 'tracks') trackLevel.push(o); });
-  return { group, walk, materials, trackLevel, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
+  return { group, walk, materials, trackLevel, trains: kit.trains, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.

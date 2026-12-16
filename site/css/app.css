@@ -259,3 +259,10 @@ kbd {
   line-height: 1;
 }
 .menu #time-slider { width: calc(100% - 2.25rem); }
+.train-call {
+  bottom: max(4.2rem, calc(env(safe-area-inset-bottom) + 3.5rem));
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  border: 1px solid var(--accent);
+  background: var(--panel);
+}

@@ -5,6 +5,7 @@
 import { ACOUSTICS, impulseResponse, crowdDensity, rng } from './acoustics.js';
 import { footstepSamples, hoofSamples, noiseSamples, SURFACE_FOR_ZONE, SURFACE_NAMES } from './synth.js';
 import { Crowd } from './crowd.js';
+import { RailSound } from './rail.js';
 import { BarrelOrgan } from './organ.js';
 
 // How much of the outdoors reaches each zone, and how muffled it is.
@@ -88,6 +89,7 @@ export class Soundscape {
     hum.start();
     this.trains.connect(this.dry);
     this.trains.connect(this.wet);
+    this.rail = new RailSound(ctx, white, this.dry, this.wet);
     // The crowd: mostly heard as reverberation in the big rooms.
     this.crowdBus = new GainNode(ctx, { gain: 0 });
     const crowdTone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 3200, Q: 0.5 });
@@ -167,7 +169,7 @@ export class Soundscape {
   }
 
   // Called every frame with where the visitor is and what is around.
-  update({ zone, x, y, z, yaw, pitch, hour, passing = [], horizon = 0.4 }) {
+  update({ zone, x, y, z, yaw, pitch, hour, passing = [], trains = [], paused = false, horizon = 0.4 }) {
     const ctx = this.ctx, t = ctx.currentTime;
     this._enterZone(zone, t);
     const l = ctx.listener;
@@ -192,6 +194,7 @@ export class Soundscape {
     this.wind.gain.setTargetAtTime(w === 'snow' || w === 'overcast' ? 0.25 : 0.03, t, 1.5);
     this.patter.gain.setTargetAtTime(w === 'rain' ? 0.3 * (RAIN_ON_GLASS[zone] ?? 0.02) : 0, t, 0.8);
     this.trains.gain.setTargetAtTime(0.3 * (TRAINS[zone] ?? 0), t, 0.8);
+    this.rail.update(trains, x, TRAINS[zone] ?? 0, paused);
     this._street(this.people && this.enabled ? passing : [], x, z, t);
   }
 

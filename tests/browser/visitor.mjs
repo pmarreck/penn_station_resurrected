@@ -132,3 +132,44 @@ export async function threshold(page) {
     await page.eval('__penn.setPeople(true)');
   }
 }
+
+export async function services(page, out, original) {
+  const at = async iso => page.eval(`(() => {
+    __penn.setTime('2026-06-21T${iso}Z');
+    const call = document.getElementById('train-call');
+    return { board:__penn.boards[5], train:__penn.trains[1], caption:call.hidden ? '' : call.textContent };
+  })()`);
+  try {
+    await page.eval("__penn.view('platform')");
+    const arrival = await at('19:52:26');
+    assert.equal(arrival.train.state,'arriving');
+    assert.equal(arrival.board,'3 00');
+    const call=await at('19:59:43');
+    assert.ok(call.train.x>arrival.train.x);
+    assert.equal(call.train.state,'boarding');
+    assert.match(call.caption,/Platform 6 .*All aboard for Atlantic City/);
+    assert.equal(call.board,arrival.board);
+    await page.screenshot(path.join(out,'last-call.png'));
+    const leaving=await at('20:00:26');
+    assert.ok(leaving.train.x>call.train.x);
+    assert.equal(leaving.train.state,'departing');
+    assert.equal(leaving.board,'3 15');
+    assert.equal(leaving.caption,'');
+    const render=paused => page.eval(`__penn.soundCheck({zone:'platform',people:false,paused:${paused},trains:[__penn.trains[1]]})`);
+    const moving=await render(false), stopped=await render(true);
+    assert.ok(moving.rms>stopped.rms && moving.peak<1 && moving.bad===0);
+    assert.deepEqual(await at('19:52:26'),arrival);
+    const lead = await page.eval(`(() => {
+      const clock = Date.now, instant = clock();
+      try {
+        Date.now = () => instant;
+        document.getElementById('watch-departure').click();
+        __penn.render();
+        return __penn.trains[1].until;
+      } finally { Date.now = clock; }
+    })()`);
+    assert.equal(lead,25);
+  } finally {
+    await page.eval(`__penn.setTime('${original}')`);
+  }
+}

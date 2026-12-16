@@ -85,3 +85,12 @@ For `site/data/walla.mp3` the stereo recording was mixed to mono, filtered
 at 150 and 2300 Hz, faded at both ends for 0.3 seconds and encoded at
 24 kHz, 64 kbps. The spatial mix uses staggered excerpts at slightly
 different speeds. The file is served locally with the walk.
+
+## Rolling stock and operation
+
+The [New York Transit Museum train talk, slide 9](https://www.nytransitmuseum.org/wp-content/uploads/2024/09/Penn-Station-Train-Talk-at-Plaza-33-1.pdf#page=9)
+identifies the DD1s used out of Penn Station. The [Electric Railroaders'
+Association Bulletin, March 2015, p. 2](https://erausa.org/pdf/bulletin/2010s/2015/2015-03-bulletin.pdf#page=2)
+describes Long Island's early electric service into the station. These
+references inform the choice of train types. E47 describes the imagined
+timetable and the calls. No historic voice recording is used.

@@ -1,5 +1,6 @@
 // The minimal interface: a place name that fades, a corner menu with time,
 // quality and destinations, and the about panel. Everything can be hidden.
+import { watchIn } from '../core/services.js';
 import { newYorkParts, stationClock } from '../core/nytime.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +30,16 @@ export class Hud {
     this.timeLabel = $('time-label');
     this.clockNote = $('clock-note');
     this.about = $('about');
+    for (const id of ['watch-arrival', 'watch-departure']) {
+      $(id).addEventListener('click', () => {
+        const arrival = id === 'watch-arrival';
+        const seconds = stationClock(clock.instant()).secondsOfDay;
+        clock.shift(1000 * watchIn(seconds, arrival));
+        this.setPaused(false);
+        this.toggleMenu(false);
+        onTeleport(arrival ? 'platform' : 'locomotive');
+      });
+    }
 
     this.menuButton.addEventListener('click', () => this.toggleMenu());
     $('menu-close').addEventListener('click', () => this.toggleMenu(false));
