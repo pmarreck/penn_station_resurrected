@@ -86,7 +86,7 @@
 		{
 			"id": "loggia",
 			"title": "The loggia",
-			"text": "The arcade ends at the loggia, the landing at the head of the grand stairway. The surviving descriptions give no dimensions for it, so the proportions in this model are estimated from photographs. The railroad's booklet pictures it in two views, titled 'Arcade Entrance to Loggia and Main Waiting Room' and 'Corner of Loggia at the head of Grand Stairway, looking through the Arcade to Seventh Avenue.' The engineers describe the stairway as lying at the entrance to the waiting room.",
+			"text": "The arcade ends at the loggia, the landing at the head of the grand stairway. The surviving descriptions give no dimensions for it, so the proportions in this model are estimated from the 1910 plan and photographs. The railroad's booklet pictures it in two views, titled 'Arcade Entrance to Loggia and Main Waiting Room' and 'Corner of Loggia at the head of Grand Stairway, looking through the Arcade to Seventh Avenue.' The engineers describe the stairway as lying at the entrance to the waiting room.",
 			"confidence": "interpretive",
 			"sources": [
 				"R1 plates between printed pp. 12-15 (captions quoted exactly)",
@@ -111,7 +111,7 @@
 				"Railroad Museum of Pennsylvania, Cassatt photograph and description (figure, height, foundry, unveiling and present location)"
 			],
 			"at": [
-				327.5,
+				335.5,
 				-9
 			],
 			"level": "arcade"
@@ -458,6 +458,21 @@
 				274
 			],
 			"level": "exitConcourse"
+		},
+		{
+			"id": "concourse-time",
+			"title": "One minute across the station",
+			"text": "Look north along the glass roof. Both hanging clocks take their time from the same source. In the original station, a master clock in the train dispatcher’s office sent electric impulses to the public clocks every minute. The great waiting room had a motor-driven dial fifteen feet across. The 1962 view adds the Benrus sign and the illuminated time above the souvenir counter. The sizes and suspension points of the two hanging clocks are estimates.",
+			"confidence": "interpretive",
+			"sources": [
+				"ASCE Trans. 69, Gibbs, pp. 267-268 (clock system)",
+				"HABS NY-5471, photographs 8 and 9, April 24, 1962 (clocks and shops)"
+			],
+			"at": [
+				605,
+				-137
+			],
+			"level": "concourse"
 		}
 	]
 }

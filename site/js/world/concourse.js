@@ -1,3 +1,4 @@
+import { arrivals } from './arrivals.js';
 // The concourse: floor of vault lights, the granite court walls, the glass
 // vaults, the glazed end walls, the lower Guastavino-roofed bands and the
 // stairs down to the platforms with their gates and train indicators.
@@ -91,9 +92,8 @@ export function buildConcourse(kit, quality) {
     for (const [c0, c1] of [[SC - 14, SC - 2], [SC + 2, SC + 14]]) {
       kit.stairs('travertine', 'z', zs(ze - LAND - RUN), zs(ze - LAND), y, yf(RISE), m(c0), m(c1), 17, { name: 'concourse, steps toward the street', sideKey: 'granite' });
     }
-    // The pier between the flights, and its lamp.
-    const [p0, p1] = span(ze - LAND - RUN, ze - LAND);
-    kit.box('granite', m(SC - 2), y, p0, m(SC + 2), yf(RISE + 3.5), p1, { name: 'stair pier' });
+    // The central flight between the sloping dividers leaves the view open.
+    kit.stairs('granite', 'z', zs(ze - LAND - RUN), zs(ze - LAND), y, yf(RISE), m(SC-2), m(SC+2), 17, { name: 'concourse, steps toward the street' });
     // Lettering over the cab-stand doorway on the north side (F2).
     if (s > 0) {
       const sign = letteredBand('CARRIAGES AND TAXICABS', 1024, 96);
@@ -164,10 +164,12 @@ export function buildConcourse(kit, quality) {
   for (const x of [(G.XWALL + G.XE) / 2, G.XC]) {
     for (let i = 0; i < 3; i++) {
       const z = (G.MAIN_Z[i] + G.MAIN_Z[i + 1]) / 2;
-      ringChandelier(kit, x, z, y + m(22), (G.roofHeight(x, z) ?? y + m(60)) - 0.4);
+      const lampX = x === G.XC ? x + m(14) : x;
+      ringChandelier(kit, lampX, z, y + m(22), (G.roofHeight(lampX, z) ?? y + m(60)) - 0.4);
     }
   }
 
+  arrivals(kit);
   buildConcourseSteel(kit, quality);
 }
 

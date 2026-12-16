@@ -84,6 +84,13 @@ export function pipeRail(kit, ax, az, bx, bz, y) {
   kit.bar('iron', p(0, rail), p(1, rail), 0.05, 0.05);
   kit.bar('iron', p(0, rail * 0.5), p(1, rail * 0.5), 0.035, 0.035);
   const n = Math.max(1, Math.round(len / 6));
+  // Crossed iron panels beneath the handrail (HABS NY-5471-9).
+  for (let i = 0; i < n; i++) {
+    const a = i/n, b = (i+1)/n;
+    kit.bar("iron",p(a,0.12),p(b,rail-0.1),0.032,0.032);
+    kit.bar("iron",p(b,0.12),p(a,rail-0.1),0.032,0.032);
+    kit.bar("iron",p(a,0.12),p(b,0.12),0.035,0.035);
+  }
   for (let i = 0; i <= n; i++) kit.bar('iron', p(i / n, 0), p(i / n, rail), 0.05, 0.05);
   kit.walk.addWall(m(ax), m(az), m(bx), m(bz), y - 0.5, y + rail, 'concourse railing');
 }

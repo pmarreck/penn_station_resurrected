@@ -1,3 +1,4 @@
+import { grandFlights } from './grand-stair.js';
 // Main entrance vestibule, the shopping arcade, the loggia and the grand
 // stairway down into the general waiting room. Sources: R1 pp. 10-13;
 // F&O'B p. 193 (suspended vaults with lunettes); photographs 2016815387
@@ -184,15 +185,9 @@ function buildLoggiaAndStair(kit, y, yf) {
   // Grand stairway (R1 p. 13; Gibbs p. 250): two flights with a landing.
   const g = GRAND_STAIR;
   const yTop = y, yBot = LEVEL.waitingRoom;
-  const half = g.risers / 2;
   const yMid = yTop + (yBot - yTop) / 2;
   const c0 = m(-g.halfWidth), c1 = m(g.halfWidth);
-  kit.stairs('travertine', 'x', m(g.x0), m(g.landingX0), yTop, yMid, c0, c1, half, { name: 'grand stair, upper flight', sideKey: 'travertine' });
-  kit.slab('travertine', m(g.landingX0), c0, m(g.landingX1), c1, yMid, 0.6, { name: 'grand stair landing' });
-  kit.stairs('travertine', 'x', m(g.landingX1), m(g.x1), yMid, yBot, c0, c1, half, { name: 'grand stair, lower flight', sideKey: 'travertine' });
-  // Landing side walls.
-  kit.walk.addWall(m(g.landingX0), c0, m(g.landingX1), c0, yMid - 1, yMid + 2, 'landing side');
-  kit.walk.addWall(m(g.landingX0), c1, m(g.landingX1), c1, yMid - 1, yMid + 2, 'landing side');
+  grandFlights(kit);
   // Solid mass beneath the stair, faced in travertine.
   kit.box('travertineDark', m(g.x0), yBot, c0 - m(3), m(WAITING_ROOM.centerX - WAITING_ROOM.halfWidth), yMid - 0.3, c0, { collide: false });
   kit.box('travertineDark', m(g.x0), yBot, c1, m(WAITING_ROOM.centerX - WAITING_ROOM.halfWidth), yMid - 0.3, c1 + m(3), { collide: false });

@@ -29,13 +29,24 @@ export function dialTexture(size = 512, { roman = true } = {}) {
     g.lineTo(r + Math.sin(a) * r1, r - Math.cos(a) * r1);
     g.stroke();
   }
+  if (roman) {
+    g.lineWidth = size*0.012;
+    g.beginPath(); g.arc(r,r,r*0.5,0,Math.PI*2); g.stroke();
+    for(let i=0;i<12;i++) {
+      const a = Math.PI*(i+0.5)/6;
+      g.beginPath();
+      for(const k of [0.5,0.78]) g.lineTo(r+Math.sin(a)*r*k,r-Math.cos(a)*r*k);
+      g.stroke();
+    }
+    g.beginPath(); g.arc(r,r,r*0.056,0,Math.PI*2); g.fillStyle="#1d1a16"; g.fill();
+  }
   g.fillStyle = '#1d1a16';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `bold ${Math.round(size * (roman ? 0.098 : 0.1))}px "Times New Roman", Georgia, serif`;
+  g.font = `bold ${Math.round(size * (roman ? 0.108 : 0.1))}px "Times New Roman", Georgia, serif`;
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
-    const rr = r * 0.66;
+    const rr = r * 0.65;
     g.save();
     g.translate(r + Math.sin(a) * rr, r - Math.cos(a) * rr);
     if (roman) g.rotate(a);
@@ -69,7 +80,7 @@ export class Clocks {
   build() {
     const romanTex = dialTexture(512, { roman: true });
     const faceGeo = new THREE.CircleGeometry(1, 48);
-    const rimGeo = new THREE.TorusGeometry(1.02, 0.05, 8, 48);
+    const rimGeo = new THREE.TorusGeometry(1.02, 0.05, 5, 48);
     const faceRoman = new THREE.MeshStandardMaterial({ map: romanTex, roughness: 0.55, emissive: 0xfff1d6, emissiveIntensity: 0, emissiveMap: romanTex });
     const bronze = new THREE.MeshStandardMaterial({ color: 0x4d3b26, metalness: 0.85, roughness: 0.4 });
     this.faceMaterials = [faceRoman];
@@ -99,7 +110,7 @@ export class Clocks {
   }
 
   setLit(level) {
-    for (const m of this.faceMaterials || []) m.emissiveIntensity = level;
+    for (const m of this.faceMaterials || []) m.emissiveIntensity = 0.34 + level;
   }
 
   update(clock) {
@@ -115,7 +126,7 @@ export class Clocks {
       tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.hour)).multiply(sc.makeScale(r * 0.105, r * 0.52, 0.01 * r + 0.01));
       this.hours.setMatrixAt(i, tmp);
       off.makeTranslation(0, 0, 0.03 * r + 0.015);
-      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.minute)).multiply(sc.makeScale(r * 0.065, r * 0.78, 0.01 * r + 0.01));
+      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.minute)).multiply(sc.makeScale(r * 0.052, r * 0.88, 0.01 * r + 0.01));
       this.minutes.setMatrixAt(i, tmp);
     });
     this.hours.instanceMatrix.needsUpdate = true;

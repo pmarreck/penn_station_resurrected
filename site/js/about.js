@@ -2,7 +2,12 @@
 export const ABOUT_HTML = `
 <p>This is a full-scale reconstruction of Pennsylvania Station in New York,
 designed by McKim, Mead &amp; White and opened in 1910. It was demolished from
-1963. The model is set in its first years of operation, about 1910 to 1913.</p>
+1963. The opening years, about 1910 to 1913, are the starting point.</p>
+<p>Choose April 1962 in Photographic details to see the grand stair's two
+moving flights, benches, advertising and souvenir counter seen in Cervin
+Robinson's Historic American Buildings Survey photographs. The clock above
+the counter spells out the time in lamps. The trains, clothing, timetable
+and street scene still represent the opening years.</p>
 <p>Dimensions come from the Pennsylvania Railroad's 1910 description of the
 station and from the engineering papers and plates published in the
 <em>Transactions of the American Society of Civil Engineers</em>, volume 69

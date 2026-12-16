@@ -3,7 +3,7 @@
 // level the point lies on. Journeys follow the documented public route; the
 // patterns of movement are interpretive (E32). Pure data and geometry, so it
 // can be checked against the walkable floors in a test.
-import { TRACKS, departureZ } from './plan.js';
+import { TRACKS, GRAND_STAIR, departureZ } from './plan.js';
 
 // [x, z, width, level]
 const P = (x, z, w, level) => ({ x, z, w, level });
@@ -11,7 +11,7 @@ const P = (x, z, w, level) => ({ x, z, w, level });
 const entry = (side) => [
   P(-28, side * 200, 10, 'sidewalk'), P(-28, side * 30, 10, 'sidewalk'), P(-10, side * 6, 8, 'sidewalk'),
   P(6, 0, 8, 'arcade'), P(30, 0, 24, 'arcade'), P(110, 0, 30, 'arcade'), P(250, 0, 30, 'arcade'),
-  P(305, 0, 30, 'arcade'), P(322, 0, 24, 'arcade'), P(372, 0, 24, 'waitingRoom'),
+  P(305, side*9, 6, 'arcade'), P(GRAND_STAIR.x0, side*9.7, 2, 'arcade'), P(GRAND_STAIR.x1, side*9.7, 2, 'waitingRoom'),
   P(395, 0, 30, 'waitingRoom'), P(455, 0, 20, 'waitingRoom'), P(490, 0, 26, 'waitingRoom'),
 ];
 

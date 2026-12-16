@@ -1,3 +1,4 @@
+import { publicClocks } from './public-clocks.js';
 import { hangNotices } from './notices.js';
 // Assembles the whole station and its walking model, and names the places a
 // visitor can go: destinations for the menu and the matched-photograph
@@ -12,7 +13,7 @@ import { buildArcade } from './arcade.js';
 import { buildWaitingRoom } from './waitingroom.js';
 import { buildConcourse } from './concourse.js';
 import { buildTracks } from './tracks.js';
-import { m, LEVEL, TRACKS } from './plan.js';
+import { m, LEVEL, TRACKS, WEST_OPENING } from './plan.js';
 
 // Viewpoints in plan feet; heading is the direction looked toward (degrees,
 // 0 = toward Eighth Avenue/west, 90 = uptown/north), pitch in degrees.
@@ -21,17 +22,25 @@ export const VIEWPOINTS = {
   entrance: { label: 'Main entrance', x: 6, z: 0, eye: 5.3, heading: 0, pitch: 4, level: 'arcade' },
   arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
   shoeshine: { label: "Shoe shine", x: 87, z: -8, eye: 5.3, heading: 270, pitch: -8, level: "arcade" },
-  loggia: { label: 'Head of the grand stairway', x: 312, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
+  clockHall: { label:'Under the concourse clocks', fov:60, x:605.16, z:-157, eye:5.3, heading:90, pitch:7, level:'arcade' },
+  counter: { label:'Concourse from the southeast', fov:51, x:577, z:-129, eye:5.3, heading:75, pitch:14, level:'concourse' },
+  souvenirs: { label:'Souvenirs and novelties', x:595, z:33, eye:5.3, heading:72, pitch:12, level:'concourse' },
+  stairRide: { label:'Foot of the grand stair', x:388, z:-2.3, eye:5.3, heading:180, pitch:19, level:'waitingRoom' },
+  incoming: { label:'Incoming trains', x:605.16, z:-137, eye:5.3, heading:90, pitch:-16, level:'concourse' },
+  capitals: { label:'Corinthian columns', fov:56, x:415, z:146, eye:5.3, heading:249, pitch:13, level:'sidewalk' },
+  descent: { label:'Beside Cassatt', fov:65, x:324, z:-5, eye:5.3, heading:337, pitch:2, level:'arcade' },
+  crossRail: { label:'West bay ironwork', x:707, z:134.9, eye:5.3, heading:230, pitch:-10, level:'concourse' },
+  loggia: { label: 'Head of the grand stairway', x: 320, z: 0, eye: 5.3, heading: 0, pitch: -6, level: 'arcade' },
   cassatt: {
-    label: 'Alexander Johnston Cassatt', x: 325, z: -9, eye: 5.3, heading: 282, pitch: 14, level: 'arcade',
+    label: 'Alexander Johnston Cassatt', x: 333, z: -9, eye: 5.3, heading: 282, pitch: 14, level: 'arcade',
     // Step back across the flight to fit both ends of the tablet on a phone.
-    narrow: { x: 327.5, z: -3, heading: 270, pitch: 13 },
+    narrow: { x: 335.5, z: -5.65, heading: 270, pitch: 9 },
   },
   waitingRoom: { label: 'General waiting room', x: 432, z: -96, eye: 5.3, heading: 92, pitch: 14, level: 'waitingRoom' },
   tickets: { label: 'Ticket windows', x: 388, z: -95, eye: 5.3, heading: 171, pitch: 8, level: 'waitingRoom' },
   parcels: { label: 'Parcel room', x: 375, z: 84, eye: 5.3, heading: 167, pitch: 5, level: 'waitingRoom' },
   telephones: { label: 'Telephones', x: 433, z: 89, eye: 5.3, heading: 8, pitch: 6, level: 'waitingRoom' },
-  stairView: { label: 'Waiting room, toward the stair', x: 455, z: 0, eye: 5.3, heading: 180, pitch: 10, level: 'waitingRoom' },
+  stairView: { label: 'Waiting room, toward the stair', fov:51, x: 455, z: 0, eye: 5.3, heading: 180, pitch: 10, level: 'waitingRoom' },
   concourse: { label: 'Concourse', x: 646, z: -107.4, eye: 5.3, heading: 124, pitch: 17, level: 'concourse' },
   concourseNorth: { label: 'Concourse, toward 33rd Street', x: 600, z: -110, eye: 5.3, heading: 95, pitch: 16, level: 'concourse' },
   gate: { label: 'Gate to the trains', x: 561, z: 0, eye: 5.3, heading: 180, pitch: -29, level: 'concourse' },
@@ -40,10 +49,10 @@ export const VIEWPOINTS = {
   platform: { label: 'Platform', x: 470, z: 2, eye: 5.3, heading: 0, pitch: 2, level: 'platform' },
   movingStair: { label: 'Moving stair to the private street', x: 407.3, z: 278, eye: 5.3, heading: 90, pitch: 6, level: 'exitConcourse' },
   streetStairs: { label: 'Stairs to 33rd Street', x: 605, z: 166, eye: 5.3, heading: 90, pitch: 16, level: 'sidewalk' },
-  locomotive: { label: "Electric locomotive", x: 817, z: -3, eye: 5.3, heading: 134, pitch: 0, level: "platform" },
+  locomotive: { label: "Electric locomotive", fov:50, x: 823, z: 8, eye: 5.3, heading: 155, pitch: 4, level: "platform" },
 };
 
-export const DESTINATIONS = ['street', 'arcade', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'gate', 'platform', 'movingStair'];
+export const DESTINATIONS = ['street', 'arcade', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'clockHall', 'incoming', 'counter', 'crossRail', 'gate', 'platform', 'locomotive', 'movingStair', 'capitals', 'descent', 'stairRide'];
 
 // Zone (lighting) for a floor name.
 export function zoneForFloor(name = '') {
@@ -73,11 +82,12 @@ export function zoneForFloor(name = '') {
   return n === '' ? 'street' : null;
 }
 
-export function buildStation({ quality = 'medium', onProgress = () => {} } = {}) {
+export function buildStation({ late = false, quality = 'medium', onProgress = () => {} } = {}) {
   const walk = new WalkWorld(4);
   const materials = makeMaterials(quality);
   const kit = new Kit(walk, materials);
   kit.quality = quality;
+  kit.late = late;
   kit.clocks = new Clocks();
   kit.indicators = new Indicators(TRACKS.count);
   const steps = [
@@ -91,13 +101,18 @@ export function buildStation({ quality = 'medium', onProgress = () => {} } = {})
     onProgress(label);
     fn();
   }
+  publicClocks(kit);
   hangNotices(kit);
   const group = kit.build();
   group.add(kit.clocks.build());
   group.add(kit.indicators.build());
   const trackLevel = [];
+  // Exterior column orders and shop-window stock cannot be seen from
+  // under the platforms or the interior of the glass train shed.
+  const approach = group.children.filter(o => ["graniteColumn","arcade goods"].includes(o.name));
+  const highSteel = group.children.filter(o => ["concourse steel","roof grid"].includes(o.name));
   group.traverse((o) => { if (o.userData.level === 'tracks') trackLevel.push(o); });
-  return { group, walk, materials, trackLevel, movingStair: kit.movingStair, trains: kit.trains, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
+  return { readers: kit.readers, group, walk, materials, trackLevel, approach, highSteel, escalators:kit.escalators, updateBulbs: kit.updateBulbs, movingStair: kit.movingStair, trains: kit.trains, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.
@@ -110,6 +125,7 @@ export function viewpoint(name, aspect = 1) {
   const dx = Math.cos(heading), dz = Math.sin(heading);
   return {
     name,
+    fov: aspect < 0.7 ? 70 : v.fov ?? 70,
     label: v.label,
     x: m(v.x),
     z: m(v.z),
@@ -118,4 +134,29 @@ export function viewpoint(name, aspect = 1) {
     yaw: Math.atan2(-dx, -dz),
     pitch: (v.pitch * Math.PI) / 180,
   };
+}
+
+// Skip heavy batches only behind masonry. Both rows of gates and the
+// cross-rail views need tracks visible from the floor above.
+export function visibleLevels(station,eye) {
+  const below = eye.y < LEVEL.concourse - 1;
+  const tracks = below || (eye.x > 155 && eye.x < 178) ||
+    (eye.x > m(WEST_OPENING.x0-55) && eye.x < m(WEST_OPENING.x1+10));
+  const indoors = below || (eye.x > m(340) && eye.x < m(725) && Math.abs(eye.z) < m(161));
+  for (const o of station.trackLevel) o.visible = tracks;
+  for (const o of station.approach) o.visible = !indoors;
+  for (const o of station.highSteel) o.visible = eye.x > m(280);
+  return tracks;
+}
+
+export function ride(station,player,dt) {
+  const rise = station.movingStair.advance(dt);
+  const belt = station.escalators?.advance(dt);
+  const dx = belt && player.floorName.startsWith('grand stair escalator')
+    ? (player.floorName.endsWith('up') ? -belt : belt) : 0;
+  const dz = player.floorName.startsWith('moving stair') ? rise : 0;
+  if (dx || dz) {
+    const next = station.walk.move(player,dx,dz);
+    player.x=next.x; player.y=next.y; player.z=next.z;
+  }
 }

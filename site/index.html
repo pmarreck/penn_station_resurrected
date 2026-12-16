@@ -54,6 +54,14 @@
 <section id="menu" class="panel menu" aria-label="Settings" hidden>
   <button id="menu-close" class="close" type="button" aria-label="Close menu">×</button>
   <div class="menu-row">
+    <label for="era">Photographic details</label>
+    <select id="era">
+      <option value="1910">Opening years · 1910–13</option>
+      <option value="1962">April 1962 · clocks, shops and escalators</option>
+    </select>
+    <p class="note">Changing the period reloads the walk. Trains, street traffic and clothing remain from the opening years.</p>
+  </div>
+  <div class="menu-row">
     <label for="time-slider">Time of day <span id="time-label"></span></label>
     <input id="time-slider" type="range" min="0" max="1439" step="1">
     <div class="menu-buttons">

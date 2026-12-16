@@ -85,7 +85,7 @@ export const ARCADE = Object.freeze({
 // Loggia at the head of the grand stairway (R1 p. 13).
 export const LOGGIA = Object.freeze({
   x0: 282,
-  x1: 322,
+  x1: 330,                               // upper nosing, P1 (E55)
   halfWidth: 48,                         // P1 street plan
   height: 56,                            // estimated (E13)
 });
@@ -93,10 +93,10 @@ export const LOGGIA = Object.freeze({
 // Grand stairway: R1 39 ft 6 in wide, Gibbs 40 ft; rise from the arcade to
 // the waiting-room floor, 21.2 ft at the street datum (E13).
 export const GRAND_STAIR = Object.freeze({
-  x0: 322,                               // head
-  x1: 372,                               // foot, on the waiting-room floor
-  landingX0: 344,
-  landingX1: 350,
+  x0: LOGGIA.x1,                         // head
+  x1: 376,                               // foot, on the waiting-room floor
+  landingX0: 351,
+  landingX1: 355,
   halfWidth: 39.5 / 2,
   risers: 40,
 });
@@ -329,6 +329,8 @@ export function departureZ(platformZ) {
 
 // One footprint for the walking surface, its luminous underside and the
 // fixtures fixed to it. Both sides of the slab stop at the same openings.
+export const ARRIVALS = Object.freeze({axis:(XE+XW)/2, half:6, top:-133, end:-114});
+
 export function concourseDeck() {
   const [east,west] = PLATFORM_STAIR.rows;
   const edge = CONCOURSE.endZ, end = CONCOURSE.westWall;
@@ -350,7 +352,11 @@ export function concourseDeck() {
   }
   const eastEnd = cut(east,edge);
   add(CONCOURSE.eastWallFace,-edge,eastEnd,edge);
-  add(east.top,-edge,west.top,edge);
+  const {axis,half:radius,top,end:foot} = ARRIVALS;
+  add(east.top,-edge,west.top,top);
+  add(east.top,top,axis-radius,foot);
+  add(axis+radius,top,west.top,foot);
+  add(east.top,foot,west.top,edge);
   add(west.top,-edge,end,-westEdge);
   add(west.top,westEdge,end,edge);
   const causeway = 'concourse, west causeway';

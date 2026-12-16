@@ -58,7 +58,7 @@ function consist(suburban) {
   let front=0;
   for (const [i,len] of lengths.entries()) {
     const loco = i===0 && !suburban;
-    const paint = loco ? 0x24332c : suburban ? 0x574032 : red;
+    const paint = loco ? 0x702820 : suburban ? 0x574032 : red;
     const x=front-len/2, half=len/2, w=1.5;
     body.box(iron,[x,0.86,0],[len-0.48,0.52,2.6]);
     body.box(paint,[x,2.14,0],[len-0.21,2.2,2*w]);
@@ -76,12 +76,15 @@ function consist(suburban) {
         body.box(brass,[door+0.36,1.99,s*1.577],[0.037,0.31,0.041]);
       }
       if (loco) {
-        body.box(iron,[front-0.068,2.735,s*0.71],[0.106,0.76,0.931]);
-        body.box(brass,[front+0.021,2.74,s*1.27],[0.062,0.11,0.12]);
-        body.limb(roof,[front+0.08,1.3,s*1.29],[front+0.08,2.18,s*1.29],0.033);
-        body.limb(brass,[front+0.08,1.42,s*1.29],[front+0.08,1.42,s*0.34],0.029);
-        body.box(roof,[front+0.04,2.34,s*0.71],[0.21,0.067,1.08]);
-        body.box(blackGlass,[front-0.034,2.73,s*0.71],[0.08,0.63,0.81]);
+        // The paired round-ended cab windows, safety rail and end platform
+        // follow the color postcard. The shade of red is an interpretation.
+        const side = s*0.92;
+        body.oval(brass,[front-0.05,2.48,side],[0.085,0.48,0.35]);
+        body.oval(blackGlass,[front-0.027,2.48,side],[0.085,0.448,0.32]);
+        body.box(iron,[front+0.2,1.21,side],[0.73,0.14,1.05]);
+        for (const t of [0.46,1.36]) body.limb(iron,[front+0.48,1.24,t*s],[front+0.48,2.11,t*s],0.026);
+        body.limb(brass,[front+0.48,2.11,s*1.36],[front+0.48,2.11,s*0.46],0.028);
+        body.limb(iron,[front+0.48,2.11,s*1.36],[front-0.1,2.11,s*1.36],0.024);
         for(const offset of [-1,1]) {
           const center=x+offset*len/4;
           body.box(blackGlass,[center,2.48,s*1.51],[4.4,1.04,0.06]);
@@ -100,11 +103,14 @@ function consist(suburban) {
     if (loco) {
       body.box(iron,[front,1.24,0],[0.49,0.18,3]);
       body.box(blackGlass,[front+0.19,1.05,0],[0.45,0.21,0.37]);
-      body.oval(brass,[front-0.07,2.05,0],[0.098,0.225,0.225]);
-      body.oval(red,[front-0.036,2.05,0],[0.09,0.19,0.19]);
-      body.limb(iron,[front-0.31,3.19,0],[front+0.07,3.19,0],0.245);
-      body.limb(brass,[front+0.071,3.19,0],[front+0.125,3.19,0],0.219);
-      body.oval(0xffefc3,[front,3.19,0],[0.23,0.21,0.21]);
+      body.box(roof,[front-0.08,2.2,0],[0.13,1.98,0.92]);
+      body.box(paint,[front,2.2,0],[0.03,1.91,0.84]);
+      body.box(blackGlass,[front+0.02,2.63,0],[0.04,0.78,0.65]);
+      body.box(brass,[front+0.04,2.02,0.27],[0.04,0.044,0.17]);
+      body.box(iron,[front-0.46,3.38,0],[1.42,0.084,3.11]);
+      body.limb(iron,[front-0.31,3.65,0],[front+0.07,3.65,0],0.245);
+      body.limb(brass,[front+0.071,3.65,0],[front+0.125,3.65,0],0.219);
+      body.oval(0xffefc3,[front,3.65,0],[0.23,0.21,0.21]);
       for(const s of [-1,1]) body.box(roof,[x+s*4.68,3.52,0],[7.6,0.28,2.14]);
     } else {
       body.box(roof,[x,3.58,0],[len-2.74,0.4,1.59]);

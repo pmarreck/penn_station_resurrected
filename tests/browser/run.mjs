@@ -1,3 +1,4 @@
+import { incoming, photographed } from './period.mjs';
 import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs';
 // Browser checks against the built site, served at the GitHub Pages project
 // subpath: the page loads without errors or missing files, renders every
@@ -213,10 +214,11 @@ async function main() {
 
     await check('route: walk through both service bays and stop at the counters', () => serviceBays(page, walkRoute));
 
+    await check('route: descend to incoming trains and return', () => incoming(page,walkRoute));
     await check('route: up the steps at each end of the concourse to the landing', async () => {
       const ft = (x, z) => ({ x: x * 0.3048, z: z * 0.3048 });
       for (const side of [1, -1]) {
-        const route = [ft(640, side * 100), ft(597, side * 130), ft(597, side * 150), ft(597, side * 157.5)];
+        const route = [ft(640, side * 100), ft(597, side * 108), ft(597, side * 130), ft(597, side * 150), ft(597, side * 157.5)];
         await page.eval("window.__penn.visit(640, " + side * 100 + ", 'concourse')");
         let s = await page.eval('window.__penn.state()');
         for (const wp of route) {
@@ -432,6 +434,7 @@ async function main() {
       assert.ok(r.bytes <= 3.5e6, `page loads ${r.bytes} bytes, over 3.5 MB`);
     });
 
+    await check('1962: clocks, arrivals and both directions on the grand stair', () => photographed(chrome,server.url,OUT,walkRoute,BUDGETS.medium));
     await check('live clock: slider, Escape, pause, resume, Now and minute changes on a phone screen', () => liveTime(chrome, server.url, OUT));
     await check('sound: a browser that refuses audio still enters the walk without errors', async () => {
       const p = await chrome.newPage();

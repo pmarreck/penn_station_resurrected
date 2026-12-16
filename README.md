@@ -9,6 +9,11 @@ stand under the glass and steel of the concourse.
 
 [Walk through the station](https://pmarreck.github.io/penn_station_resurrected/) in a browser with WebGL 2, or start in the [concourse at dusk](https://pmarreck.github.io/penn_station_resurrected/?view=concourse&t=2026-06-22T00:35:00Z).
 
+[Look north under the clocks in April 1962](https://pmarreck.github.io/penn_station_resurrected/?era=1962&view=clockHall&t=2026-04-24T17:03:00Z).
+The time menu switches between the opening years and selected 1962 interior
+details. [Compare six viewpoints with the photographs](docs/plan_context/photographic-views.md)
+and see which features remain estimates.
+
 ## What is modeled
 
 - Passing horse cabs and motorcars on Seventh Avenue.

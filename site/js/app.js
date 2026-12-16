@@ -5,20 +5,22 @@ import { SimClock, stationClock } from './core/nytime.js';
 import { Controls, intentToWorld } from './ui/controls.js';
 import { Hud } from './ui/hud.js';
 import { TrainCalls } from './ui/train-calls.js';
-import { buildStation, viewpoint, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
+import { buildStation, viewpoint, visibleLevels, ride, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
 import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { People } from './world/people.js';
 import { Traffic } from './world/traffic.js';
 import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
-import { LEVEL, m, WEST_OPENING } from './world/plan.js';
+import { LEVEL } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel, StoryFinder } from './ui/placards.js';
 import { PlanMap, levelOf, planTransform, EXIT_LEVEL_BELOW, TRACK_LEVEL_BELOW } from './ui/map.js';
 import { Soundscape } from './audio/soundscape.js';
 import { StepCounter } from './audio/acoustics.js';
 
 const params = new URLSearchParams(location.search);
+const late = params.get('era') === '1962';
+let lastView;
 const TEST = params.has('test');
 const coarse = matchMedia('(pointer: coarse)').matches;
 const stored = (() => { try { return localStorage.getItem('penn.quality'); } catch { return null; } })();
@@ -83,9 +85,13 @@ let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
 
 function placeAt(name) {
+  lastView = name;
   placardPanel?.leaveClock?.();
   jumped = true;
   const v = viewpoint(name, camera.aspect);
+  camera.fov = v.fov;
+  camera.updateProjectionMatrix();
+  placardPanel.compact = ["descent","stairView","stairRide","capitals"].includes(name);
   const f = station.walk.highestFloorAt(v.x, v.z, v.floorY + 0.5);
   player.x = v.x;
   player.z = v.z;
@@ -229,11 +235,7 @@ function step(dt, render = true) {
     footsteps.rest();
   }
   if (!hud.paused && !reducedMotion && !api.reducedMotion && entered && !hud.menuOpen && !planMap.open && dt > 0) {
-    const distance = station.movingStair.advance(dt);
-    if (player.floorName.startsWith('moving stair')) {
-      const next = station.walk.move(player, 0, distance);
-      player.x = next.x; player.y = next.y; player.z = next.z;
-    }
+    ride(station,player,dt);
   }
   const f = station.walk.floorAt(player.x, player.z, player.y, 0.05, 0.05);
   if (f) player.floorName = f.floor.name;
@@ -244,19 +246,17 @@ function step(dt, render = true) {
   camera.rotation.set(controls.pitch, controls.yaw, 0);
 
   const zone = zoneForFloor(player.floorName) ?? 'street';
-  // Look down either gate row, including the wide west openings.
-  const showTracks = camera.position.y < LEVEL.concourse - 1 ||
-    (camera.position.x > 155 && camera.position.x < 178) ||
-    (camera.position.x > m(WEST_OPENING.x0-55) && camera.position.x < m(WEST_OPENING.x1+10));
-  for (const o of station.trackLevel) o.visible = showTracks;
+  const showTracks = visibleLevels(station,camera.position);
   const stationTime = stationClock(now);
   people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks);
   const passing = traffic.update(stationTime.secondsOfDay, player, prefs.people && !reducedMotion);
   station.shine.occupants.visible = prefs.people;
+  if (station.readers) station.readers.visible = prefs.people;
   station.shine.brush.rotation.y = reducedMotion ? 0 : 0.24 * Math.sin(now.getTime() * 0.021);
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
   station.clocks.update(stationTime);
+  api.bulbs = station.updateBulbs?.(stationTime.secondsOfDay);
   station.indicators.update(stationTime.secondsOfDay, sky.lampsOn);
   api.trains = station.trains.update(stationTime.secondsOfDay, showTracks, prefs.people);
   calls.update(api.trains,player,zone,hud,prefs,entered && audio);
@@ -298,7 +298,7 @@ async function start() {
   loading.textContent = 'Building the station…';
   await new Promise((r) => setTimeout(r, 30));
   const t0 = performance.now();
-  station = buildStation({ quality: QUALITY, onProgress: (l) => { loading.textContent = `Building: ${l}…`; } });
+  station = buildStation({ late, quality: QUALITY, onProgress: (l) => { loading.textContent = `Building: ${l}…`; } });
   scene.add(station.group);
   atmosphere = new Atmosphere(scene, renderer, { quality: QUALITY });
   atmosphere.setLamps(station.lamps);
@@ -352,10 +352,19 @@ async function start() {
       document.getElementById('placards-toggle').checked = placardPanel.enabled;
     },
   });
+  const era = document.getElementById("era");
+  era.value = late ? "1962" : "1910";
+  era.addEventListener("change", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("era",era.value);
+    url.searchParams.set('view',lastView === 'street' || lastView === 'souvenirs' ? 'clockHall' : lastView);
+    if (!clock.isLive()) url.searchParams.set("t",clock.instant().toISOString());
+    location.href = url.toString();
+  });
   hud = new Hud({
     clock,
     quality: QUALITY,
-    destinations: DESTINATIONS.map((name) => ({ name, label: VIEWPOINTS[name].label })),
+    destinations: (late ? [...DESTINATIONS,'souvenirs'] : DESTINATIONS).map((name) => ({ name, label: VIEWPOINTS[name].label })),
     buildInfo: buildInfo ? `Build ${buildInfo.revision}` : '',
     aboutHtml: ABOUT_HTML,
     onTeleport: (name) => placeAt(name),

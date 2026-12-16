@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 // Track level: the stairs from the concourse, the high-level platforms, the
 // tracks and the columns that carry the building, the exit concourse bridge
 // overhead and trains serving the three open platforms. Sources: R1 pp. 16-17;
@@ -29,6 +30,11 @@ export function buildTracks(kit, quality) {
   const overhead = (x,z) => x < C.eastWallFace || x >= C.westWall || Math.abs(z) > C.endZ ||
     deck.some(p => x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1);
   for (const [xa,xb] of [[x0,C.eastWallFace],[C.westWall,x1]]) {
+    // Recessed concrete ceiling panels over the train berths. Span the
+    // outer decks only, clear of the light wells and the stair openings.
+    const beam = (a,b,c,d) => kit.box('concrete',m(a),ceiling-m(1.12),m(b),m(c),ceiling,m(d),{collide:false,shadow:false});
+    for (let x=xa+7; x<xb; x+=10) beam(x-0.5,-295,x+0.5,295);
+    for (const z of centers) for (const offset of [-17,-3,14]) beam(xa,z+offset-0.65,xb,z+offset+0.65);
     kit.box('concrete', m(xa), ceiling, zA, m(xb), ceiling + m(1.5), zB, { collide:false, shadow:false });
   }
   for (const p of deck) {
@@ -92,9 +98,10 @@ export function buildTracks(kit, quality) {
     // p. 269).
     for (let x = 340; x < x1; x += 20) {
       if (underPassage(x) || !overhead(x,zc-0.5) || !overhead(x,zc+0.5)) continue;
-      kit.box('iron', m(x)-0.045, ceiling-0.31, m(zc)-0.045, m(x)+0.045, ceiling, m(zc)+0.045, {collide:false, shadow:false});
+      kit.box('iron', m(x)-0.045, ceiling-0.44, m(zc)-0.045, m(x)+0.045, ceiling, m(zc)+0.045, {collide:false, shadow:false});
       kit.lamps = kit.lamps || [];
-      kit.box('lampGlobe', m(x) - 0.15, ceiling - 0.6, m(zc) - 0.15, m(x) + 0.15, ceiling - 0.3, m(zc) + 0.15, { collide: false, shadow: false });
+      const globe = new THREE.SphereGeometry(0.18,quality==='low' ? 6 : 9,quality==='low' ? 4 : 6);
+      kit.add('lampGlobe',globe.translate(m(x),ceiling-0.583,m(zc)),{shadow:false});
       if (Math.abs(k) <= 1) kit.lamps.push({ x: m(x), y: ceiling - 0.8, z: m(zc), dim: true });
     }
     for (const row of PS.rows) if (stairPlatforms(row).includes(zc)) platformStair(kit, row, departureZ(zc), k, yC, yP, idx + 1);

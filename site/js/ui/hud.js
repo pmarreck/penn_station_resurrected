@@ -156,7 +156,7 @@ export class Hud {
     this.timeLabel.textContent = `${fmt12(p.hour, p.minute)} ${p.zone}${live ? ' (now)' : ''}`;
     const differs = c.hour !== p.hour;
     this.clockNote.textContent = differs
-      ? `The station's clocks read ${fmt12(c.hour, c.minute)}: in 1910 New York kept standard time all year. Daylight saving time began in 1918.`
+      ? `The station's clocks read ${fmt12(c.hour, c.minute)}. In 1910 New York kept standard time all year. Daylight saving time began in 1918.`
       : 'The station clocks keep Eastern Standard Time, as in 1910.';
   }
 }

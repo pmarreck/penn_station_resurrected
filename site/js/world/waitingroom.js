@@ -1,3 +1,4 @@
+import { hallDetails, acanthus, windowBars } from './hall-detail.js';
 import { buildOffices, serviceArches } from './offices.js';
 // The general waiting room, the two sub-waiting rooms and the passage to the
 // concourse. Sources: R1 p. 12; F&O'B p. 194; Gibbs pp. 249-255; photographs
@@ -198,6 +199,7 @@ export function buildWaitingRoom(kit) {
     lampStandard(kit, m(xc), m(zc), y);
   }
 
+  hallDetails(kit,x0,x1);
   buildOffices(kit, x0, x1);
   buildSubRooms(kit, y, yf, x1, wallT);
 }
@@ -210,19 +212,7 @@ function lunetteGlass(kit, axis, at, c, ySpring, r, s) {
   if (axis === 'x') { g.rotateY(Math.PI / 2); g.translate(at, ySpring, c); }
   else g.translate(c, ySpring, at);
   kit.add('windowGlass', g, { shadow: false });
-  // Mullions: four uprights making five lights, a transom, the arch frame.
-  const n = 5;
-  for (let i = 1; i < n; i++) {
-    const u = -r + (2 * r * i) / n;
-    const h = Math.sqrt(r * r - u * u);
-    if (axis === 'x') kit.box('iron', at - 0.15, ySpring, c + u - 0.12, at + 0.15, ySpring + h, c + u + 0.12, { collide: false });
-    else kit.box('iron', c + u - 0.12, ySpring, at - 0.15, c + u + 0.12, ySpring + h, at + 0.15, { collide: false });
-  }
-  const tr = ySpring + r * 0.45;
-  const half = Math.sqrt(r * r - (r * 0.45) ** 2);
-  if (axis === 'x') kit.box('iron', at - 0.15, tr - 0.1, c - half, at + 0.15, tr + 0.1, c + half, { collide: false });
-  else kit.box('iron', c - half, tr - 0.1, at - 0.15, c + half, tr + 0.1, at + 0.15, { collide: false });
-  void s;
+  windowBars(kit,axis,at,c,ySpring,r,s);
 }
 
 function corinthian(kit, x, z, y) {
@@ -245,18 +235,7 @@ function corinthian(kit, x, z, y) {
   lathe(kit, 'travertineColumn', x, z, cap.map(([rr, yy]) => [rr, yy + y0]), 40);
   const ab = r * 1.45;
   kit.box('travertine', x - ab, y0 + h - capH * 0.12, z - ab, x + ab, y0 + h, z + ab, { collide: false });
-  // Acanthus leaves: two rings of small blocks around the bell.
-  for (let ring = 0; ring < 2; ring++) {
-    const yy = y0 + h - capH * (0.78 - ring * 0.3);
-    const rr = r * (0.98 + ring * 0.12);
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + ring * (Math.PI / 8);
-      const g = new THREE.BoxGeometry(0.28, capH * 0.32, 0.5);
-      g.rotateY(-a);
-      g.translate(x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr);
-      kit.add('travertine', g);
-    }
-  }
+  acanthus(kit,x,z,y0+h-capH,r,capH);
 }
 
 function ionic(kit, x, z, y, h, d) {
@@ -270,17 +249,28 @@ function ionic(kit, x, z, y, h, d) {
 export function lampStandard(kit, x, z, y) {
   // Bronze candelabrum on a stone pedestal with a cluster of globes. Height
   // about 17 ft estimated from 2016811186 (E20).
-  kit.box('travertine', x - 0.55, y, z - 0.55, x + 0.55, y + 1.3, z + 0.55, { name: 'lamp pedestal' });
-  lathe(kit, 'bronze', x, z, [[0.35, 0], [0.32, 0.2], [0.12, 0.5], [0.09, 3.2], [0.14, 3.4], [0.08, 3.6]].map(([rr, yy]) => [rr, yy + y + 1.3]), 16);
-  const top = y + 1.3 + 3.6;
+  kit.box("travertineDark", x-0.73,y,z-0.73,x+0.73,y+1.67,z+0.73,{name:"lamp pedestal"});
+  for (const h of [0,1.51]) kit.box("travertine",x-0.84,y+h,z-0.84,x+0.84,y+h+0.18,z+0.84,{collide:false});
+  for (const s of [-1,1]) {
+    kit.box("bronze",x-0.52,y+0.28,z+0.73*s,x+0.52,y+1.4,z+0.745*s,{collide:false});
+    kit.box("bronze",x+0.73*s,y+0.28,z-0.52,x+0.745*s,y+1.4,z+0.52,{collide:false});
+  }
+  lathe(kit, 'bronze', x, z, [[0.35, 0], [0.32, 0.2], [0.12, 0.5], [0.09, 3.2], [0.14, 3.4], [0.08, 3.6]].map(([rr, yy]) => [rr, yy + y + 1.69]), 16);
+  const top = y + 1.69 + 3.6;
+  kit.cylinder("bronze",x,z,top-0.05,top+0.22,0.082,0.095,{segments:10,collide:false});
   const g = new THREE.SphereGeometry(0.22, 10, 7);
   // A center globe above four on short arms: [dx, dy, dz].
-  const globes = [[0, 0.4, 0], [0.45, 0, 0], [-0.45, 0, 0], [0, 0, 0.45], [0, 0, -0.45]];
+  const globes = [[0, 0.4, 0], [0.82, 0, 0], [-0.82, 0, 0], [0, 0, 0.82], [0, 0, -0.82]];
   for (const [dx, dy, dz] of globes) {
     const gg = g.clone();
     gg.translate(x + dx, top + dy, z + dz);
     kit.add('lampGlobe', gg, { uv: 'world', shadow: false });
-    if (dx || dz) kit.bar('bronze', { x, y: top - 0.15, z }, { x: x + dx, y: top - 0.05, z: z + dz }, 0.05, 0.05);
+    if (dx || dz) {
+      const end = { x:x+dx, y:top-0.21, z:z+dz };
+      kit.bar("bronze",{x,y:top-0.29,z},end,0.062,0.062);
+      kit.bar("bronze",{x,y:top-0.68,z},end,0.043,0.043);
+      kit.cylinder("brass",end.x,end.z,top-0.25,top-0.16,0.09,0.14,{segments:8,collide:false});
+    }
   }
   kit.lamps = kit.lamps || [];
   kit.lamps.push({ x, y: top + 0.2, z });

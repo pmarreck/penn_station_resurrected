@@ -98,7 +98,7 @@ export class PlacardPanel {
     // visitor expand it, so the card never covers the walking thumb.
     this.look.hidden = target.id !== 'clock';
     this.root.classList.toggle('clock-card', !this.look.hidden);
-    this.details.open = this.look.hidden && window.matchMedia('(min-width: 781px)').matches;
+    this.details.open = target.id !== 'concourse-time' && !this.compact && this.look.hidden && window.matchMedia('(min-width: 781px)').matches;
     this.root.hidden = false;
   }
 }
