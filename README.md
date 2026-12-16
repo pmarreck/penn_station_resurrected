@@ -33,9 +33,11 @@ with procedural materials.
 ## Controls
 
 - Keyboard and mouse: click to look around, `W` `A` `S` `D` or the arrow
-  keys to walk, `Shift` to hurry, `Esc` for the menu, `P` to turn museum
+  keys to walk, `Shift` to hurry, `Esc` for the menu, `T` for time and weather,
+  `M` for the plan, `P` to turn museum
   placards off or on, `H` to hide everything.
-- Touch: the left thumb walks, the right thumb looks.
+- On touch the left thumb walks and the right thumb looks. Tap the time to change it or the weather.
+- Hold `F` or Stories for directions to nearby placards. Across Seventh Avenue, press `C` or tap the clock prompt to look up. Repeat to return.
 - Sound starts when you enter. The menu turns it off, or turns off the
   people for a solitary walk.
 

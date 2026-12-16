@@ -2,6 +2,7 @@
 // subpath: the page loads without errors or missing files, renders every
 // viewpoint, and a visitor can walk the whole first route with the keyboard,
 // look with the mouse, and walk and look with touch.
+import { liveTime, sightlines } from './visitor.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -320,6 +321,7 @@ async function main() {
       assert.deepEqual(await page.eval('window.__penn.errors'), []);
     });
 
+    await check('stories: hold to find, release or cancel, and see the entrance clock in both directions', () => sightlines(page, OUT));
     await check('placards: each stands on a floor and appears where it stands', async () => {
       const ps = await page.eval('window.__penn.placards()');
       assert.ok(ps.length >= 20, `only ${ps.length} placards loaded`);
@@ -407,6 +409,7 @@ async function main() {
       assert.ok(r.bytes <= 3.5e6, `page loads ${r.bytes} bytes, over 3.5 MB`);
     });
 
+    await check('live clock: slider, Escape, pause, resume, Now and minute changes on a phone screen', () => liveTime(chrome, server.url, OUT));
     await check('sound: a browser that refuses audio still enters the walk without errors', async () => {
       const p = await chrome.newPage();
       await p.init();

@@ -11,7 +11,7 @@ import { People } from './world/people.js';
 import { samples as peopleSamples } from './world/people-paths.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
-import { resolvePlacards, nearestPlacard, PlacardPanel } from './ui/placards.js';
+import { resolvePlacards, nearestPlacard, PlacardPanel, StoryFinder } from './ui/placards.js';
 import { PlanMap, levelOf, planTransform, TRACK_LEVEL_BELOW } from './ui/map.js';
 import { Soundscape } from './audio/soundscape.js';
 import { StepCounter } from './audio/acoustics.js';
@@ -62,6 +62,7 @@ let atmosphere = null;
 let weather = null;
 let placards = [];
 let placardPanel = null;
+const finder = new StoryFinder();
 let entered = false;
 let planMap = null;
 let people = null;
@@ -76,6 +77,7 @@ let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
 
 function placeAt(name) {
+  placardPanel?.leaveClock?.();
   jumped = true;
   const v = viewpoint(name);
   const f = station.walk.highestFloorAt(v.x, v.z, v.floorY + 0.5);
@@ -183,8 +185,9 @@ let running = false;
 let eyeHeight = WALKER.eyeHeight;
 
 function step(dt, render = true) {
-  hud.tickClock();
+  const now = hud.tickClock();
   const intent = controls.update(dt);
+  if (placardPanel.focus && (intent.forward || intent.strafe)) placardPanel.leaveClock(true);
   const speed = intent.brisk ? WALKER.briskSpeed : WALKER.walkSpeed;
   const target = intentToWorld(intent.forward, intent.strafe, controls.yaw, speed);
   // Smooth acceleration: people ease into and out of a stride.
@@ -213,8 +216,7 @@ function step(dt, render = true) {
   // or near the stair openings at the gates (x 534 to 558 ft).
   const showTracks = camera.position.y < LEVEL.concourse - 1 || (camera.position.x > 155 && camera.position.x < 178);
   for (const o of station.trackLevel) o.visible = showTracks;
-  people.update(dt, player, stationClock(clock.instant()).secondsOfDay / 3600, showTracks);
-  const now = clock.instant();
+  people.update(dt, player, stationClock(now).secondsOfDay / 3600, showTracks);
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
   station.clocks.update(stationClock(now));
@@ -226,8 +228,15 @@ function step(dt, render = true) {
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
   hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
   planMap.draw(player.x, player.y, player.z, controls.yaw);
-  const near = entered && !hud.hidden ? nearestPlacard(placards, player.x, player.y, player.z) : null;
+  const visible = entered && !hud.hidden && !hud.menuOpen && !planMap.open;
+  const finding = finder.update(placards, player, controls.yaw, controls.held.has('find') ||
+    controls.held.has('findButton'), placardPanel.enabled, visible);
+  const near = visible ? nearestPlacard(placards, player.x, player.y, player.z) : null;
   placardPanel.show(near);
+  placardPanel.root.hidden = finding || !placardPanel.current;
+  const focus = placardPanel.focus;
+  if (focus && (!placardPanel.enabled ||
+      Math.hypot(player.x - focus.x, player.z - focus.z) > 0.1)) placardPanel.leaveClock();
   api.placard = near ? near.id : null;
   if (render) {
     renderer.render(scene, camera);
@@ -290,7 +299,7 @@ async function start() {
   controls = new Controls(renderer.domElement, {
     onToggleMenu: () => (planMap.open ? planMap.toggle(false) : hud.toggleMenu()),
     onToggleMap: () => planMap.toggle(),
-    onToggleHud: () => hud.toggleHidden(),
+    onToggleHud: () => { planMap.toggle(false); hud.toggleHidden(); },
     onTogglePlacards: () => {
       placardPanel.setEnabled(!placardPanel.enabled);
       document.getElementById('placards-toggle').checked = placardPanel.enabled;
@@ -311,6 +320,7 @@ async function start() {
       location.href = u.toString();
     },
   });
+  placardPanel.bindClock(camera, controls, station.clocks.seventh);
   if (TEST) hud.setPaused(true);
   setWeather(WEATHER_KINDS.includes(params.get('weather')) ? params.get('weather') : 'clear');
   const startView = VIEWPOINTS[params.get('view')] ? params.get('view') : 'street';

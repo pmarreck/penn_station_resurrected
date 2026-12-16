@@ -27,15 +27,21 @@
   <div id="loading" class="loading" role="status" aria-live="polite">Building the station…</div>
   <button id="enter" class="enter" type="button" disabled>Enter</button>
   <div class="help">
-    <p class="desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk · mouse to look · <kbd>Shift</kbd> to hurry · <kbd>M</kbd> map · <kbd>P</kbd> placards · <kbd>H</kbd> hide everything · <kbd>Esc</kbd> menu</p>
-    <p class="touch">Left thumb walks, right thumb looks. Tap ☰ for the menu.</p>
+    <p class="desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk · mouse to look · <kbd>Shift</kbd> to hurry · <kbd>M</kbd> map · <kbd>T</kbd> time &amp; weather · hold <kbd>F</kbd> for nearby stories · <kbd>P</kbd> placards · <kbd>H</kbd> hide everything · <kbd>Esc</kbd> menu</p>
+    <p class="touch">Left thumb walks, right thumb looks. Tap the time for weather and daylight. Hold Stories to find nearby placards.</p>
   </div>
 </section>
 
-<button id="menu-button" class="corner-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden>☰</button>
+<nav id="walk-tools" aria-label="Walking controls" hidden>
+  <button id="find" type="button" title="Hold to find nearby stories (F)" aria-controls="stories">Stories <kbd>F</kbd></button>
+  <button id="conditions" type="button" aria-controls="menu" aria-expanded="false" title="New York time and weather (T)"><span id="ny-time"></span> · <span id="sky-state"></span></button>
+  <button id="menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
+</nav>
+<aside id="stories" class="placard" aria-label="Nearby stories" hidden></aside>
 <div id="where" class="where" aria-live="polite" hidden></div>
 <div id="touch-hint" class="touch-hint" hidden></div>
 <aside id="placard" class="placard" aria-label="Museum placard" aria-live="polite" hidden>
+  <button id="look-clock" type="button" hidden>Look up at the clock <kbd>C</kbd></button>
   <details open>
     <summary class="placard-title"></summary>
     <p class="placard-text"></p>
@@ -45,6 +51,7 @@
 </aside>
 
 <section id="menu" class="panel menu" aria-label="Settings" hidden>
+  <button id="menu-close" class="close" type="button" aria-label="Close menu">×</button>
   <div class="menu-row">
     <label for="time-slider">Time of day <span id="time-label"></span></label>
     <input id="time-slider" type="range" min="0" max="1439" step="1">
@@ -55,14 +62,6 @@
     <p id="clock-note" class="note"></p>
   </div>
   <div class="menu-row">
-    <label class="check"><input id="sound-toggle" type="checkbox" checked> Sound</label>
-    <label class="check"><input id="people-toggle" type="checkbox" checked> People (off for a solitary walk)</label>
-    <label class="check"><input id="music-toggle" type="checkbox" checked> Music (an organ grinder up the avenue)</label>
-  </div>
-  <div class="menu-row">
-    <label class="check"><input id="placards-toggle" type="checkbox" checked> Museum placards near what they describe</label>
-  </div>
-  <div class="menu-row">
     <span class="label" id="weather-label">Weather</span>
     <div class="menu-buttons" role="radiogroup" aria-labelledby="weather-label">
       <button type="button" data-weather="clear" role="radio" aria-checked="true">Clear</button>
@@ -70,6 +69,14 @@
       <button type="button" data-weather="rain" role="radio" aria-checked="false">Rain</button>
       <button type="button" data-weather="snow" role="radio" aria-checked="false">Snow</button>
     </div>
+  </div>
+  <div class="menu-row">
+    <label class="check"><input id="sound-toggle" type="checkbox" checked> Sound</label>
+    <label class="check"><input id="people-toggle" type="checkbox" checked> People (off for a solitary walk)</label>
+    <label class="check"><input id="music-toggle" type="checkbox" checked> Music (an organ grinder up the avenue)</label>
+  </div>
+  <div class="menu-row">
+    <label class="check"><input id="placards-toggle" type="checkbox" checked> Museum placards near what they describe</label>
   </div>
   <div class="menu-row">
     <label for="quality">Quality</label>
@@ -88,12 +95,11 @@
     <button type="button" id="open-about">About this reconstruction</button>
     <span id="build-info" class="note"></span>
   </div>
-  <button id="menu-close" class="close" type="button" aria-label="Close menu">Close</button>
 </section>
 
 <section id="map" class="panel map" aria-label="Map" hidden>
   <canvas id="map-canvas" width="520" height="900" role="img" aria-label="Plan of the station showing where you stand"></canvas>
-  <p class="note">Shaded areas are open to visitors; gold dots are placards. Tap a place to go there.</p>
+  <p class="note">Shaded areas are open to visitors; gold dots are placards. Hold Stories or F while walking to find them. Tap a place to go there.</p>
   <button id="map-close" class="close" type="button">Close</button>
 </section>
 

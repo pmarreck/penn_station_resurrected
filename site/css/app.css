@@ -90,18 +90,34 @@ kbd {
 @media (pointer: coarse) { .help .desk { display: none; } }
 @media (pointer: fine) { .help .touch { display: none; } }
 
-.corner-button {
+#walk-tools {
   position: fixed;
-  top: max(0.7rem, env(safe-area-inset-top));
-  right: max(0.7rem, env(safe-area-inset-right));
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 50%;
+  top: max(0.65rem, env(safe-area-inset-top));
+  right: max(0.65rem, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+#walk-tools button, #look-clock {
+  font: inherit;
+  font-size: 0.88rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
   border: 1px solid var(--edge);
-  background: rgba(24, 21, 17, 0.45);
+  border-radius: 2rem;
+  background: rgba(24, 21, 17, 0.76);
   color: var(--ink);
-  font-size: 1.25rem;
   cursor: pointer;
+}
+#walk-tools #menu-button { font-size: 1.2rem; width: 44px; padding: 0; }
+#find { touch-action: none; }
+#look-clock { margin-bottom: 0.4rem; }
+#ny-time, #look-clock, #stories b { color: var(--accent); }
+#stories b { display: inline-block; min-width: 5rem; font-variant-numeric: tabular-nums; }
+#stories p { margin: 0.2rem 0; }
+@media (pointer: coarse), (max-width: 430px) {
+  #walk-tools kbd, #look-clock kbd { display: none; }
+  #walk-tools button { padding: 0 0.5rem; }
 }
 
 .where {
@@ -226,3 +242,20 @@ kbd {
 .placard-sources, .placard-note { font-size: 0.75rem; opacity: 0.75; }
 .menu .check { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; }
 @media (prefers-reduced-transparency: reduce) { .placard { background: rgb(24, 21, 17); backdrop-filter: none; } }
+
+@media (max-width: 780px) {
+  .placard {
+    top: calc(max(0.65rem, env(safe-area-inset-top)) + 50px);
+    width: min(25rem, calc(100vw - 1.4rem));
+  }
+}
+.placard.clock-card { width: fit-content; max-width: min(25rem, calc(100vw - 1.4rem)); }
+.menu #menu-close {
+  float: right;
+  margin: -0.5rem -0.7rem 0 0;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.menu #time-slider { width: calc(100% - 2.25rem); }

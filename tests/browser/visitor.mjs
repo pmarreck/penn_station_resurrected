@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+
+async function press(page, key, code, n) {
+  await page.key('keyDown', key, code, n);
+  await page.key('keyUp', key, code, n);
+}
+
+// Use the real animation loop. Control only its calendar, so a minute can
+// elapse without asking a test runner to guess when a frame will arrive.
+export async function liveTime(chrome, url, out) {
+  const page = await chrome.newPage();
+  await page.init();
+  await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.wallTime = Date.parse('2026-06-21T16:11:00Z');
+    Date.now = () => window.wallTime;
+  ` });
+  await page.goto(url + '?view=entrance&quality=low&enter&t=2026-06-21T18:00:00Z');
+  await page.waitFor('window.__penn?.ready && __penn.frames > 1', { timeoutMs: 240000 });
+  const esc = () => press(page, 'Escape', 'Escape', 27);
+  const read = () => page.eval("[document.getElementById('time-label').textContent, document.getElementById('time-slider').value]");
+  const click = id => page.eval(`document.getElementById('${id}').click()`);
+  const minute = () => page.eval('wallTime += 60000; new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))');
+  await esc();
+  assert.deepEqual(await read(), ['2:00 PM EDT', '840']);
+  await page.eval("const range = document.getElementById('time-slider'); range.focus(); range.value='1015'; range.dispatchEvent(new Event('input'))");
+  assert.deepEqual(await read(), ['4:55 PM EDT', '1015']);
+  await esc();
+  assert.ok(await page.eval("document.getElementById('menu').hidden"));
+  await click('conditions');
+  await click('time-pause');
+  await minute();
+  assert.deepEqual(await read(), ['4:55 PM EDT', '1015']);
+  await click('time-pause');
+  await minute();
+  assert.deepEqual(await read(), ['4:56 PM EDT', '1016']);
+  await click('time-now');
+  assert.deepEqual(await read(), ['12:13 PM EDT (now)', '733']);
+  await minute();
+  assert.deepEqual(await read(), ['12:14 PM EDT (now)', '734']);
+  await page.eval('document.querySelector("[data-weather=rain]").click()');
+  await page.screenshot(path.join(out, 'time-mobile.png'));
+  await esc();
+  assert.match(await page.eval("document.getElementById('conditions').innerText"), /12:14 PM.*Rain/s);
+  assert.deepEqual(await page.eval('__penn.errors'), []);
+  await page.send('Page.close');
+}
+
+export async function sightlines(page, out) {
+  const key = (k, n) => press(page, k, 'Key' + k.toUpperCase(), n);
+  const render = () => page.eval('__penn.advance(0,1)');
+  const stories = () => page.eval("__penn.advance(0,1,false); document.getElementById('stories').innerText");
+  const hidden = () => page.eval("__penn.advance(0,1,false); document.getElementById('stories').hidden");
+  for (const [name, x, yaw] of [['inbound', -113, -Math.PI / 2], ['outbound', -20, Math.PI / 2]]) {
+    await page.eval(`__penn.visit(${x},0,'sidewalk'); __penn.look(${yaw},0)`);
+    assert.notEqual(await page.eval('__penn.placard'), 'clock');
+    await page.key('keyDown', 'f', 'KeyF', 70);
+    assert.match(await stories(), /The clock above the entrance/);
+    await page.key('keyUp', 'f', 'KeyF', 70);
+    assert.equal(await hidden(), true);
+    await page.key('keyDown', 'w', 'KeyW', 87);
+    const found = await page.eval(`(() => {
+      for (let i=0; i<90; i++) {
+        const s = __penn.advance(0.1,3,false);
+        if (__penn.placard === 'clock') return s;
+      }
+    })()`);
+    await page.key('keyUp', 'w', 'KeyW', 87);
+    assert.ok(found, name);
+    assert.ok(Math.abs(found.x / 0.3048 - (x < -75 ? -105 : -45)) < 1);
+    await render();
+    assert.equal(await page.eval("document.getElementById('look-clock').hidden"), false);
+    await key('c', 67);
+    const looking = await render();
+    assert.ok(Math.abs(looking.yaw + Math.PI / 2) < 0.001);
+    assert.ok(Math.abs(looking.pitch - Math.atan2(61 - 5.3 - looking.y / 0.3048, 3.10 - looking.x / 0.3048)) < 0.01);
+    assert.ok(await page.eval("document.elementFromPoint(innerWidth / 2, innerHeight / 2).tagName === 'CANVAS'"));
+    await page.screenshot(path.join(out, 'clock-' + name + '.png'));
+    await key('c', 67);
+    assert.equal((await render()).yaw, yaw);
+  }
+  await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const point = await page.eval("(() => { const r=document.getElementById('find').getBoundingClientRect(); return {x:r.left+10,y:r.top+10,id:1}; })()");
+  for (const release of ['touchEnd', 'touchCancel']) {
+    await page.touch('touchStart', [point]);
+    assert.equal(await hidden(), false);
+    await page.touch(release, []);
+    assert.equal(await hidden(), true);
+  }
+  await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  for (const [k, n] of [['h',72],['p',80]]) {
+    await key(k,n);
+    await page.key('keyDown', 'f', 'KeyF', 70);
+    assert.ok(await hidden());
+    await page.key('keyUp', 'f', 'KeyF', 70);
+    await key(k,n);
+    await render();
+  }
+}

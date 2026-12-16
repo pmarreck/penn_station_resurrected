@@ -21,6 +21,9 @@ export class Hud {
     this.whereText = '';
     this.whereTimer = 0;
     this.menuButton = $('menu-button');
+    this.toolbar = $('walk-tools');
+    this.conditions = $('conditions');
+    this.conditions.addEventListener('click', () => this.toggleMenu(true));
     this.menu = $('menu');
     this.slider = $('time-slider');
     this.timeLabel = $('time-label');
@@ -36,8 +39,16 @@ export class Hud {
     $('time-pause').addEventListener('click', () => this.setPaused(!this.paused));
     this.slider.addEventListener('input', () => {
       this.clock.setNewYorkMinutes(Number(this.slider.value));
-      if (this.paused) this.pausedAt = this.clock.instant().getTime();
+      this.refresh();
     });
+    this.slider.addEventListener('pointerdown', () => { this.scrubbing = true; });
+    const release = () => {
+      if (this.scrubbing) {
+        this.scrubbing = false;
+        this.refresh();
+      }
+    };
+    for (const event of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(event, release);
     this.weatherButtons = [...document.querySelectorAll('[data-weather]')];
     for (const b of this.weatherButtons) {
       b.addEventListener('click', () => {
@@ -69,42 +80,47 @@ export class Hud {
   }
 
   show() {
-    this.menuButton.hidden = false;
+    this.toolbar.hidden = this.hidden;
+    this.refresh();
   }
 
   showWeather(kind) {
     for (const b of this.weatherButtons) b.setAttribute('aria-checked', String(b.dataset.weather === kind));
+    $('sky-state').textContent = this.weatherButtons.find(b => b.dataset.weather === kind).textContent;
   }
 
   setPaused(p) {
     this.paused = p;
     $('time-pause').setAttribute('aria-pressed', String(p));
     $('time-pause').textContent = p ? 'Resume time' : 'Pause time';
-    if (p) this.pausedAt = this.clock.instant().getTime();
+    this.clock.setPaused(p);
+    this.refresh();
   }
 
-  // Called every frame; keeps the clock frozen while paused.
   tickClock() {
-    if (this.paused && this.pausedAt !== undefined) {
-      const now = this.clock.instant().getTime();
-      this.clock.shift(this.pausedAt - now);
-    }
+    const now = this.clock.instant();
+    if (this.minute !== Math.floor(now.getTime() / 60000)) this.refresh(now);
+    return now;
   }
 
   toggleMenu(open = !this.menuOpen) {
     this.menuOpen = open;
     this.menu.hidden = !open;
     this.menuButton.setAttribute('aria-expanded', String(open));
+    this.conditions.setAttribute('aria-expanded', String(open));
     if (open) {
       if (document.pointerLockElement) document.exitPointerLock();
       this.refresh();
-      $('time-now').focus();
+      this.menu.scrollTop = 0;
+      $('time-now').focus({ preventScroll: true });
+    } else if (this.menu.contains(document.activeElement)) {
+      this.menuButton.focus();
     }
   }
 
   toggleHidden() {
     this.hidden = !this.hidden;
-    this.menuButton.hidden = this.hidden;
+    this.toolbar.hidden = this.hidden;
     this.whereEl.hidden = this.hidden || !this.whereText;
     if (this.hidden) this.toggleMenu(false);
   }
@@ -119,11 +135,12 @@ export class Hud {
     this.whereTimer = setTimeout(() => this.whereEl.classList.add('fade'), 3500);
   }
 
-  refresh() {
-    const now = this.clock.instant();
+  refresh(now = this.clock.instant()) {
+    this.minute = Math.floor(now.getTime() / 60000);
     const p = newYorkParts(now);
     const c = stationClock(now);
-    this.slider.value = String(p.hour * 60 + p.minute);
+    if (!this.scrubbing) this.slider.value = String(p.hour * 60 + p.minute);
+    $('ny-time').textContent = (this.paused ? 'Ⅱ ' : '') + fmt12(p.hour, p.minute);
     const live = this.clock.isLive() && !this.paused;
     this.timeLabel.textContent = `${fmt12(p.hour, p.minute)} ${p.zone}${live ? ' (now)' : ''}`;
     const differs = c.hour !== p.hour;

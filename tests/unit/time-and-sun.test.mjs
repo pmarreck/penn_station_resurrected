@@ -82,3 +82,28 @@ test('simulation clock adjusts, keeps flowing and returns to now', () => {
   clock.resetToNow();
   assert.equal(clock.instant().getTime(), now);
 });
+
+test('pausing holds the instant between frames and while changing the hour', () => {
+  let now = Date.parse('2026-06-21T18:00:01.004Z');
+  const clock = new SimClock(() => now);
+  clock.setPaused(true);
+  now += 7 * 60000;
+  assert.equal(clock.instant().toISOString(), '2026-06-21T18:00:01.004Z');
+  clock.setNewYorkMinutes(1015);
+  now += 60000;
+  clock.setPaused(false);
+  assert.equal(clock.instant().toISOString(), '2026-06-21T20:55:00.000Z');
+  now += 17;
+  assert.equal(clock.instant().getMilliseconds(), 17);
+});
+
+test('time slider keeps the selected New York day across seasonal clock changes', () => {
+  for (const date of ['2026-03-08', '2026-11-01']) {
+    const clock = new SimClock(() => Date.parse(date + 'T05:00:00Z'));
+    clock.setNewYorkMinutes(23 * 60 + 59);
+    const late = newYorkParts(clock.instant());
+    assert.deepEqual([late.day, late.hour, late.minute], [Number(date.slice(-2)), 23, 59]);
+    clock.setNewYorkMinutes(0);
+    assert.equal(newYorkParts(clock.instant()).hour, 0);
+  }
+});

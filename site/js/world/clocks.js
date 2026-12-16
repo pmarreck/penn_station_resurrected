@@ -32,7 +32,7 @@ export function dialTexture(size = 512, { roman = true } = {}) {
   g.fillStyle = '#1d1a16';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `${Math.round(size * (roman ? 0.085 : 0.1))}px "Times New Roman", Georgia, serif`;
+  g.font = `bold ${Math.round(size * (roman ? 0.098 : 0.1))}px "Times New Roman", Georgia, serif`;
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const rr = r * 0.66;
@@ -112,10 +112,10 @@ export class Clocks {
       // Hour hand: short and broad; minute hand: long and slender. The
       // dial faces +z in its own frame; clockwise from 12 is -z rotation.
       off.makeTranslation(0, 0, 0.02 * r + 0.01);
-      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.hour)).multiply(sc.makeScale(r * 0.07, r * 0.52, 0.01 * r + 0.01));
+      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.hour)).multiply(sc.makeScale(r * 0.105, r * 0.52, 0.01 * r + 0.01));
       this.hours.setMatrixAt(i, tmp);
       off.makeTranslation(0, 0, 0.03 * r + 0.015);
-      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.minute)).multiply(sc.makeScale(r * 0.045, r * 0.78, 0.01 * r + 0.01));
+      tmp.copy(d.matrix).multiply(off).multiply(rot.makeRotationZ(-a.minute)).multiply(sc.makeScale(r * 0.065, r * 0.78, 0.01 * r + 0.01));
       this.minutes.setMatrixAt(i, tmp);
     });
     this.hours.instanceMatrix.needsUpdate = true;

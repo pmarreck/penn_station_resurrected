@@ -71,12 +71,20 @@ export class SimClock {
     this.offsetMs = 0;
   }
   instant() {
-    return new Date(this.nowFn() + this.offsetMs);
+    return new Date((this.pausedAt ?? this.nowFn()) + this.offsetMs);
+  }
+  setPaused(paused) {
+    if (paused) this.pausedAt ??= this.nowFn();
+    else if (this.pausedAt !== undefined) {
+      this.offsetMs += this.pausedAt - this.nowFn();
+      this.pausedAt = undefined;
+    }
   }
   isLive() {
-    return this.offsetMs === 0;
+    return this.offsetMs === 0 && this.pausedAt === undefined;
   }
   resetToNow() {
+    this.pausedAt = undefined;
     this.offsetMs = 0;
   }
   shift(ms) {
@@ -87,8 +95,13 @@ export class SimClock {
   setNewYorkMinutes(targetMinutes) {
     const now = this.instant();
     const p = newYorkParts(now);
-    const current = p.hour * 60 + p.minute + p.second / 60;
-    let delta = targetMinutes - current;
-    this.offsetMs += delta * 60000;
+    const current = p.hour * 60 + p.minute;
+    const delta = (targetMinutes - current) * 60000 - p.second * 1000 - now.getMilliseconds();
+    // Crossing a daylight-saving boundary can change the UTC offset.
+    // Keep a nonexistent spring time in the next valid hour.
+    const result = newYorkParts(new Date(now.getTime() + delta));
+    const miss = (result.hour * 60 + result.minute - targetMinutes + 2160) % 1440 - 720;
+    const corrected = newYorkParts(new Date(now.getTime() + delta - miss * 60000));
+    this.offsetMs += delta - (corrected.hour * 60 + corrected.minute === targetMinutes ? miss * 60000 : 0);
   }
 }

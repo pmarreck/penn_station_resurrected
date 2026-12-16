@@ -186,7 +186,8 @@ function buildAttic(kit, F, S, y0, back) {
   balustrade(kit, F, m(face - 0.6), m(face + 0.5), m(-H), m(H), corniceTop, pedestals);
   // Eagles over the portico's outer columns, on the ledge.
   for (const u of [-S.porticoU[2], -S.porticoU[1], S.porticoU[1], S.porticoU[2]]) eagle(kit, F, m(3.9), ledge, m(u), m(5));
-  buildClock(kit, F, ledge, face);
+  const dial = buildClock(kit, F, ledge, face);
+  if (S === MAIN_ENTRANCE) kit.clocks.seventh = dial;
 }
 
 // The clock over each entrance: on Seventh Avenue, dial 7 ft across (R1
@@ -210,14 +211,16 @@ function buildClock(kit, F, ledge, face) {
   const ring = new THREE.TorusGeometry(cr + 0.22, 0.26, 8, 40);
   ring.rotateY(Math.PI / 2);
   place(ring, dm - 0.05);
-  const disk = new THREE.CylinderGeometry(cr + 0.1, cr + 0.1, 0.4, 40);
+  const disk = new THREE.CylinderGeometry(cr + 0.1, cr + 0.1, 0.6, 40);
   disk.rotateZ(Math.PI / 2);
-  place(disk, dm + 0.15);
-  kit.clocks.add(F.pm(dm - 0.06, cy, 0), F.outward, cr);
+  place(disk, dm + 0.03);
+  const dial = F.pm(dm - 0.28, cy, 0);
+  kit.clocks.add(dial, F.outward, cr);
   for (const s of [-1, 1]) {
     figure(kit, F, m(3.9), ledge + m(1), m(s * 6.4), m(8.5), s);
     eagle(kit, F, m(3.9), ledge + m(1), m(s * 9.6), m(2.8));
   }
+  return dial;
 }
 
 // Roman Doric column with a slight entasis, unfluted, on the stylobate, at

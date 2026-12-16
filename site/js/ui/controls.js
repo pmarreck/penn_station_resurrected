@@ -6,6 +6,7 @@
 // renderer's camera convention. Pitch is positive looking up.
 
 const KEYMAP = {
+  KeyF: 'find',
   KeyW: 'forward', ArrowUp: 'forward',
   KeyS: 'back', ArrowDown: 'back',
   KeyA: 'left',
@@ -48,12 +49,16 @@ export class Controls {
   _bind() {
     const el = this.el;
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
-      if (e.code === 'Escape' || e.code === 'Tab') {
-        if (e.code === 'Escape') this.callbacks.onToggleMenu?.();
+      if (!this.enabled) return;
+      if (e.code === 'Escape') {
+        if (!e.repeat) this.callbacks.onToggleMenu?.();
         return;
       }
-      if (!this.enabled) return;
+      if (e.target?.matches('input, select') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.repeat) return;
+      if (e.code === 'KeyC') { document.getElementById('look-clock').click(); return; }
+      if (e.target?.id === 'find' && ['Space', 'Enter'].includes(e.code)) { this.held.add('findButton'); return; }
+      if (e.code === 'KeyT') { this.callbacks.onToggleMenu?.(); return; }
       if (e.code === 'KeyM') { this.callbacks.onToggleMap?.(); return; }
       if (e.code === 'KeyH') { this.callbacks.onToggleHud?.(); return; }
       if (e.code === 'KeyP') { this.callbacks.onTogglePlacards?.(); return; }
@@ -64,6 +69,7 @@ export class Controls {
       }
     });
     window.addEventListener('keyup', (e) => {
+      if (['Space', 'Enter'].includes(e.code)) this.held.delete('findButton');
       const a = KEYMAP[e.code];
       if (a) this.held.delete(a);
     });
