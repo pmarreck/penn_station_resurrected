@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Publish the Nix-built site to the gh-pages branch that GitHub Pages serves.
+# Requires a clean tree whose HEAD is already pushed to origin/yolo, so the
+# revision shown in the site names a commit anyone can find. The branch gets
+# one commit per publication, so earlier versions stay recoverable.
+#   ./publish
+set -u -o pipefail
+cd "$(dirname "$0")" || exit 1
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "publish: commit or set aside local changes first" >&2
+  exit 1
+fi
+git fetch -q origin yolo || exit 1
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse refs/remotes/origin/yolo)" ]; then
+  echo "publish: push yolo first (HEAD differs from origin/yolo)" >&2
+  exit 1
+fi
+
+./build || exit 1
+site="$(readlink -f result)"
+revision="$(sed -n 's/.*"revision": "\([^"]*\)".*/\1/p' "$site/build-info.json")"
+case "$revision" in
+  r[0-9]*-*) ;;
+  *) echo "publish: unexpected build revision '$revision'" >&2; exit 1 ;;
+esac
+
+# Build the tree from the store path with a private, disposable index.
+index="$(mktemp)"
+GIT_INDEX_FILE="$index" git --work-tree="$site" add -A . || exit 1
+tree="$(GIT_INDEX_FILE="$index" git write-tree)" || exit 1
+rm -f "$index"
+
+git fetch -q origin gh-pages 2>/dev/null
+parent="$(git rev-parse -q --verify refs/remotes/origin/gh-pages)"
+if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
+  echo "publish: $revision is already published"
+  exit 0
+fi
+commit="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Publish $revision" -m "Built from $(git rev-parse HEAD) with nix build .#site.")" || exit 1
+git push origin "$commit:refs/heads/gh-pages" || exit 1
+git fetch -q origin gh-pages
+if [ "$(git rev-parse refs/remotes/origin/gh-pages)" != "$commit" ]; then
+  echo "publish: origin/gh-pages does not match the published commit" >&2
+  exit 1
+fi
+echo "publish: $revision on gh-pages as $(git rev-parse --short "$commit")"
