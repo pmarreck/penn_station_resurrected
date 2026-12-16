@@ -10,6 +10,7 @@ import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
 import { resolvePlacards, nearestPlacard, PlacardPanel } from './ui/placards.js';
+import { PlanMap, levelOf, planTransform, TRACK_LEVEL_BELOW } from './ui/map.js';
 
 const params = new URLSearchParams(location.search);
 const TEST = params.has('test');
@@ -58,6 +59,7 @@ let weather = null;
 let placards = [];
 let placardPanel = null;
 let entered = false;
+let planMap = null;
 let hud = null;
 let controls = null;
 const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' };
@@ -79,6 +81,20 @@ function setWeather(kind) {
   atmosphere.setWeather(kind);
   hud.showWeather(kind);
   api.weather = kind;
+}
+
+// Go to a point chosen on the plan, on the level the plan shows. Returns
+// false, and stays put, where that level has no floor.
+function goTo(x, z, level) {
+  const f = station.walk.highestFloorAt(x, z, level === 'tracks' ? TRACK_LEVEL_BELOW : 2);
+  if (!f || levelOf(f.y) !== level) return false;
+  standAt(x, z, f);
+  planMap.toggle(false);
+  return true;
+}
+
+function standAt(x, z, f) {
+  Object.assign(player, { x, z, y: f.y, eyeY: f.y, vx: 0, vz: 0, floorName: f.floor.name });
 }
 
 function safeStorage() {
@@ -131,6 +147,7 @@ function step(dt, render = true) {
   weather.update(now.getTime() / 1000 % 3600, camera.position);
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
   hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
+  planMap.draw(player.x, player.y, player.z, controls.yaw);
   const near = entered && !hud.hidden ? nearestPlacard(placards, player.x, player.y, player.z) : null;
   placardPanel.show(near);
   api.placard = near ? near.id : null;
@@ -164,9 +181,19 @@ async function start() {
   const toggle = document.getElementById('placards-toggle');
   toggle.checked = placardPanel.enabled;
   toggle.addEventListener('change', () => placardPanel.setEnabled(toggle.checked));
+  planMap = new PlanMap(document.getElementById('map'), document.getElementById('map-canvas'), station.walk, {
+    onGo: (x, z, level) => goTo(x, z, level),
+    placards: () => (placardPanel.enabled ? placards : []),
+  });
+  document.getElementById('map-close').addEventListener('click', () => planMap.toggle(false));
+  document.getElementById('open-map').addEventListener('click', () => {
+    hud.toggleMenu(false);
+    planMap.toggle(true);
+    step(0);
+  });
   controls = new Controls(renderer.domElement, {
-    onToggleMenu: () => hud.toggleMenu(),
-    onToggleMap: () => {},
+    onToggleMenu: () => (planMap.open ? planMap.toggle(false) : hud.toggleMenu()),
+    onToggleMap: () => planMap.toggle(),
     onToggleHud: () => hud.toggleHidden(),
     onTogglePlacards: () => {
       placardPanel.setEnabled(!placardPanel.enabled);
@@ -237,9 +264,14 @@ Object.assign(api, {
     const x = xFt * 0.3048, z = zFt * 0.3048;
     const f = station.walk.highestFloorAt(x, z, LEVEL[level] + 0.5);
     if (!f) throw new Error(`no floor at ${xFt}, ${zFt} on ${level}`);
-    Object.assign(player, { x, z, y: f.y, eyeY: f.y, vx: 0, vz: 0, floorName: f.floor.name });
+    standAt(x, z, f);
     step(0, render);
     return api.state();
+  },
+  // Canvas pixel of a plan point given in feet (for map checks).
+  mapPoint(xFt, zFt) {
+    const c = document.getElementById('map-canvas');
+    return planTransform(c.width, c.height).toScreen(xFt * 0.3048, zFt * 0.3048);
   },
   placards: () => placards.map(({ id, level, at, y }) => ({ id, level, at, y })),
   look(yaw, pitch, render = true) { controls.setLook(yaw, pitch); if (render) step(0); },

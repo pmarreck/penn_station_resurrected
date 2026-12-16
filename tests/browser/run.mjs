@@ -195,6 +195,27 @@ async function main() {
       assert.equal(await hiddenAfterP(), false, 'P shows placards again');
     });
 
+    await check('map: M opens the plan, and a tap on it goes to that spot', async () => {
+      await page.eval("window.__penn.view('street')");
+      await page.key('keyDown', 'm', 'KeyM', 77);
+      await page.key('keyUp', 'm', 'KeyM', 77);
+      await page.eval('window.__penn.advance(0.05, 1, false)');
+      assert.equal(await page.eval("document.getElementById('map').hidden"), false, 'M opens the map');
+      await page.screenshot(path.join(OUT, 'map.png'));
+      // Tap the middle of the concourse on the plan.
+      const [cx, cy] = await page.eval(`(() => {
+        const c = document.getElementById('map-canvas'), r = c.getBoundingClientRect();
+        const [px, py] = window.__penn.mapPoint(640, -20);
+        return [r.left + px * r.width / c.width, r.top + py * r.height / c.height];
+      })()`);
+      await page.mouse('mousePressed', cx, cy);
+      await page.mouse('mouseReleased', cx, cy);
+      const s = await page.eval('window.__penn.state()');
+      assert.ok(Math.hypot(s.x / 0.3048 - 640, s.z / 0.3048 + 20) < 3, `went to ${(s.x / 0.3048).toFixed(1)}, ${(s.z / 0.3048).toFixed(1)} ft`);
+      assert.equal(s.zone, 'concourse');
+      assert.equal(await page.eval("document.getElementById('map').hidden"), true, 'the map closes after going');
+    });
+
     await check('no errors after walking', async () => {
       assert.deepEqual(await page.eval('window.__penn.errors'), []);
       assert.deepEqual(page.exceptions, []);

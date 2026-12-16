@@ -77,6 +77,7 @@
   <div class="menu-row">
     <span class="label">Go to</span>
     <div id="destinations" class="menu-buttons"></div>
+    <div class="menu-buttons"><button id="open-map" type="button">Plan of the station</button></div>
   </div>
   <div class="menu-row about">
     <button type="button" id="open-about">About this reconstruction</button>
@@ -86,8 +87,9 @@
 </section>
 
 <section id="map" class="panel map" aria-label="Map" hidden>
-  <canvas id="map-canvas" width="520" height="900"></canvas>
-  <p class="note">Shaded areas are open to visitors. Tap a place to go there.</p>
+  <canvas id="map-canvas" width="520" height="900" role="img" aria-label="Plan of the station showing where you stand"></canvas>
+  <p class="note">Shaded areas are open to visitors; gold dots are placards. Tap a place to go there.</p>
+  <button id="map-close" class="close" type="button">Close</button>
 </section>
 
 <section id="about" class="panel about-panel" aria-labelledby="about-title" hidden>
