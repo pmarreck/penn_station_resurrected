@@ -74,7 +74,8 @@ export function travelerGeometry() {
     // Behind the ears, reuse only hair from above the helix. Folding
     // the full profile over the occiput would repeat the ear itself.
     const hairline=1175+fade(y,450,670)*212;
-    const sx=p<=hairline?p:hairline+(p-hairline)*0.54;
+    // Leave room for mip filtering before the gray plate edge at x=1528.
+    const sx=p<=hairline?p:hairline+(p-hairline)*0.39;
     const sy=y-Math.max(0,y-362)*fade(p,hairline-25,hairline+64)*0.91;
     vertex(unit*r*u,faceY(y),depth(p),[353+r*u,y],2,
       (0.87+0.62*fade(y,210,400))*(1-0.38*fade(y,810,920)),0xffffff,

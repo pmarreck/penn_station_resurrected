@@ -23,6 +23,7 @@ test('the traveler is one bound skin with normalized weights and valid atlas coo
       total+=weight;
     }
     assert.ok(Math.abs(total-1)<1e-6);
+    if(profile.getZ(i)>0) assert.ok(profile.getX(i)*1536<=1504,'hair reached the plate margin');
     for(const n of [uv.getX(i),uv.getY(i),profile.getX(i),profile.getY(i),profile.getZ(i)])
       assert.ok(n>=0 && n<=1);
   }
