@@ -3,39 +3,71 @@
 import * as THREE from 'three';
 import { LEVEL, m } from './plan.js';
 import { CURB } from './city.js';
-import { Painted } from './painted.js';
+import { panel, coach, Coachwork } from './coachwork.js';
 import { notice } from './notices.js';
 
 const chrome=0xcac4ad, tire=0x211e1b, glass=0x34515c, ivory=0xf8edcf;
 function sedan(p,color,taxi) {
-  p.box(tire,[0,0.45,0],[1.85,0.22,4.9]);
-  p.box(color,[0,0.73,0],[1.94,0.51,5.02]);
-  p.box(glass,[0,1.19,-0.18],[1.74,0.53,2.72]);
-  p.oval(ivory,[0,1.46,-0.2],[0.97,0.16,1.68]);
-  if(taxi) p.box(ivory,[0,1.68,0.06],[0.49,0.17,0.24]);
-  p.box(tire,[0,0.75,2.515],[1.14,0.25,0.04]);
-  for(const h of [0.66,0.72,0.78,0.84]) p.box(chrome,[0,h,2.55],[1.12,0.022,0.02]);
+  // Long hood, pinched waist, wraparound windshield and a lower, swept
+  // roof. The chrome belt and window surrounds follow the same tumblehome.
+  panel(p,color,[[0.33,0.83,2.3],[0.42,0.949,2.456],[0.766,0.975,2.525],
+    [0.91,0.95,2.51],[0.97,0.884,2.438],[0.996,0.587,2.33],[1,0.001,2.1]]);
+  panel(p,chrome,[[0.962,0.915,1.663,-0.186],[1.019,0.9,1.62,-0.186]]);
+  panel(p,0x253841,[[1.019,0.895,1.62,-0.186],[1.154,0.843,1.48,-0.187],
+    [1.404,0.77,1.143,-0.177],[1.451,0.729,1.041,-0.172]]);
+  panel(p,ivory,[[1.398,0.789,1.222,-0.167],[1.441,0.794,1.216,-0.167],
+    [1.494,0.713,1.14,-0.18],[1.528,0.53,1.048,-0.18],[1.542,0.001,0.88,-0.18]]);
+  if(taxi) {
+    p.box(tire,[0,1.55,0.06],[0.502,0.045,0.22]);
+    p.box(ivory,[0,1.621,0.06],[0.45,0.117,0.18]);
+    for(let i=0;i<14;i++) p.box(i%2?tire:ivory,[0,0.81,1.42-i*0.203],[1.969,0.076,0.201]);
+  }
+  p.box(tire,[0,0.711,2.512],[1.182,0.28,0.051]);
+  for(let k=0;k<6;k++) p.box(chrome,[0,0.581+k*0.048,2.546],[1.18,0.016,0.026]);
+  const axis=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2);
   for(const s of [-1,1]) {
-    p.box(chrome,[0,0.49,s*2.54],[2,0.14,0.14]);
-    p.box(chrome,[s*0.975,0.84,0],[0.04,0.047,4.97]);
-    for(const z of [-1.54,-0.21,1.18]) p.box(ivory,[s*0.87,1.22,z],[0.072,0.53,0.084]);
-    p.oval(0xba3823,[s*0.84,0.89,-2.52],[0.09,0.15,0.04]);
-    for(const x of [0.69,0.88]) p.oval(ivory,[s*x,0.8,2.51],[0.093,0.093,0.055]);
+    p.box(chrome,[0,0.489,s*2.513],[1.878,0.123,0.149]);
+    p.box(0x352d21,[0,0.474,s*2.599],[0.37,0.145,0.023]);
+    p.box(chrome,[s*0.969,0.865,0],[0.023,0.026,3.945]);
+    p.box(chrome,[s*0.946,0.46,-0.031],[0.036,0.033,2.31]);
+    // Swept fins and recessed tail lamps.
+    p.limb(color,[s*0.88,0.89,-1.212],[s*0.859,1.041,-2.447],0.083);
+    p.limb(chrome,[s*0.954,0.865,-1.7],[s*0.932,1.04,-2.45],0.018);
+    p.oval(chrome,[s*0.84,0.851,-2.466],[0.101,0.208,0.064]);
+    p.oval(0xae2416,[s*0.84,0.855,-2.519],[0.074,0.187,0.047]);
+    for(const [base,top,r] of [[-1.461,-1.06,0.069],[-0.183,-0.183,0.034],[1.09,0.755,0.03]]) {
+      p.limb(chrome,[s*0.883,0.99,base],[s*0.764,1.426,top],r);
+    }
+    for(const z of [-1.157,-0.135]) {
+      p.box(tire,[s*0.973,0.68,z],[0.015,0.362,0.012]);
+      p.box(chrome,[s*0.982,0.903,z+0.111],[0.053,0.029,0.158]);
+    }
+    for(const x of [0.665,0.862]) {
+      p.limb(chrome,[s*x,0.777,2.239],[s*x,0.777,2.471],0.107);
+      p.oval(ivory,[s*x,0.777,2.485],[0.092,0.092,0.059]);
+    }
     for(const z of [-1.61,1.56]) {
-      const rim=(c,x,r)=>p.limb(c,[s*0.83,0.362,z],[s*x,0.362,z],r);
-      rim(tire,1.01,0.36); rim(ivory,1.02,0.26); rim(chrome,1.03,0.177);
+      const rim=(c,x,r,w)=>p.put(c,new THREE.CylinderGeometry(r,r,w,24),
+        [s*x,0.362,z],[1,1,1],axis);
+      rim(tire,0.928,0.361,0.186);
+      rim(ivory,1.021,0.265,0.008);
+      rim(tire,1.026,0.219,0.009);
+      rim(chrome,1.033,0.2,0.03);
+      p.oval(chrome,[s*1.049,0.362,z],[0.056,0.124,0.124]);
+      p.put(chrome,new THREE.TorusGeometry(0.387,0.016,5,16,Math.PI).rotateY(Math.PI/2),
+        [s*0.981,0.362,z],[1,1,1]);
     }
   }
 }
 
 export function taxi() {
-  const p=new Painted();
+  const p=new Coachwork(chrome,0x253841);
   sedan(p,0xd49627,true);
-  return p.mesh('1962 taxicabs');
+  return coach(p,'1962 taxicabs');
 }
 
 export function curbside(kit) {
-  const p=new Painted(), road=LEVEL.roadway;
+  const p=new Coachwork(chrome,0x253841), road=LEVEL.roadway;
   const rank=CURB-4.5;
   for(const [z,color] of [[-49,0x699388],[-28,0x642527],[-7,0xd49c38]]) {
     const x=m(rank);
@@ -66,5 +98,5 @@ export function curbside(kit) {
     p.round(0x48423a,[m(CURB+2),1.65,m(z)],0.065,3.3);
     notice(kit,'← ONE WAY',CURB+1.75,3.13,z,4.5,1.04,-Math.PI/2,'black');
   }
-  kit.object(p.mesh('1962 curb'));
+  kit.object(coach(p,'1962 curb'));
 }

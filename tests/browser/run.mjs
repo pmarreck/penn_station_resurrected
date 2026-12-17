@@ -1,3 +1,4 @@
+import { streetMusic } from './organ.mjs';
 import { calls, entranceSound } from "./calls.mjs";
 import { placardLinks, navigation, walkingLink, mapBookmark, card } from "./links.mjs";
 import { incoming, photographed } from './period.mjs';
@@ -148,6 +149,7 @@ async function main() {
       console.log(`       rms: waiting room ${base.rms.toFixed(4)}, concourse alone ${alone.rms.toFixed(4)}, with people ${crowd.rms.toFixed(4)}, rain ${rain.rms.toFixed(4)}`);
     });
 
+    await check("the organ carries a lower register and recedes down the avenue",()=>streetMusic(page));
     await check("sound fades up from silence after the first room is ready", () => entranceSound(page));
     await check('Mac Firefox plays all three local calls with bounded peaks and silent endings', () => calls(page));
     await check('every viewpoint renders a non-blank image', async () => {

@@ -190,6 +190,8 @@ export function buildWaitingRoom(kit) {
   }
 
   // Corinthian columns on pedestals with projecting entablature blocks.
+  const section=kit.section;
+  kit.section='columns';
   for (const zc of W.columnZ) {
     for (const xc of [x0 + W.columnInset - 2.1, x1 - W.columnInset + 2.1]) {
       corinthian(kit, m(xc), m(zc), y);
@@ -197,6 +199,8 @@ export function buildWaitingRoom(kit) {
       kit.box('travertine', m(Math.min(xc - 5, towardWall)), yf(eBot), m(zc - 5.5), m(Math.max(xc + 5, towardWall)), yf(eTop), m(zc + 5.5), { collide: false });
     }
   }
+
+  kit.section=section;
 
   // Tall bronze lamp standards (2016811186).
   for (const [xc, zc] of [[x0 + 22, -30], [x0 + 22, 30], [x0 + 22, -62], [x0 + 22, 62], [x1 - 22, -62], [x1 - 22, 62], [x1 - 22, -120], [x1 - 22, 120], [x0 + 22, -120], [x0 + 22, 120]]) {

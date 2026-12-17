@@ -241,8 +241,9 @@ function step(dt, render = true) {
   const zone = zoneForFloor(player.floorName) ?? 'street';
   const showTracks = visibleLevels(station,camera);
   const stationTime = stationClock(now);
-  people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks, camera);
-  const passing = traffic.update(stationTime.secondsOfDay, player, prefs.people && !reducedMotion);
+  people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks, camera,
+    reducedMotion || !prefs.music ? 0 : audio?.organ.angle() ?? 0);
+  const passing = traffic.update(stationTime.secondsOfDay, player, prefs.people && !reducedMotion, camera);
   station.shine.occupants.visible = prefs.people;
   if (station.readers) station.readers.visible = prefs.people;
   station.shine.brush.rotation.y = reducedMotion ? 0 : 0.24 * Math.sin(now.getTime() * 0.021);

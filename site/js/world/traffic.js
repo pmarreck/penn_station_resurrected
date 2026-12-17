@@ -8,8 +8,10 @@ import { LEVEL, m } from './plan.js';
 import { STREET_Z, CURB, FAR_CURB } from './city.js';
 import { taxi } from './sixties.js';
 import { Painted } from './painted.js';
+import { motorcar, cab } from './coachwork.js';
+import { shell } from './profiles.js';
 
-const brass = 0xd2a349, enamel = 0x682520, black = 0x221c19, wood = 0x814624;
+const brass = 0xd2a349, black = 0x221c19, wood = 0x814624;
 const bay = 0x78432b, saddle = 0x39251b, cream = 0xfad693;
 const end = m(STREET_Z);
 const ranks = [0.01,0.72,0.32,0.86,0.14,0.58,0.38,0.91];
@@ -40,69 +42,19 @@ export function streetAt(seconds, visitor, late=false) {
   return traffic;
 }
 
-function driver(body, y, z) {
-  body.oval(black,[0,y,z],[0.24,0.37,0.17]);
-  body.oval(0xb17954,[0,y+0.46,z],[0.109,0.14,0.117]);
-  body.round(black,[0,y+0.546,z],0.18,0.022);
-  body.round(black,[0,y+0.615,z],0.119,0.135);
-  for (const s of [-1,1]) {
-    body.limb(black,[s*0.19,y+0.12,z],[s*0.13,y+0.03,z+0.39],0.061);
-    body.limb(black,[s*0.12,y-0.24,z],[s*0.12,y-0.36,z+0.36],0.09);
-    body.oval(black,[s*0.12,y-0.36,z+0.36],[0.09,0.09,0.09]);
-    body.limb(black,[s*0.12,y-0.36,z+0.36],[s*0.12,y-0.72,z+0.39],0.073);
-    body.oval(black,[s*0.12,y-0.76,z+0.43],[0.08,0.067,0.14]);
-    body.oval(0xb17954,[s*0.13,y+0.03,z+0.39],[0.054,0.061,0.077]);
-  }
-}
-
-function motorcar() {
-  const p = new Painted();
-  p.box(black,[0,0.49,0],[1.56,0.17,3.34]);
-  p.box(enamel,[0,0.84,-0.42],[1.34,0.62,2.29]);
-  p.box(enamel,[0,0.86,1.07],[0.9,0.66,0.88]);
-  p.box(brass,[0,0.89,1.54],[0.83,0.66,0.086]);
-  p.box(black,[0,0.89,1.59],[0.74,0.57,0.027]);
-  for (let i=-4;i<=4;i++) p.box(wood,[i*0.077,0.89,1.611],[0.018,0.56,0.017]);
-  p.round(brass,[0,1.26,1.48],0.079,0.15);
-  for(const s of [-1,1]) {
-    p.box(black,[s*0.78,0.44,0],[0.32,0.05,1.49]);
-    for (const u of [-1,1]) p.box(black,[s*0.78,0.92,u*1.09],[0.3,0.06,0.81]);
-    p.oval(brass,[s*0.57,1.02,1.4],[0.153,0.153,0.142]);
-    p.oval(cream,[s*0.57,1.02,1.48],[0.125,0.125,0.081]);
-    p.box(brass,[s*0.68,1,-0.48],[0.02,0.025,2.16]);
-    for(const z of [-1.42,0.5]) p.round(brass,[s*0.622,1.58,z],0.025,0.98);
-  }
-  p.box(black,[0,2.08,-0.43],[1.47,0.12,2.2]);
-  p.box(black,[0,1.422,-1.46],[1.33,0.68,0.092]);
-  driver(p,1.365,-0.03);
-  return p.mesh('motorcars');
-}
-
-function cab() {
-  const p = new Painted();
-  p.box(wood,[0,0.61,0],[1.29,0.18,2.91]);
-  p.box(black,[0,0.94,-0.34],[1.31,0.7,2.11]);
-  p.box(0x223939,[0,1.57,-0.47],[1.28,0.62,1.77]);
-  p.box(black,[0,1.99,-0.47],[1.51,0.21,2.04]);
-  for (const s of [-1,1]) {
-    p.box(brass,[s*0.658,1.21,-0.45],[0.024,0.033,1.97]);
-    p.box(black,[s*0.645,1.58,-0.47],[0.025,0.65,0.085]);
-    p.round(brass,[s*0.55,1.47,0.556],0.086,0.21);
-    p.round(cream,[s*0.55,1.5,0.556],0.088,0.122);
-    p.limb(wood,[s*0.41,0.6,1],[s*0.44,1.18,3.29],0.038);
-  }
-  driver(p,1.48,0.87);
-  p.box(black,[0,0.645,1.335],[0.74,0.07,0.27]);
-  return p.mesh('horse cabs');
-}
-
 function horse() {
   const p = new Painted();
-  p.oval(bay,[0,1.26,2.74],[0.33,0.42,0.91]);
-  for (const end of [-1,1]) p.oval(bay,[0,1.275,2.74+end*0.56],[0.314,0.381,0.356]);
-  p.oval(bay,[0,1.562,3.364],[0.235,0.45,0.247]);
-  p.limb(bay,[0,1.34,3.23],[0,1.99,3.62],0.229);
-  p.limb(black,[0,1.52,3.093],[0,2.12,3.555],0.089);
+  // Cross sections along the back, from croup to breast.
+  p.put(bay,shell([[-0.92,0.06,0.12],[-0.85,0.236,0.317],[-0.67,0.325,0.407],[-0.49,0.32,0.396],
+    [-0.31,0.297,0.368,0.046],[0,0.328,0.399,0.072],[0.27,0.326,0.411,0.046],
+    [0.51,0.314,0.432,-0.035],[0.698,0.282,0.393,-0.061],[0.846,0.201,0.313,-0.053],[0.91,0.015,0.082]],16),
+    [0,1.281,2.74],[1,1,1],new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2));
+  p.put(bay,shell([[1.295,0.219,0.259,3.249],[1.59,0.25,0.302,3.315],
+    [1.783,0.177,0.269,3.42],[1.989,0.134,0.181,3.563],[2.108,0.068,0.115,3.643]]),[0,0,0],[1,1,1]);
+  for(let i=0;i<8;i++) {
+    const f=i/7;
+    p.limb(black,[0,1.61+0.519*f,3.031+0.528*f],[0.11,1.494+0.45*f,3.049+0.475*f],0.06);
+  }
   p.oval(bay,[0,1.945,3.683],[0.177,0.199,0.192]);
   p.put(bay,new THREE.CylinderGeometry(0.167,0.12,0.414,10),[0,1.861,3.877],[1,1,1],
     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-0.86));
@@ -115,12 +67,22 @@ function horse() {
     p.oval(black,[s*0.142,1.991,3.797],[0.029,0.03,0.039]);
     p.oval(cream,[s*0.169,2.001,3.805],[0.005,0.006,0.007]);
     p.oval(black,[s*0.111,1.708,4.12],[0.021,0.028,0.024]);
-    p.limb(saddle,[s*0.18,1.46,3.09],[s*0.3,1.1,3.33],0.062);
-    p.limb(black,[s*0.13,1.52,1.27],[s*0.32,1.57,2.95],0.012);
+    p.limb(saddle,[s*0.09,1.819,3.191],[s*0.304,1.428,3.272],0.054);
+    p.limb(saddle,[s*0.304,1.428,3.272],[s*0.289,1.077,3.42],0.061);
+    p.limb(black,[s*0.288,1.101,3.42],[0,1.187,3.652],0.045);
+    p.limb(saddle,[s*0.302,1.358,3.286],[s*0.423,1.16,3.26],0.028);
+    p.limb(saddle,[s*0.32,1.173,2.67],[s*0.392,1.019,2.67],0.028);
+    p.oval(brass,[s*0.344,1.422,3.275],[0.032,0.057,0.057]);
+    p.limb(black,[s*0.13,1.52,1.27],[s*0.345,1.535,2.02],0.012);
+    p.limb(black,[s*0.345,1.535,2.02],[s*0.32,1.57,2.95],0.012);
     p.limb(black,[s*0.32,1.57,2.95],[s*0.164,1.773,3.98],0.012);
     p.limb(black,[s*0.163,1.77,3.98],[s*0.163,2.07,3.631],0.022);
     p.limb(black,[s*0.163,1.77,3.98],[0,1.883,4.09],0.021);
     p.oval(brass,[s*0.164,1.773,3.98],[0.017,0.037,0.037]);
+  }
+  for(const [z,y,r] of [[2.67,1.208,0.401],[3.98,1.779,0.148]]) {
+    const belt=new THREE.TorusGeometry(r,0.022,5,18);
+    p.put(saddle,belt,[0,y,z],[0.85,1,1.25]);
   }
   return p.mesh('bay horses');
 }
@@ -234,6 +196,8 @@ export class Traffic {
     this.shadows = batch(contact(),32);
     this.frame = new THREE.Matrix4();
     this.part = new THREE.Matrix4();
+    this.view=new THREE.Frustum();
+    this.bounds=new THREE.Sphere(new THREE.Vector3(),3.6);
     if(late) return;
     this.cabs = batch(cab(),16);
     this.horses = batch(horse(),16);
@@ -242,13 +206,18 @@ export class Traffic {
     this.scale = new THREE.Vector3();
   }
 
-  update(seconds, visitor, enabled) {
+  update(seconds, visitor, enabled, camera) {
     this.group.visible = enabled && visitor.x < m(55);
     if (!this.group.visible) return [];
     for(const mesh of this.group.children) mesh.count=0;
     const frame=this.frame, local=this.part;
     const passing = streetAt(seconds,visitor,this.late);
+    // Keep sound and time continuous behind the viewer, submitting only
+    // the vehicles whose entire rig could reach the picture.
+    if(camera) this.view.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     for(const v of passing) {
+      this.bounds.center.set(v.x,1,v.z+(v.horse?1.3*v.dir:0));
+      if(camera && !this.view.intersectsSphere(this.bounds)) continue;
       frame.makeRotationY(v.dir>0 ? 0 : Math.PI).setPosition(v.x,LEVEL.roadway,v.z);
       const body=v.horse ? this.cabs : this.motors;
       body.setMatrixAt(body.count++,frame);

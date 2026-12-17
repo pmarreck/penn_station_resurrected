@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+const sectionOrder={street:0, columns:1, halls:3, tracks:4};
+const rank=g=>sectionOrder[g.userData.section] ?? 2;
 const tmpN = new THREE.Vector3();
 
 // Planar UVs in meters from the dominant normal axis, scaled per material so
@@ -208,16 +210,21 @@ export class Kit {
     group.name = 'station';
     for (const [k, list] of this.batches) {
       const [key, shadow] = k.split('|');
+      // Keep the late additions (notices and clocks) in their actual
+      // section, even when the builder emitted them after the tracks.
+      list.sort((a,b)=>rank(a)-rank(b));
       const merged = mergeGeometries(list, false);
       if (!merged) throw new Error(`could not merge geometry for ${key}`);
       // The street is built first, tracks last. Clip the index range of
       // a shared material instead of splitting it into extra draw calls.
-      let streetEnd=0, tracksStart=0;
+      let streetEnd=0, shedStart=0, columnsEnd=0, tracksStart=0;
       for(const part of list) {
         if(part.userData.section==='street') streetEnd+=part.index.count;
+        if(rank(part)<3) shedStart+=part.index.count;
+        if(rank(part)<2) columnsEnd+=part.index.count;
         if(part.userData.section!=='tracks') tracksStart+=part.index.count;
       }
-      if(streetEnd || tracksStart!==merged.index.count) merged.userData.range={streetEnd,tracksStart};
+      if(streetEnd || shedStart!==merged.index.count || columnsEnd) merged.userData.range={streetEnd,shedStart,columnsEnd,tracksStart};
       merged.computeBoundingSphere();
       const mesh = new THREE.Mesh(merged, this.mat(key));
       mesh.name = key;

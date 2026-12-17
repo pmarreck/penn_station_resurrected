@@ -21,6 +21,7 @@ import { m, LEVEL, TRACKS, WEST_OPENING, BUILDING, STREET_STAIRS, CONCOURSE } fr
 // 0 = toward Eighth Avenue/west, 90 = uptown/north), pitch in degrees.
 export const VIEWPOINTS = {
   street: { label: 'Seventh Avenue', x: -108, z: -250, eye: 5.3, heading: 49, pitch: 5, level: 'sidewalk' },
+  organ: { label: 'Organ grinder · 9 AM to 9 PM', x:-32.5,z:94,eye:5.1,heading:23,pitch:-13,fov:49,level:'sidewalk' },
   entrance: { label: 'Main entrance', x: 6, z: 0, eye: 5.3, heading: 0, pitch: 4, level: 'arcade' },
   arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
   shoeshine: { label: "Shoe shine", x: 87, z: -8, eye: 5.3, heading: 270, pitch: -8, level: "arcade" },
@@ -54,7 +55,7 @@ export const VIEWPOINTS = {
   locomotive: { label: "Electric locomotive", fov:50, x: 823, z: 8, eye: 5.3, heading: 155, pitch: 4, level: "platform" },
 };
 
-export const DESTINATIONS = ['street', 'arcade', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'clockHall', 'incoming', 'counter', 'crossRail', 'gate', 'platform', 'locomotive', 'movingStair', 'capitals', 'descent', 'stairRide'];
+export const DESTINATIONS = ['street', 'organ', 'arcade', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'clockHall', 'incoming', 'counter', 'crossRail', 'gate', 'platform', 'locomotive', 'movingStair', 'capitals', 'descent', 'stairRide'];
 
 // Zone (lighting) for a floor name.
 export function zoneForFloor(name = '') {
@@ -93,11 +94,12 @@ export function buildStation({ late = false, quality = 'medium', onProgress = ()
   kit.clocks = new Clocks();
   kit.indicators = new Indicators(TRACKS.count);
   const steps = [
-    ['Seventh Avenue', () => { kit.section='street'; buildStreet(kit); kit.section=null; roofscape(kit); }],
+    ['Seventh Avenue', () => { kit.section='street'; buildStreet(kit); roofscape(kit); }],
     ['The arcade', () => buildArcade(kit)],
     ['The waiting room', () => buildWaitingRoom(kit)],
-    ['The concourse', () => buildConcourse(kit, quality)],
+    ['The concourse', () => { kit.section='halls'; buildConcourse(kit, quality); }],
     ['The tracks', () => {
+      kit.section=null;
       publicClocks(kit);
       kit.section='tracks';
       buildTracks(kit, quality);
@@ -159,13 +161,19 @@ export function visibleLevels(station,camera) {
   const indoors = below || vestibule || (eye.x > m(340) && eye.x < m(725) && Math.abs(eye.z) < m(161));
   const hideStreet = below || (indoors && eye.x>m(490) && eye.y<m(34));
   const hideTracks = !below && eye.x<m(490);
-  const mask = Number(hideStreet)+2*Number(hideTracks);
+  // Keep the city and the exterior roofs. Only the sunken train shed
+  // behind the arcade and waiting room drops out from Seventh Avenue.
+  const hideShed = hideTracks && eye.x<m(120) && eye.y<m(14) && Math.abs(eye.z)<m(330);
+  // The high Corinthian order is behind the passage lintel from
+  // platform level and from the outer bays of the train shed.
+  const hideColumns = below || (hideStreet && eye.x>m(580) && Math.abs(eye.z)>m(100));
+  const mask = Number(hideStreet)+2*Number(hideTracks)+4*Number(hideShed)+8*Number(hideColumns);
   if(station.mask!==mask) {
     for(const mesh of station.ranges) {
       const g=mesh.geometry;
-      const {streetEnd,tracksStart}=g.userData.range;
-      const start=hideStreet ? streetEnd : 0;
-      const count=(hideTracks ? tracksStart : g.index.count)-start;
+      const {streetEnd,shedStart,columnsEnd,tracksStart}=g.userData.range;
+      const start=hideColumns ? columnsEnd : hideStreet ? streetEnd : 0;
+      const count=(hideShed ? shedStart : hideTracks ? tracksStart : g.index.count)-start;
       g.setDrawRange(start,count);
       mesh.visible=count>0;
     }

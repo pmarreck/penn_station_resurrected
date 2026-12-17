@@ -213,16 +213,22 @@ export function coffers(size = 512) {
       const au = Math.abs(u), av = Math.abs(v);
       const oct = Math.max(au, av, (au + av) / 1.38);    // octagon "radius"
       const sq = 1-au-av; // diamonds between octagons
-      let depth;
-      if (oct < 0.25) depth = 0.0;           // coffer floor
-      else if (oct < 0.40) depth = (oct - 0.25) / 0.15; // stepped sides
-      else depth = 1.0;                      // rib
-      if (sq < 0.15) depth = sq < 0.095 ? 0.18 : 0.68;
-      const rosette = oct < 0.07 ? 1 : 0;
-      const step = Math.floor(depth * 4) / 4;
-      height[(y) * size + x] = step + rosette * 0.6;
-      // Recesses carry their own ambient occlusion.
-      const k = (0.68 + step * 0.32 + rosette * 0.08) * (0.96 + (n(x / size, y / size) - 0.5) * 0.08);
+      // Three stepped moldings with a shaded reveal and a lit arris.
+      // Keep each profile broad enough to read from the floor.
+      const well = sq<0.185;
+      const t = well ? (sq-0.076)/0.103 : (oct-0.201)/0.238;
+      const steps = well ? 2 : 3;
+      const q = Math.max(0, Math.min(steps,t*steps));
+      const frac = q-Math.floor(q);
+      const ramp = Math.min(1,Math.max(0,(frac-0.15)*3));
+      const level = (Math.floor(q)+ramp)/steps;
+      const bevel = Math.sin(Math.PI*ramp);
+      const lip = Math.exp(-(((frac-0.56)/0.11)**2));
+      const reveal = Math.exp(-(((frac-0.15)/0.15)**2));
+      const inside = t>0 && t<1;
+      const relief = inside ? 0.12*lip-0.29*reveal-0.07*bevel : 0;
+      height[y*size+x] = level+(inside?0.045*lip:0);
+      const k = (0.755+level*0.26+relief)*(0.97+(n(x/size,y/size)-0.5)*0.09);
       const i = (y * size + x) * 4;
       d[i] = 206 * k; d[i + 1] = 194 * k; d[i + 2] = 170 * k; d[i + 3] = 255;
     }

@@ -1,6 +1,7 @@
 // Waiting room, E54. Architectural details shared by the two dates.
 // The leaf profiles follow the silhouette in HABS NY-5471-6.
 import * as THREE from 'three';
+import { surface } from './profiles.js';
 import { m, LEVEL, WAITING_ROOM as W, GRAND_STAIR, PASSAGE } from './plan.js';
 
 const y = h => LEVEL.waitingRoom+m(h);
@@ -10,27 +11,35 @@ const decor = {collide:false};
 
 // A broad folded leaf, its midrib projecting and its tip curling back.
 export function acanthus(kit,x,z,base,r,h) {
-  const points=[];
-  for (let row=0;row<2;row++) for(let k=0;k<12;k++) {
+  const low=kit.quality==='low';
+  // Curl each blade out from the bell. Flutes on either side of the
+  // spine meet successive lobes, with a deeper cut at their junctions.
+  const profile=[[0,0.925,0.057],[0.12,0.975,0.146],[0.21,1.033,0.241],
+    [0.24,1.07,0.134],[0.32,1.115,0.247],[0.335,1.163,0.098],
+    [0.398,1.237,0.207],[0.444,1.357,0.143],[0.419,1.454,0.118],[0.348,1.487,0.012]];
+  const ribs=low?[-1,0,1]:[-1,-0.48,0,0.48,1];
+  for(let row=0;row<2;row++) for(let k=0;k<12;k++) {
     const angle=(k+row*0.5)*pi/6;
-    const profile = [[0,0.93,0.13],[0.16,1.04,0.23],[0.21,1.08,0.14],[0.26,1.13,0.24],[0.32,1.19,0.11],[0.36,1.22,0.19],[0.46,1.36,0.12],[0.35,1.49,0.035]];
-    const ring = profile.map(([dy,rad,w])=>[-1,0,1].map(s=>{
-      const a=angle+s*w, radius=(rad+0.09*row+(s===0?0.08:0))*r;
-      return [x+radius*Math.sin(a),base+h*(0.12+row*0.3+dy),z+radius*Math.cos(a)];
+    const rows=profile.map(([dy,rad,w])=>ribs.map(s=>{
+      const a=angle+s*w;
+      const fold=s===0?0.099:Math.abs(s)===1?0.027:-0.033;
+      const radius=(rad+0.116*row+fold)*r;
+      return [x+radius*Math.sin(a),base+h*(0.046+row*0.31+dy+0.033*Math.abs(s)),z+radius*Math.cos(a)];
     }));
-    for(let i=1;i<ring.length;i++) for(let j=0;j<2;j++) {
-      const [a,b]=ring[i-1].slice(j),[c,d]=ring[i].slice(j);
-      points.push(...a,...b,...c,...b,...d,...c);
-    }
+    kit.add('travertineColumn',surface(rows,false));
   }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-  g.computeVertexNormals();
-  kit.add('travertineColumn',g);
-  for(let k=0;k<8;k++) {
-    const a=(k+0.5)*pi/4;
-    const scroll=new THREE.TorusGeometry(0.17*r,0.064*r,4,12);
-    kit.add(stone,scroll.rotateY(a).translate(x+1.28*r*Math.sin(a),base+h*0.79,z+1.28*r*Math.cos(a)));
+  // Paired volutes rise on stems, then tighten into a spiral beneath
+  // the corners of the abacus.
+  for(let k=0;k<4;k++) for(const sign of [-1,1]) {
+    const a=k*pi/2;
+    const local=(u,v,d)=>new THREE.Vector3(x+r*(u*Math.cos(a)+d*Math.sin(a)),
+      base+h*v,z+r*(d*Math.cos(a)-u*Math.sin(a)));
+    const stem=[local(sign*0.36,0.51,1.03),local(sign*0.61,0.68,1.26)];
+    for(let j=0;j<=20;j++){
+      const t=j/20, rot=pi*(0.88-2.56*t), radius=0.28-0.257*t;
+      stem.push(local(sign*(1.169+radius*Math.cos(rot)),0.784+radius*Math.sin(rot)*r/h,1.309+0.086*t));
+    }
+    kit.add(stone,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(stem),low?12:21,0.066*r,low?4:6,false));
   }
 }
 

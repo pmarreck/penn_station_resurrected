@@ -6,7 +6,7 @@ import { ACOUSTICS, impulseResponse, crowdDensity, rng } from './acoustics.js';
 import { footstepSamples, hoofSamples, noiseSamples, SURFACE_FOR_ZONE, SURFACE_NAMES } from './synth.js';
 import { Crowd } from './crowd.js';
 import { RailSound } from './rail.js';
-import { BarrelOrgan } from './organ.js';
+import { BarrelOrgan, ORGAN, onAvenue } from './organ.js';
 
 // How much of the outdoors reaches each zone, and how muffled it is.
 export const OUTDOORS = Object.freeze({
@@ -110,7 +110,10 @@ export class Soundscape {
     // The organ grinder, about 100 ft up the avenue toward 33rd Street, heard through
     // the same muffling as the rest of the street.
     const organAt = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 3, rolloffFactor: 1 });
-    if (organAt.positionX) { organAt.positionX.value = -7.6; organAt.positionY.value = 1; organAt.positionZ.value = 30; } else organAt.setPosition(-7.6, 1, 30);
+    const {x,y,z}=ORGAN;
+    if (organAt.positionX) {
+      organAt.positionX.value=x; organAt.positionY.value=y; organAt.positionZ.value=z;
+    } else organAt.setPosition(x,y,z);
     organAt.connect(this.outdoorFilter);
     this.organ = new BarrelOrgan(ctx, organAt, { rng: this.r });
     this.music = true;
@@ -195,7 +198,7 @@ export class Soundscape {
     this.crowdBus.gain.setTargetAtTime(this.people && this.conversation ? 6.2 * density * CROWD[zone] : 0, t, 0.6);
     if (this.people && this.conversation && this.enabled) this.crowd.schedule(t + horizon);
     // The organ grinder plays by day, unless the visitor walks alone.
-    this.organ.schedule(t + horizon, this.music && this.people && hour >= 9 && hour < 21);
+    this.organ.schedule(t + horizon, this.music && this.people && onAvenue(hour));
     this.traffic.gain.setTargetAtTime(0.1 + 0.2 * density, t, 1);
     const w = this.weather;
     this.rain.gain.setTargetAtTime(w === 'rain' ? 0.5 : 0, t, 1.2);

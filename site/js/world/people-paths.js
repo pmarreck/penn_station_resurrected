@@ -9,7 +9,7 @@ import { TRACKS, GRAND_STAIR, departureZ } from './plan.js';
 const P = (x, z, w, level) => ({ x, z, w, level });
 
 const entry = (side) => [
-  P(-28, side * 200, 10, 'sidewalk'), P(-28, side * 30, 10, 'sidewalk'), P(-10, side * 6, 8, 'sidewalk'),
+  P(-29.5, side * 200, 2, 'sidewalk'), P(-29.5, side * 30, 2, 'sidewalk'), P(-10, side * 6, 8, 'sidewalk'),
   P(6, 0, 8, 'arcade'), P(30, 0, 24, 'arcade'), P(110, 0, 30, 'arcade'), P(250, 0, 30, 'arcade'),
   P(305, side*9, 6, 'arcade'), P(GRAND_STAIR.x0, side*9.7, 2, 'arcade'), P(GRAND_STAIR.x1, side*9.7, 2, 'waitingRoom'),
   P(395, 0, 30, 'waitingRoom'), P(455, 0, 20, 'waitingRoom'), P(490, 0, 26, 'waitingRoom'),
@@ -55,8 +55,8 @@ export const JOURNEYS = Object.freeze({
   arriveSouth: { points: viaExit(-TRACKS.pitch, -1, false), weight: 1 },
   arriveNorth: { points: viaExit(TRACKS.pitch, 1, true), weight: 1 },
   // People going along Seventh Avenue.
-  avenueNorth: { points: [P(-29, -210, 9, 'sidewalk'), P(-29, 210, 9, 'sidewalk')], weight: 2 },
-  avenueSouth: { points: [P(-26, 210, 9, 'sidewalk'), P(-26, -210, 9, 'sidewalk')], weight: 2 },
+  avenueNorth: { points: [P(-29.5, -210, 2, 'sidewalk'), P(-29.5, 210, 2, 'sidewalk')], weight: 2 },
+  avenueSouth: { points: [P(-20, 210, 2, 'sidewalk'), P(-20, -210, 2, 'sidewalk')], weight: 2 },
 });
 
 // People who stay: looping walks and places to stand.
@@ -66,6 +66,19 @@ export const LOOPS = Object.freeze({
   concourse: { points: [P(600, -80, 20, 'concourse'), P(635, -40, 18, 'concourse'), P(635, 60, 18, 'concourse'), P(610, 95, 20, 'concourse'), P(590, 20, 14, 'concourse')], weight: 3 },
   arcade: { points: [P(60, 0, 28, 'arcade'), P(270, 0, 28, 'arcade')], weight: 1 },
 });
+
+// Two streams on either side of the organ cart, turning at the corners.
+export const PROMENADE = [
+  P(-29.6,-205,1.5,'sidewalk'), P(-29.6,205,1.5,'sidewalk'),
+  P(-20,205,1.5,'sidewalk'), P(-20,-205,1.5,'sidewalk'),
+];
+
+// The opposite sidewalk is interrupted by 32nd Street. Turn near the
+// curb at each end of each block, clear of the roadway and shop windows.
+export const SHOPPERS = [-1,1].map(side=>[
+  P(-104,side*241,2,'sidewalk'),P(-104,side*21,2,'sidewalk'),
+  P(-113,side*21,2,'sidewalk'),P(-113,side*241,2,'sidewalk'),
+]);
 
 // Short circuits in the open spaces, away from the platform wells,
 // the rows of benches and the souvenir counter.
@@ -124,6 +137,8 @@ export function pathLength(points) {
 export function samples(step = 4) {
   const out = [];
   const all = { ...JOURNEYS, ...LOOPS };
+  all.promenade={points:[...PROMENADE,PROMENADE[0]]};
+  SHOPPERS.forEach((points,i)=>{ all['shop'+i]={points:[...points,points[0]]}; });
   PLAY.forEach((points,i) => { all['play'+i] = {points:[...points,points[0]]}; });
   for (const [name, { points }] of Object.entries(all)) {
     const pts = LOOPS[name] ? [...points, points[0]] : points;

@@ -110,7 +110,16 @@ function entablature(kit, F, d0, d1, ua, ub, top, ent, triglyphs) {
   F.box(kit, 'granite', d0 + 0.2, top + ent * 0.38, ua, d1, top + ent * 0.78, ub, { collide: false });
   F.box(kit, 'granite', d0 - 1.3, top + ent * 0.78, ua, d1, top + ent, ub, { collide: false });
   for (const u of triglyphs) {
-    F.box(kit, 'granite', d0 - 0.05, top + ent * 0.4, u - 0.9, d0 + 0.2, top + ent * 0.76, u + 0.9, { collide: false });
+    const trim={collide:false};
+    F.box(kit,'graniteShade',d0,top+ent*0.39,u-0.91,d0+0.2,top+ent*0.68,u+0.91,trim);
+    for(const offset of [-0.644,0,0.644]) {
+      F.box(kit,'granite',d0-0.11,top+ent*0.39,u+offset-0.23,d0,top+ent*0.68,u+offset+0.23,trim);
+    }
+    F.box(kit,'granite',d0-0.195,top+ent*0.341,u-1.01,d0,top+ent*0.382,u+1.01,trim);
+    if(kit.quality!=='low') for(let j=0;j<6;j++){
+      const mid=u+(j-2.5)*0.326;
+      F.box(kit,'granite',d0-0.16,top+ent*0.317,mid-0.093,d0,top+ent*0.341,mid+0.093,trim);
+    }
   }
   F.box(kit,'graniteShade',d0-0.2,top+ent*0.69,ua,d0+0.23,top+ent*0.74,ub,{collide:false});
   for(let u=ua+0.74;u<ub-0.3;u+=1.5)
@@ -211,6 +220,18 @@ function buildClock(kit, F, ledge, face) {
     g.translate(c.x, c.y, c.z);
     kit.add('granite', g);
   };
+  // Molded stone fillets and paired leaves around the outer dial.
+  for(const [radius,depth] of [[0.064,0.294],[0.391,0.251]]) {
+    place(new THREE.TorusGeometry(cr+radius,0.047,5,48).rotateY(Math.PI/2),dm-depth);
+  }
+  if(kit.quality!=='low') for(let i=0;i<32;i++) {
+    const angle=i*Math.PI/16;
+    for(const side of [-1,1]) {
+      const leaf=new THREE.SphereGeometry(1,6,3);
+      leaf.scale(0.063,0.065,0.151).rotateX(side*0.582).translate(0,cr+0.22+side*0.063,0);
+      place(leaf.rotateX(angle), dm-0.313);
+    }
+  }
   const ring = new THREE.TorusGeometry(cr + 0.22, 0.26, 8, 40);
   ring.rotateY(Math.PI / 2);
   place(ring, dm - 0.05);
