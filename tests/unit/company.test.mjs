@@ -65,6 +65,36 @@ test('costume batches keep separate pose rows even when the same person changes 
   assert.equal(fitting({...a,child:true,playmate:0}).cut,'boy');
 });
 
+test('the stocking ends inside the moving hem at both resolutions throughout each stride',async()=>{
+  const {tailored}=await siteModule('js/world/costume.js');
+  const v=new THREE.Vector3();
+  for(const detail of [0.64,0.22]) {
+    const g=tailored('girl',detail);
+    const actor=new Traveler(undefined,g);
+    const legs=[];
+    for(let j=0;j<g.attributes.position.count;j++) {
+      const bone=g.attributes.skinIndex.getX(j);
+      if(bone>=3 && bone<=8) legs.push(j);
+    }
+    assert.ok(legs.length>0);
+    for(const run of [0,0.25,0.5,0.75,1]) for(let i=0;i<80;i++) {
+      actor.cycle=i/80;
+      actor.pose(1,run);
+      actor.mesh.updateMatrixWorld(true);
+      for(const j of legs) {
+        actor.mesh.getVertexPosition(j,v);
+        v.sub(actor.bones[0].position);
+        // Measured from the pelvis, the pleats begin 461 mm down.
+        // Allow for lateral motion and the sloping upper part of the skirt.
+        if(v.y>=-0.47) {
+          assert.ok(v.y<=-0.39 && Math.hypot(v.x/0.209,v.z/0.34)<1,
+            `outside the skirt at ${actor.cycle} with run ${run}: ${v.toArray()}`);
+        }
+      }
+    }
+  }
+});
+
 test('the running child plants a foot for the shorter contact interval',()=>{
   const actor=new Traveler();
   const ankle=actor.bones[5],foot=new THREE.Vector3();

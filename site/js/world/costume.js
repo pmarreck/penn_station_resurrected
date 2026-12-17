@@ -116,7 +116,10 @@ export function tailored(cut,detail) {
       const width=sock?0.73:boy?1.23:1;
       const tex=sock?[1280,1800]:cloth(s*51+u*26,plate===2?954+(t-546)*0.2:428+(t-546)*0.81);
       vertex(s*(95-11*clamp((y-690)/250,0,1))+u*r*width,y,d*v*width,tex,
-        y>660?[hip,0,clamp((y-790)/177,0,1)]:[hip,hip+1,clamp((565-y)/141,0,1)],
+        // Keep the boot and ankle on the shin. Blend the covered end
+        // into the same pelvis frame as the skirt before the knee rises.
+        girl?[hip+1,0,clamp((y-159)/335,0,1)]:
+          y>660?[hip,0,clamp((y-790)/177,0,1)]:[hip,hip+1,clamp((565-y)/141,0,1)],
         1.1,sock?(girl||boy?cream:ink):0xffffff);
     });
   }
