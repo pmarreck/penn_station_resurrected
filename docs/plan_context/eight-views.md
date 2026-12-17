@@ -1,6 +1,16 @@
 # Eight views of Pennsylvania Station
 
-Reconstruction proposals against [r101-cbe152](https://github.com/pmarreck/penn_station_resurrected/tree/cbe1526406e1200908d2b76fa0ba89b216a2c4cf). The numbers follow the photographs in the collection. The camera positions below are estimates. The engineering dimensions have a separate basis.
+The original brief below compares the photographs with [r101-cbe152](https://github.com/pmarreck/penn_station_resurrected/tree/cbe1526406e1200908d2b76fa0ba89b216a2c4cf). The numbers follow the photographs in the collection. The camera positions below are estimates. The engineering dimensions have a separate basis.
+
+## What changed in the walk
+
+The [roof and gate revision](https://github.com/pmarreck/penn_station_resurrected/commit/34dac50) brings the three ridges to one west line. The tiled perimeter has recessed lights. The west wall has arched sashes. The high roof, neighboring blocks and stacks follow the 1941 photograph approximately, with no separate 1941 setting. The solid flank of the Eighth Avenue approach remains an interpretation. The shape of the vents and the structure beneath the raised roof strips are still uncertain.
+
+The [platform revision](https://github.com/pmarreck/penn_station_resurrected/commit/1d61d8c) puts two supported rests on each exposed west flight. The shorter stairs meet the fenced bridge. Both ends of the main concourse now have an EXIT stair. The middle level has diffuse light from the lenses overhead. Geometry and browser tests check the landings, the openings through both faces of the deck and the walk in both directions.
+
+The [gallery revision](https://github.com/pmarreck/penn_station_resurrected/commit/d59d9f9) clears the west arch and puts a small clock between the Ionic columns. The north panel suggests the Atlantic shorelines in the print. Its colors and the matching south clock are estimates. The [street revision](https://github.com/pmarreck/penn_station_resurrected/commit/889d8f6) reserves the taxi stand, lane markings, bank signs and telephone booths for 1962.
+
+The original work lists and camera settings below document the comparison. See the [evidence register](../evidence.md) for current assumptions.
 
 ## What the rooftop photograph resolves
 
@@ -8,13 +18,13 @@ The [1910 attic plan, p. 247](https://commons.wikimedia.org/wiki/File:Pennsylvan
 
 Francis and O’Brien describe the framing on pp. 197–201 of [ASCE Transactions 69](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69). [Plate LXIX](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n376/mode/1up) gives the three west window heads. [Plate LXX](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n380/mode/1up) gives the dimensions. All three crowns share a level. The middle bay is 9′6″ wider than either neighbor. The model already follows those column spacings to within a tenth of an inch.
 
-| Barrel | Span between columns | Present east–west run | Proposed run | Change at west end |
+| Barrel | Span between columns | r101 east–west run | Revised run | Change at west end |
 | --- | ---: | ---: | ---: | ---: |
 | South | 85′10″ | 124′8″ | 180′ | Extend 55′4″ |
 | Center | 95′4″ | 209′5″ | 180′ | Shorten 29′5″ |
 | North | 85′10″ | 124′8″ | 180′ | Extend 55′4″ |
 
-The proposed run is 26′8″ + 98′ + 2 × 27′8″. Starting at the east column line x = 529′6″ gives a common west line at **x = 709′6″**. The remaining 29′5″ goes to the west wall. These are framing lines. The precise glass edges, flashing and skylight profiles still need fitting. Equalizing the spans to 89′ would move each inner row 3′2″ and disturb the gates.
+The revised run is 26′8″ + 98′ + 2 × 27′8″. Starting at the east column line x = 529′6″ gives a common west line at **x = 709′6″**. The remaining 29′5″ goes to the west wall. These are framing lines. The precise glass edges, flashing and skylight profiles still need fitting. Equalizing the spans to 89′ would move each inner row 3′2″ and disturb the gates.
 
 Use the second west column row beyond the crossing in [plan.js](../../site/js/world/plan.js) as the shared boundary. Replace the center-only extension in [concourse-geometry.js](../../site/js/world/concourse-geometry.js) and coordinate the curtains, tiled border, upper windows and trusses in [concourse.js](../../site/js/world/concourse.js) and [concourse-steel.js](../../site/js/world/concourse-steel.js). Retain overhead glass across the causeway through both bays and bring daylight through the final strip with the documented skylights. Check the Atlantic City view from below before revising [E05, E07 and E56](../evidence.md).
 
@@ -102,7 +112,7 @@ The 10′6″ difference between the two concourses follows [Plate LXI at 33rd S
 
 The [Detroit Publishing negative](https://www.loc.gov/item/2016811184/) shows the same mural from off axis. In the [full scan](https://tile.loc.gov/storage-services/master/pnp/det/4a10000/4a19000/4a19900/4a19905a.tif), inspect the region around x 3720–5310 and y 4240–4970 in the 10,169 × 8,156 image. Compare Florida, the Gulf of Mexico, Central America and the Caribbean on the left with Iberia, the Mediterranean, Italy and the broad North African coastline on the right. Leave the Atlantic open. Fit the visible shoreline to the frame before considering projection, labels or route lines. Neither a full globe nor a specific projection is established by the photographs.
 
-[Gibbs p. 250](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n467/mode/1up) credits six panels to Guérin. [His clock inventory on p. 267](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n492/mode/1up) establishes a 15-foot dial in the waiting room but gives no wall location. The present west mounting was inferred. Leave its true position open until a dated view identifies it. The smaller dial in view 7 and the two clocks in the glass concourse are separate questions.
+[Gibbs p. 250](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n467/mode/1up) credits six panels to Guérin. [His clock inventory on p. 267](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n492/mode/1up) establishes a 15-foot dial in the waiting room but gives no wall location. The former west mounting was inferred. Leave its true position open until a dated view identifies it. The smaller dial in view 7 and the two clocks in the glass concourse are separate questions.
 
 ### Camera settings
 

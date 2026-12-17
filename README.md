@@ -10,13 +10,15 @@ stand under the glass and steel of the concourse.
 [Walk through the station](https://pmarreck.github.io/penn_station_resurrected/) in a browser with WebGL 2, or start in the [concourse at dusk](https://pmarreck.github.io/penn_station_resurrected/?view=concourse&t=2026-06-22T00:35:00Z).
 
 [Look north under the clocks in April 1962](https://pmarreck.github.io/penn_station_resurrected/?era=1962&view=clockHall&t=2026-04-24T17:03:00Z).
-The time menu switches between the opening years and selected 1962 interior
-details. [Compare six viewpoints with the photographs](docs/plan_context/photographic-views.md)
-and see which features remain estimates.
+The time menu switches between the opening years and selected 1962 details inside and on Seventh Avenue. Compare [six earlier viewpoints](docs/plan_context/photographic-views.md) and [eight additional archival views](docs/plan_context/eight-views.md) with the reconstruction.
+
+## Install the walk
+
+Use your browser’s install command or Add to Home Screen to launch **Old Penn Station Live** in its own window. The clock icon opens the station entrance. On systems that support app shortcuts, the same icon offers the waiting room, glass concourse and train platform. The walk needs an internet connection to load. Copy the address in a browser to share a particular position.
 
 ## What is modeled
 
-- Passing horse cabs and motorcars on Seventh Avenue.
+- Horse cabs and early motorcars on Seventh Avenue in 1910, and a taxi rank and telephone booths in 1962.
 - The Seventh and Eighth Avenue entrances, side streets, bridges, carriage drives and cab stands.
 - The vestibule, furnished arcade windows, [shoe stand](https://pmarreck.github.io/penn_station_resurrected/?view=shoeshine), loggia and grand stairway with the [Cassatt bronze](https://pmarreck.github.io/penn_station_resurrected/?view=cassatt). Shop names and merchandise are imagined.
 - The general waiting room with its Corinthian columns, coffered vault and
