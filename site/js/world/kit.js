@@ -79,6 +79,7 @@ export class Kit {
     const k = `${key}|${shadow ? 1 : 0}`;
     let list = this.batches.get(k);
     if (!list) this.batches.set(k, (list = []));
+    geometry.userData.section=this.section;
     list.push(normalize(geometry));
     this.stats.shapes++;
     return geometry;
@@ -209,6 +210,14 @@ export class Kit {
       const [key, shadow] = k.split('|');
       const merged = mergeGeometries(list, false);
       if (!merged) throw new Error(`could not merge geometry for ${key}`);
+      // The street is built first, tracks last. Clip the index range of
+      // a shared material instead of splitting it into extra draw calls.
+      let streetEnd=0, tracksStart=0;
+      for(const part of list) {
+        if(part.userData.section==='street') streetEnd+=part.index.count;
+        if(part.userData.section!=='tracks') tracksStart+=part.index.count;
+      }
+      if(streetEnd || tracksStart!==merged.index.count) merged.userData.range={streetEnd,tracksStart};
       merged.computeBoundingSphere();
       const mesh = new THREE.Mesh(merged, this.mat(key));
       mesh.name = key;

@@ -1,3 +1,4 @@
+import { roofscape } from './roofscape.js';
 import { publicClocks } from './public-clocks.js';
 import { hangNotices } from './notices.js';
 // Assembles the whole station and its walking model, and names the places a
@@ -91,28 +92,33 @@ export function buildStation({ late = false, quality = 'medium', onProgress = ()
   kit.clocks = new Clocks();
   kit.indicators = new Indicators(TRACKS.count);
   const steps = [
-    ['Seventh Avenue', () => buildStreet(kit)],
+    ['Seventh Avenue', () => { kit.section='street'; buildStreet(kit); kit.section=null; roofscape(kit); }],
     ['The arcade', () => buildArcade(kit)],
     ['The waiting room', () => buildWaitingRoom(kit)],
     ['The concourse', () => buildConcourse(kit, quality)],
-    ['The tracks', () => buildTracks(kit, quality)],
+    ['The tracks', () => {
+      publicClocks(kit);
+      kit.section='tracks';
+      buildTracks(kit, quality);
+      kit.section=null;
+    }],
   ];
   for (const [label, fn] of steps) {
     onProgress(label);
     fn();
   }
-  publicClocks(kit);
   hangNotices(kit);
   const group = kit.build();
   group.add(kit.clocks.build());
   group.add(kit.indicators.build());
+  const ranges=group.children.filter(o=>o.geometry?.userData.range);
   const trackLevel = [];
   // Exterior column orders and shop-window stock cannot be seen from
   // under the platforms or the interior of the glass train shed.
-  const approach = group.children.filter(o => ["graniteColumn","arcade goods"].includes(o.name));
+  const approach = group.children.filter(o => ["graniteColumn","arcade goods","1962 curb"].includes(o.name));
   const highSteel = group.children.filter(o => ["concourse steel","roof grid"].includes(o.name));
   group.traverse((o) => { if (o.userData.level === 'tracks') trackLevel.push(o); });
-  return { readers: kit.readers, group, walk, materials, trackLevel, approach, highSteel, escalators:kit.escalators, updateBulbs: kit.updateBulbs, movingStair: kit.movingStair, trains: kit.trains, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
+  return { ranges, readers: kit.readers, group, walk, materials, trackLevel, approach, highSteel, escalators:kit.escalators, updateBulbs: kit.updateBulbs, movingStair: kit.movingStair, trains: kit.trains, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.
@@ -143,9 +149,23 @@ export function visibleLevels(station,eye) {
   const tracks = below || (eye.x > 155 && eye.x < 178) ||
     (eye.x > m(WEST_OPENING.x0-55) && eye.x < m(WEST_OPENING.x1+10));
   const indoors = below || (eye.x > m(340) && eye.x < m(725) && Math.abs(eye.z) < m(161));
+  const hideStreet = below || (indoors && eye.x>m(490) && eye.y<m(34));
+  const hideTracks = !below && eye.x<m(490);
+  const mask = Number(hideStreet)+2*Number(hideTracks);
+  if(station.mask!==mask) {
+    for(const mesh of station.ranges) {
+      const g=mesh.geometry;
+      const {streetEnd,tracksStart}=g.userData.range;
+      const start=hideStreet ? streetEnd : 0;
+      const count=(hideTracks ? tracksStart : g.index.count)-start;
+      g.setDrawRange(start,count);
+      mesh.visible=count>0;
+    }
+    station.mask=mask;
+  }
   for (const o of station.trackLevel) o.visible = tracks;
   for (const o of station.approach) o.visible = !indoors;
-  for (const o of station.highSteel) o.visible = eye.x > m(280);
+  for (const o of station.highSteel) o.visible = eye.x > m(340) || eye.y > m(55);
   return tracks;
 }
 

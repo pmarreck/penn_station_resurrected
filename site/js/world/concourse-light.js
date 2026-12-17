@@ -2,7 +2,7 @@
 // are batched in world coordinates. Use the same solar direction as the sky
 // and a short local clock for the water, independent of the visitor's view.
 import { hallLight } from './hall-light.js';
-import { CONCOURSE as C, m, LEVEL } from './plan.js';
+import { CONCOURSE as C, EXIT_CONCOURSE as E, m, LEVEL } from './plan.js';
 
 function finish(material, key, uniforms, body, helpers = '') {
   material.customProgramCacheKey = () => key;
@@ -39,7 +39,41 @@ export function concourseLight(mats, sun) {
     #endif
   `;
   hallLight(mats,sky,finish,glints);
-  finish(mats.platform, 'platform-light', {}, 'outgoingLight *= 0.70;' + glints);
+  for(const facade of [mats.cityBrick,mats.cityStone]) {
+    finish(facade,'office-windows',{daylight},`
+      vec2 bay=floor(vMapUv*vec2(2.,1.));
+      float occupied=step(0.49,fract(dot(bay,vec2(0.3271,0.6173))+floor(bay.x*0.25)*0.31));
+      vec2 pane=abs(fract(vMapUv*vec2(2.,1.))-vec2(0.5,0.465));
+      float glass=(1.-smoothstep(0.12,0.17,pane.x))*(1.-smoothstep(0.2,0.25,pane.y));
+      glass*=1.-step(0.75,abs(normal.y));
+      outgoingLight += vec3(1.,0.76,0.49)*glass*(1.-daylight)*(0.06+0.78*occupied);
+    `);
+  }
+  finish(mats.windowGlass,'gallery-night',{daylight},`
+    outgoingLight+=vec3(0.62,0.48,0.31)*(1.-daylight)*smoothstep(16.,30.,cameraPosition.y);
+  `);
+  // Pavement lights cast a broad wash, cut off beneath the solid bridge.
+  const transmitted = /* glsl */`
+    float hall = smoothstep(${m(C.eastWallFace-5)},${m(C.eastWallFace+30)},vStation.x)
+      * (1.-smoothstep(${m(C.westWall-20)},${m(C.westWall+4)},vStation.x))
+      * (1.-smoothstep(${m(124)},${m(161)},abs(vStation.z)));
+    float bridge = smoothstep(${m(E.x0-7)},${m(E.x0+7)},vStation.x)
+      * (1.-smoothstep(${m(E.x1-7)},${m(E.x1+7)},vStation.x));
+    float bands = 0.90 - 0.10*cos(6.2831853*vStation.z/${m(8)});
+    vec3 spill = vec3(0.42,0.46,0.51)*daylight*hall*bands*(0.7+0.3*directSky);
+  `;
+  finish(mats.platform,'platform-light',sky,transmitted+`
+    outgoingLight = outgoingLight*0.70 + spill*(0.58-0.52*bridge);
+  `+glints);
+  finish(mats.concrete,'bridge-light',sky,transmitted+`
+    float above = smoothstep(${LEVEL.exitConcourse-0.45},${LEVEL.exitConcourse},vStation.y);
+    outgoingLight += spill * mix(0.44-0.4*bridge,0.79,above);
+  `);
+  finish(mats.iron,'iron-bounce',sky,transmitted+`
+    float height = smoothstep(${LEVEL.exitConcourse-0.9},${LEVEL.exitConcourse},vStation.y)
+      *(1.-smoothstep(${LEVEL.concourse-0.8},${LEVEL.concourse},vStation.y));
+    outgoingLight += spill*0.10*height;
+  `);
 
   finish(mats.roofGlass, 'wired-panes', { ...sky, ...weather }, /* glsl */`
     vec3 ray = normalize(vStation - cameraPosition);
@@ -59,6 +93,8 @@ export function concourseLight(mats, sun) {
     // The sash stays opaque. Look through the clearer centers of the
     // wire glass toward the actual sky, with a little flare in the glass.
     float pane = texture2D(emissiveMap, vEmissiveMapUv).r;
+    float lantern = (1.-daylight)*smoothstep(17.,32.,cameraPosition.y);
+    outgoingLight += vec3(1.24,0.98,0.68)*pane*lantern*(0.75+0.35*tint);
     float clear = smoothstep(0.3, 1., directSky) * daylight * pane;
     vec3 delta = ray - lightDirection;
     float angle2 = dot(delta, delta);
@@ -93,7 +129,7 @@ export function concourseLight(mats, sun) {
     // Project the reflected sight line onto the opposite glazed wall.
     // Approximate its bars and the arch in each of the three bays.
     if (ray.x < -0.02 && ray.y > 0.) {
-      vec3 west = vStation + vec3(-ray.x,ray.yz) * ((${m(C.xw)} - vStation.x) / -ray.x);
+      vec3 west = vStation + vec3(-ray.x,ray.yz) * ((${m(C.lowerRoofX[1])} - vStation.x) / -ray.x);
       float bay = abs(west.z);
       float u = bay < ${m(C.mainZ[2])} ? bay / ${m(C.mainZ[2])} : (bay - 27.61) / 13.08;
       float top = 8.3 + 15.3 * sqrt(max(0.,1. - u*u));
@@ -111,7 +147,7 @@ export function concourseLight(mats, sun) {
     float dx = min(abs(p.x - ${m(C.xe)}), abs(p.x - ${m(C.xw)}));
     float dz = min(abs(abs(p.y) - ${m(C.mainZ[2])}), abs(abs(p.y) - ${m(C.mainZ[3])}));
     float foot = length(vec2(dx,dz));
-    float edge = min(min(p.x - ${m(C.eastWallFace)}, ${m(C.xw)} - p.x), ${m(C.mainZ[3])} - abs(p.y));
+    float edge = min(min(p.x - ${m(C.eastWallFace)}, ${m(C.lowerRoofX[1])} - p.x), ${m(C.mainZ[3])} - abs(p.y));
     float openness = smoothstep(-5.,12.,edge);
     float skyShare = 0.49 + 0.87 * openness;
     float softness = 1. - 0.15 * exp(-0.15 * dz * dz) - 0.1 * exp(-0.12 * dx * dx);
@@ -126,8 +162,8 @@ export function concourseLight(mats, sun) {
     float width = ${m((C.xw-C.xe)/2)};
     float span = abs(roof.x-center.x);
     float crossBay = ${m(C.mainZ[3])} - abs(roof.y);
-    float end = ${m(C.xw)}-roof.x;
-    float glazed = min(min(crossBay,roof.x-${m(C.eastWallFace)}),max(end,${m(C.mainZ[2])}-abs(roof.y)));
+    float end = ${m(C.lowerRoofX[1])}-roof.x;
+    float glazed = min(min(crossBay,roof.x-${m(C.eastWallFace)}),end);
     float direct = daylight*smoothstep(0.2,0.95,directSky)*smoothstep(0.08,0.28,lightDirection.y);
     float valley = min(abs(abs(roof.y)-${m(C.mainZ[2])}),crossBay);
     float truss = min(abs(span-width),valley);

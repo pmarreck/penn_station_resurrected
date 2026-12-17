@@ -37,7 +37,7 @@ function archRing(kit, x, z, y, r0, r1) {
   // Joints between voussoirs, every 9 degrees, as shallow grooves.
   for (let a = 9; a < 180; a += 9) {
     const t = (a * Math.PI) / 180;
-    kit.bar('travertineDark', { x: x + 0.125, y: y + Math.sin(t) * r0, z: z + Math.cos(t) * r0 }, { x: x + 0.125, y: y + Math.sin(t) * r1, z: z + Math.cos(t) * r1 }, 0.015, 0.01);
+    kit.bar('travertineDark', { x: x + 0.125, y: y + Math.sin(t) * r0, z: z + Math.cos(t) * r0 }, { x: x + 0.125, y: y + Math.sin(t) * r1, z: z + Math.cos(t) * r1 }, 0.028, 0.017);
   }
   kit.box('granite', x, y + r0 - 0.15, z - 0.55, x + 0.3, y + r1 + 0.25, z + 0.55, { collide: false });
 }
@@ -73,6 +73,19 @@ function windowLight(kit, z, radius, sill, crown, great = false) {
     const heavy = great ? i % 3 === 0 : i % 2 === 0;
     const top = great ? h + Math.sqrt(radius ** 2 - u ** 2) : h;
     rail([u, sill], [u, top], heavy ? (great ? 0.6 : 0.32) : 0.115);
+  }
+  // Projecting ventilators, hinged at their heads. Leave the middle
+  // light clear on the axis of the passage.
+  for(const u of great ? [-15.2,-7.6,7.6,15.2] : [0]){
+    const half=great?3.58:1.9;
+    const high=sill+(great?11.85:9), low=high-(great?7.9:4.5);
+    for(const d of [-half,0,half])
+      kit.bar('ironLight',point(u+d,high,0.08),point(u+d,low,1.73),0.043,0.045,{shadow:false});
+    rail([u-half,low],[u+half,low],0.21,1.73);
+    const sash=new THREE.PlaneGeometry(m(half*2),m(Math.hypot(high-low,1.65)));
+    sash.rotateX(-Math.atan2(1.65,high-low)).rotateY(Math.PI/2);
+    const mid=point(u,(low+high)/2,0.905);
+    kit.add('interiorGlass',sash.translate(mid.x,mid.y,mid.z),{shadow:false});
   }
   const rows = great ? 9 : 5;
   for (let j = 1; j <= rows; j++) {
@@ -116,6 +129,10 @@ export function eastScreen(kit) {
   // The raised attic masks the bottom of the center light, like the print.
   course('granite', top, C.atticTop, C.atticHalf, 1.5);
   for (const [h, half, offset] of [[top, C.endZ, 0], [C.atticTop, C.atticHalf, 1.5]]) {
+    for(let u=-half+1;u<half;u+=1.3) {
+      if(!offset && Math.abs(u)<C.atticHalf) continue;
+      kit.box('granite',m(face+offset+0.6),y(h-2.3),m(u-0.32),m(face+offset+1.10),y(h-1.5),m(u+0.32),{collide:false});
+    }
     course('granite', h - 4, h - 3.5, half, offset + 0.65);
     course('graniteShade', h - 1.65, h - 1.3, half, offset + 0.85);
     course('granite', h - 1.3, h - 0.5, half, offset + 1.45);

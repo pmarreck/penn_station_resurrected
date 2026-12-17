@@ -15,7 +15,7 @@ export const WIDEN = 1.12;                 // extrados half-span / column half-s
 
 export const XE = m(C.xe), XW = m(C.xw), XWALL = m(C.eastWallColumn);
 export const MAIN_Z = C.mainZ.map(m);
-export const WEST_END = m(C.westWall);
+export const WEST_END = m(C.lowerRoofX[1]);
 export const XC = (XE + XW) / 2;
 export const CROSS_HALF = (XW - XE) / 2;
 
@@ -49,14 +49,11 @@ export function barrelAt(z) {
   return null;
 }
 
-// Continue the center barrel over the causeway to the west doors.
-// This is a visual interpretation of the west bay, see E56.
-export const westLimit = b => b === BARRELS[1] ? WEST_END : XW;
-
+// All three ridges terminate on the second bent beyond the crossing.
 // Glass height at a plan point, or null outside the main roof.
 export function roofHeight(x, z) {
-  const b = x > XW + 1e-6 ? BARRELS[1] : barrelAt(z);
-  if (!b || x < XWALL - 1e-6 || x > westLimit(b) + 1e-6) return null;
+  const b = barrelAt(z);
+  if (!b || x < XWALL - 1e-6 || x > WEST_END + 1e-6) return null;
   const hb = barrelHeight(b, z);
   const hc = crossHeight(x);
   return hc === null ? hb : Math.max(hb, hc);
@@ -64,7 +61,7 @@ export function roofHeight(x, z) {
 
 // Which surface forms the roof here: 'barrel' or 'cross'.
 export function roofOwner(x, z) {
-  if (x>XW+1e-6) return roofHeight(x,z)===null ? null : "barrel";
+  if (x<XWALL-1e-6 || x>WEST_END+1e-6 || !barrelAt(z)) return null;
   const b = barrelAt(z);
   const hb = b ? barrelHeight(b, z) : null;
   const hc = crossHeight(x);

@@ -29,7 +29,7 @@ export function shownTime(minutes) {
   return `${h} ${mm}`;
 }
 
-const ROW = 64, W = 512;
+const ROW = 128, W = 512;
 
 export class Indicators {
   constructor(gates) {
@@ -96,17 +96,19 @@ export class Indicators {
       g.fillRect(0, y, W, ROW);
       // Numerals on enameled tapes: white on dark, in windows.
       g.fillStyle = '#f3efe4';
-      g.font = `bold ${Math.round(ROW * 0.62)}px Georgia, "Times New Roman", serif`;
+      g.font = `bold ${Math.round(ROW * 0.41)}px Georgia, "Times New Roman", serif`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText(text, W * 0.22, y + ROW * 0.54);
+      g.fillText(text, W * 0.22, y + ROW * 0.67);
+      g.font = 'bold 25px Georgia, serif';
+      g.fillText('DEPARTS', W * 0.22, y + ROW * 0.29);
       // The destination card: dark lettering on a light card.
       g.fillStyle = '#e9e1cc';
       g.fillRect(W * 0.47, y + ROW * 0.14, W * 0.5, ROW * 0.72);
       g.fillStyle = '#1d1a16';
       const name = SERVICES.find(s => s.platform === gate+1)?.destination ?? DESTINATIONS[gate];
       g.font = `${Math.round(ROW * (name.length > 11 ? 0.34 : 0.42))}px Georgia, "Times New Roman", serif`;
-      g.fillText(name, W * 0.72, y + ROW * 0.52);
+      g.fillText(name, W * 0.72, y + ROW * 0.52, W*0.48);
     }
     if (dirty) this.texture.needsUpdate = true;
     this.material.emissiveIntensity = lit ? 0.9 : 0.15;

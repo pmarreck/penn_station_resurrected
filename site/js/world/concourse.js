@@ -1,3 +1,5 @@
+import { gateHead, palisade } from './gate-detail.js';
+import { monitors } from './roofscape.js';
 import { arrivals } from './arrivals.js';
 // The concourse: floor of vault lights, the granite court walls, the glass
 // vaults, the glazed end walls, the lower Guastavino-roofed bands and the
@@ -5,8 +7,9 @@ import { arrivals } from './arrivals.js';
 // Sources: R1 p. 15; F&O'B pp. 197-201, Plates LXIX-LXX; Gibbs Fig. 2; F2,
 // F3. The steel is in concourse-steel.js.
 import * as THREE from 'three';
-import { m, CONCOURSE as C, LEVEL, PLATFORM_STAIR as PS, WEST_OPENING as WO, WEST_APPROACH as A, TRACKS, stairPlatforms, departureZ, concourseDeck } from './plan.js';
-import { heightVault, wallWithOpenings } from './shapes.js';
+import { m, CONCOURSE as C, LEVEL, PLATFORM_STAIR as PS, WEST_OPENING as WO, WEST_APPROACH as A, stairPlatforms, departureZ, concourseDeck } from './plan.js';
+import { perimeterLights, westWindows } from './perimeter-lights.js';
+import { wallWithOpenings } from './shapes.js';
 import * as G from './concourse-geometry.js';
 import { vaultGlass } from './vault-glass.js';
 import { buildConcourseSteel } from './concourse-steel.js';
@@ -86,6 +89,18 @@ export function buildConcourse(kit, quality) {
     kit.box('windowGlass', m(SC - 8), yf(RISE + 10), g0, m(SC + 8), yf(RISE + 24), g1, { collide: false, shadow: false });
     for (const u of [-7, 7]) kit.box('bronze', m(SC + u) - 0.05, yf(RISE), g0 - 0.06, m(SC + u) + 0.05, yf(RISE + 10), g1 + 0.06, { collide: false });
     kit.box('bronze', m(SC - 8), yf(RISE + 10) - 0.06, g0 - 0.06, m(SC + 8), yf(RISE + 10) + 0.06, g1 + 0.06, { collide: false });
+    for(const d of [-1,1]) {
+      for(const u of [2.5,5.1]) {
+        const x=m(SC+d*u);
+        kit.box('bronze',x-0.036,yf(RISE),g0-0.07,x+0.036,yf(RISE+10),g1+0.06,{collide:false});
+      }
+      for(let i=1;i<=4;i++) {
+        const t=i*Math.PI/8;
+        const z=(g0+g1)/2;
+        kit.bar('bronze',{x:m(SC),y:yf(RISE+10),z},
+          {x:m(SC+d*7.7*Math.cos(t)),y:yf(RISE+10+7.7*Math.sin(t)),z},0.082,0.082);
+      }
+    }
     // The two flights and the landing (stone treads; sides as parapets).
     const [l0, l1] = span(ze - LAND, ze);
     kit.slab('travertine', m(SC - 14), l0, m(SC + 14), l1, yf(RISE), m(RISE), { name: 'concourse, landing toward the street', walk: true });
@@ -107,23 +122,18 @@ export function buildConcourse(kit, quality) {
   // the Eighth Avenue entrance (WEST_APPROACH).
   wallWithOpenings(kit, 'granite', {
     axis: 'x', at: m(x1), u0: m(-ze - 4), u1: m(ze + 4), y0: y, y1: yf(C.lowerRoofTop + 4), thickness: m(4),
-    openings: A.doors.map(([a, b]) => ({ u0: m(a), u1: m(b), y0: A.hallFloor, y1: A.hallFloor + m(A.doorHeight), arch: false })),
+    openings: [...westWindows(kit,x1,y),...A.doors.map(([a, b]) => ({ u0: m(a), u1: m(b), y0: A.hallFloor, y1: A.hallFloor + m(A.doorHeight), arch: false }))],
     name: 'concourse west wall',
   });
 
   // ---- Lower roofs: Guastavino tile vaults on three sides ---------------
   const lowTop = yf(C.lowerRoofTop);
-  const tile = 'guastavino';
-  for (const s of [-1, 1]) {
-    // North and south bands.
-    lowVaults(kit, tile, m(x0), m(G.XW / 0.3048), s > 0 ? m(C.mainZ[3]) : m(-ze), s > 0 ? m(ze) : m(C.mainZ[0]), y, lowTop);
-  }
-  lowVaults(kit, tile, G.XW, G.WEST_END, m(-ze), G.MAIN_Z[1], y, lowTop);
-  lowVaults(kit, tile, G.XW, G.WEST_END, G.MAIN_Z[2], m(ze), y, lowTop);
+  perimeterLights(kit,m(x0),m(x1),m(ze),lowTop);
 
   // ---- Glass vaults ---------------------------------------------------------
   kit.add('roofGlass', vaultGlass(quality), { uv: 'keep', shadow: false });
   sheathing(kit);
+  monitors(kit);
 
   // ---- Glazed walls between the lower roofs and the glass vaults --------
   // Along the north and south column lines, and the west column line, from
@@ -134,11 +144,8 @@ export function buildConcourse(kit, quality) {
   // above the small arches (F2 shows it on the north side); the glazing
   // starts at the strut.
   const lines = [
-    ...[G.MAIN_Z[0], G.MAIN_Z[3]].map((zLine) => (t) => ({ x: G.XWALL + (G.XW - G.XWALL) * t, z: zLine })),
-    // Wrap the glazing around the west return. No curtain crosses the
-    // mouth of the barrel at the Atlantic City gate.
-    ...G.BARRELS.map(b => t => ({ x:G.westLimit(b), z:b.z0+(b.z1-b.z0)*t })),
-    ...G.MAIN_Z.slice(1,3).map(z => t => ({ x:G.XW+(G.WEST_END-G.XW)*t,z })),
+    ...[G.MAIN_Z[0], G.MAIN_Z[3]].map((zLine) => (t) => ({ x: G.XWALL + (G.WEST_END - G.XWALL) * t, z: zLine })),
+    ...G.BARRELS.map(b => t => ({ x:G.WEST_END, z:b.z0+(b.z1-b.z0)*t })),
   ];
   for (const along of lines) {
     xFrieze(kit, along, lowTop, yf(C.fTier) - m(2.5));
@@ -175,23 +182,6 @@ export function buildConcourse(kit, quality) {
 
   arrivals(kit);
   buildConcourseSteel(kit, quality);
-}
-
-function lowVaults(kit, key, x0, x1, z0, z1, y, top) {
-  // Shallow Guastavino domes: a gently curved tile ceiling per bay.
-  const midX = (x0 + x1) / 2, midZ = (z0 + z1) / 2;
-  const hx = Math.abs(x1 - x0) / 2, hz = Math.abs(z1 - z0) / 2;
-  heightVault(kit, key, {
-    x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), step: 0.9,
-    height: (x, z) => {
-      const cell = 8.43;   // 27 ft 8 in bays
-      const u = ((x - midX) / cell) % 1, w = ((z - midZ) / cell) % 1;
-      const du = Math.abs(u) > 0.5 ? 1 - Math.abs(u) : Math.abs(u);
-      const dw = Math.abs(w) > 0.5 ? 1 - Math.abs(w) : Math.abs(w);
-      return top - 0.6 - 1.6 * (du * du + dw * dw) - (Math.abs(x - midX) > hx || Math.abs(z - midZ) > hz ? 0 : 0);
-    },
-    uv: (x, z) => [x / 1.2, z / 1.2],
-  });
 }
 
 function glazedCurtain(kit, along, yBottom, yStrut) {
@@ -250,7 +240,11 @@ function stairOpening(kit, zc, y, row) {
   // Steel fascia hides the cut edges of the glass courses.
   for (const zz of [z0,z1]) kit.box('iron',xa, y-m(3), zz-0.04, xb, y, zz+0.04, {collide:false});
   kit.box('iron',xe-0.04,y-m(3),z0,xe+0.04,y,z1,{collide:false});
-  for (const zz of [z0,z1]) pipeRail(kit,row.top,zz/m(1),end,zz/m(1),y);
+  for (const zz of [z0,z1]) {
+    pipeRail(kit,row.top,zz/m(1),end,zz/m(1),y);
+    palisade(kit,row.top,zz/m(1),end,zz/m(1),y);
+  }
+  palisade(kit,end,z0/m(1),end,z1/m(1),y);
   pipeRail(kit,end,z0/m(1),end,z1/m(1),y);
   // Gate posts and the open gate leaves.
   for (const zz of [z0, z1]) {
@@ -262,12 +256,7 @@ function stairOpening(kit, zc, y, row) {
   // four-sided card box for the destination below it (E22, E28).
   for (const zz of [z0 - 0.9, z1 + 0.9]) {
     const px = xg - row.dir * (zc === 0 ? 0.6 : m(4.5));
-    kit.box('iron', px - 0.32, y, zz - 0.32, px + 0.32, y + 0.5, zz + 0.32, { name: 'indicator post' });
-    kit.cylinder('iron', px, zz, y + 0.5, y + 3.35, 0.14, 0.11, { segments: 12, collide: false });
-    kit.cylinder('iron', px, zz, y + 3.95, y + 4.3, 0.1, 0.1, { segments: 10, collide: false });
-    kit.box('iron', px - 0.42, y + 4.85, zz - 0.42, px + 0.42, y + 4.95, zz + 0.42, { collide: false });
-    kit.cylinder('iron', px, zz, y + 4.95, y + m(16), 0.08, 0.02, { segments: 8, collide: false });
-    kit.indicators.add(px, y, zz, Math.round(zc / TRACKS.pitch) + (TRACKS.count - 1) / 2);
+    gateHead(kit,px,y,zz,zc,row.dir);
   }
 }
 
@@ -289,7 +278,11 @@ function gateLine(kit, stairs, y, x1) {
   }
   runs.push([G, z, G, H]);
   for (const s of [-1, 1]) runs.push([G, s * H, x1, s * H]);
-  for (const r of runs) pipeRail(kit, ...r, y);
+  for (const r of runs) {
+    pipeRail(kit,...r,y);
+    const [a,b,c,d]=r;
+    if(a===c) palisade(kit,a-0.86,b,c-0.86,d,y);
+  }
   stairs.forEach((zc, i) => {
     const [z0, z1] = gates[i];
     // Gate posts; the leaves stand open.
@@ -300,12 +293,7 @@ function gateLine(kit, stairs, y, x1) {
     // four-sided card box for the destination below it (E22, E28).
     for (const zz of [m(z0) - 0.9, m(z1) + 0.9]) {
       const px = m(G - 5);
-      kit.box('iron', px - 0.32, y, zz - 0.32, px + 0.32, y + 0.5, zz + 0.32, { name: 'indicator post' });
-      kit.cylinder('iron', px, zz, y + 0.5, y + 3.35, 0.14, 0.11, { segments: 12, collide: false });
-      kit.cylinder('iron', px, zz, y + 3.95, y + 4.3, 0.1, 0.1, { segments: 10, collide: false });
-      kit.box('iron', px - 0.42, y + 4.85, zz - 0.42, px + 0.42, y + 4.95, zz + 0.42, { collide: false });
-      kit.cylinder('iron', px, zz, y + 4.95, y + m(16), 0.08, 0.02, { segments: 8, collide: false });
-      kit.indicators.add(px, y, zz, Math.round(zc / TRACKS.pitch) + (TRACKS.count - 1) / 2);
+      gateHead(kit,px,y,zz,zc,1);
     }
   });
 }
@@ -347,10 +335,11 @@ function ribbon(kit, a, b, halfWidth, n = 96) {
 function sheathing(kit) {
   const rib = m(2.2);
   for (const x of [G.XWALL, G.XE, G.XW]) ribbon(kit, { x, z: G.MAIN_Z[0] }, { x, z: G.MAIN_Z[3] }, rib);
-  for (const x of [...C.lowerRoofX.map(m),G.WEST_END]) {
-    ribbon(kit,{x,z:G.MAIN_Z[1]},{x,z:G.MAIN_Z[2]},rib);
+  for (const x of C.lowerRoofX.map(m)) {
+    ribbon(kit,{x,z:G.MAIN_Z[0]},{x,z:G.MAIN_Z[3]},rib);
   }
   for (const z of G.MAIN_Z) ribbon(kit, { x: G.XE, z }, { x: G.XW, z }, rib);
+  for (const z of G.MAIN_Z.slice(1,3)) ribbon(kit,{x:G.XW,z},{x:G.WEST_END,z},G.VALLEY_HALF);
   for (const z of [G.MAIN_Z[1], G.MAIN_Z[2]]) ribbon(kit, { x: G.XWALL, z }, { x: G.XE, z }, G.VALLEY_HALF);
   for (const b of G.BARRELS) {
     ribbon(kit, { x: G.XE, z: b.z0 }, { x: G.XW, z: b.z1 }, G.GROIN_HALF, 120);

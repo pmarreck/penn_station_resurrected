@@ -129,7 +129,7 @@ export function travertine(size = 512) {
 
 export function granite(size = 512) {
   // Milford pink granite (R1 p. 19), speckled.
-  const tex = ashlar({ size, courses: 2, blocksPerCourse: 1, joint: 0.004, base: [180, 170, 160], vary: 0.06, grain: 1, pits: 0, seed: 23 });
+  const tex = ashlar({ size, courses: 2, blocksPerCourse: 1, joint: 0.009, base: [180, 170, 160], vary: 0.06, grain: 1, pits: 0, seed: 23 });
   const speck = rng(5);
   const ctx = tex.map.image.getContext('2d');
   for (let i = 0; i < size * size * 0.08; i++) {
@@ -173,11 +173,11 @@ export function asphalt(size = 512) {
 // repeat covers a 6 ft panel module (E17).
 export function vaultLightFloor(size = 512) {
   // One repeat is one panel module, about 5 ft 3 in: a light concrete band
-  // and a square panel of 8 by 8 small square glass lenses that read dark
+  // and a square panel of 12 by 12 small square glass lenses that read dark
   // from above (F3 shows this pattern across the concourse floor; E17).
   const n = fbm(4, 8, 61);
   const height = new Float32Array(size * size);
-  const lenses = 8, band = 0.07;
+  const lenses = 12, band = 0.049;
   const map = canvasTexture(size, (d) => {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const u = x / size, v = y / size;
@@ -211,18 +211,17 @@ export function coffers(size = 512) {
       const u = x / size - 0.5, v = y / size - 0.5;
       const au = Math.abs(u), av = Math.abs(v);
       const oct = Math.max(au, av, (au + av) / 1.38);    // octagon "radius"
-      const sq = Math.max(Math.abs(Math.abs(u) - 0.5), Math.abs(Math.abs(v) - 0.5)); // square between octagons
+      const sq = 1-au-av; // diamonds between octagons
       let depth;
       if (oct < 0.25) depth = 0.0;           // coffer floor
       else if (oct < 0.40) depth = (oct - 0.25) / 0.15; // stepped sides
       else depth = 1.0;                      // rib
-      if (sq < 0.09) depth = Math.min(depth, sq < 0.06 ? 0.2 : 0.6);
+      if (sq < 0.15) depth = sq < 0.095 ? 0.18 : 0.68;
       const rosette = oct < 0.07 ? 1 : 0;
-      const step = Math.floor(depth * 3) / 3;
+      const step = Math.floor(depth * 4) / 4;
       height[(y) * size + x] = step + rosette * 0.6;
-      // Pale throughout (F1): the recesses read by their shading, so the
-      // coffer floors are only a little darker than the ribs.
-      const k = (0.91 + step * 0.09 + rosette * 0.06) * (0.96 + (n(x / size, y / size) - 0.5) * 0.08);
+      // Recesses carry their own ambient occlusion.
+      const k = (0.68 + step * 0.32 + rosette * 0.08) * (0.96 + (n(x / size, y / size) - 0.5) * 0.08);
       const i = (y * size + x) * 4;
       d[i] = 206 * k; d[i + 1] = 194 * k; d[i + 2] = 170 * k; d[i + 3] = 255;
     }
@@ -359,7 +358,7 @@ export function herringbone(size = 512) {
 // (2016815393 shows the track-level ceiling bright with them). Matches the
 // vault-light floor's module. Returns a color map and a glow map.
 export function vaultUnderside(size = 256) {
-  const lenses = 8, band = 0.07;
+  const lenses = 12, band = 0.049;
   const lens = (u, v) => {
     if (u <= band || u >= 1 - band || v <= band || v >= 1 - band) return false;
     const pu = ((u - band) / (1 - 2 * band)) * lenses, pv = ((v - band) / (1 - 2 * band)) * lenses;

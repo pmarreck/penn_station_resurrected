@@ -40,7 +40,7 @@ export function makeMaterials(quality = 'medium') {
     // The same granite deep inside a porch, where the ceiling hides most of
     // the sky: a stand-in for the occlusion the renderer does not compute
     // (2016814960 shows the colonnade's back wall in deep shade).
-    graniteShade: std({ map: gran.map, normalMap: gran.normalMap, roughness: 0.7, color: 0x8a857e }, 1.52),
+    graniteShade: std({ map: gran.map, normalMap: gran.normalMap, roughness: 0.7, color: 0x736f69 }, 1.52),
     graniteColumn: std({ map: gDrum.map, normalMap: gDrum.normalMap, roughness: 0.7, color: 0xffffff }, 1.22),
     travertineColumn: std({ map: tDrum.map, normalMap: tDrum.normalMap, roughness: 0.8, color: 0xffffff }, 1.02),
     // Fluted shafts use the lathe's own wrap-around UVs (see shapes.lathe).
@@ -48,7 +48,7 @@ export function makeMaterials(quality = 'medium') {
     // Waiting-room vault: plaster coffers in travertine color (Gibbs p. 255).
     coffers: std({ map: coff.map, normalMap: coff.normalMap, roughness: 0.9, color: 0xffffff }, 3.05),
     plaster: std({ color: 0xe4d6b8, roughness: 0.92 }, 2),
-    guastavino: std({ map: herring.map, normalMap: herring.normalMap, roughness: 0.85, color: 0xffffff }, 1.2),
+    guastavino: std({ side: THREE.DoubleSide, map: herring.map, normalMap: herring.normalMap, roughness: 0.85, color: 0xffffff }, 1.2),
     vaultUnderside: std({ map: under.map, emissiveMap: under.emissiveMap, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.7, color: 0xffffff }, 1.6),
     // Concourse floor of vault lights in concrete (F2, F3; F&O'B p. 199).
     vaultFloor: std({ map: vault.map, normalMap: vault.normalMap, roughness: 0.6, color: 0xffffff }, 1.6),
