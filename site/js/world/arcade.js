@@ -41,6 +41,7 @@ export function buildArcade(kit) {
 
   // ---- Arcade ------------------------------------------------------------
   const hw = ARCADE.halfWidth;
+  arcadeTympanum(kit, m(ARCADE.x0), yf(SPRING), m(hw));
   kit.slab('stoneFloor', m(ARCADE.x0), m(-hw), m(ARCADE.x1), m(hw), y, 0.3, { name: 'arcade' });
   const bays = Math.round((ARCADE.x1 - ARCADE.x0) / ARCADE.bay);
   const bayCenters = Array.from({ length: bays }, (_, i) => ARCADE.x0 + (i + 0.5) * ARCADE.bay);
@@ -114,19 +115,46 @@ export function buildArcade(kit) {
   buildLoggiaAndStair(kit, y, yf);
 }
 
+// The vestibule vault runs across the arcade. At their common edge it
+// drops to the spring line while the arcade still has its full arch.
+// Close that half-disc, bedding the masonry into both shells. The stepped
+// archivolt and cornice are conjectural, like the vault section (E12).
+function arcadeTympanum(kit, x, spring, radius) {
+  const stone = (bottom,top,projection) => kit.box('travertine',
+    x-0.46,spring+bottom,-radius,x+projection,spring+top,radius,{collide:false});
+  stone(0,radius+0.1,0.04);
+  stone(-0.43,-0.22,0.23);
+  stone(-0.22,-0.12,0.33);
+  stone(-0.12,0,0.45);
+  for (const [inset, depth] of [[0.6,0.15],[0.48,0.22],[0.18,0.31]]) {
+    const section = new THREE.Shape();
+    section.absarc(0,0,radius+0.03,0,Math.PI,false);
+    section.absarc(0,0,radius-inset,Math.PI,0,true);
+    section.closePath();
+    const band = new THREE.ExtrudeGeometry(section,{depth,bevelEnabled:false,curveSegments:24});
+    band.rotateY(Math.PI/2);
+    band.translate(x,spring,0);
+    kit.add('travertine',band);
+  }
+}
+
 function lunetteWindow(kit, s, xc, zFace, ySpring, r) {
   const shape = new THREE.Shape();
   shape.absarc(0, 0, r, 0, Math.PI, false);
   shape.lineTo(r, 0);
   const g = new THREE.ShapeGeometry(shape, 24);
-  g.translate(xc, ySpring, zFace + s * 0.35);
+  g.translate(xc, ySpring, zFace);
   kit.add('windowGlass', g, { shadow: false });
-  // Mullions: three vertical bars and the arch frame.
+  // Seat the glass at the vault edge and lap its rim with a bronze frame.
+  const rim = new THREE.RingGeometry(r-0.11,r+0.04,48,1,0,Math.PI);
+  if (s>0) rim.rotateY(Math.PI);
+  kit.add('bronze',rim.translate(xc,ySpring,zFace-s*0.01));
+  const frame = zFace - s * 0.05;
   for (const f of [-0.5, 0, 0.5]) {
     const h = Math.sqrt(r * r - (f * r) ** 2);
-    kit.box('bronze', xc + f * r - 0.05, ySpring, zFace + s * 0.3 - 0.05, xc + f * r + 0.05, ySpring + h, zFace + s * 0.3 + 0.05, { collide: false });
+    kit.box('bronze', xc + f * r - 0.05, ySpring, frame - 0.05, xc + f * r + 0.05, ySpring + h, frame + 0.05, { collide: false });
   }
-  kit.box('bronze', xc - r, ySpring - 0.06, zFace + s * 0.3 - 0.06, xc + r, ySpring + 0.06, zFace + s * 0.3 + 0.06, { collide: false });
+  kit.box('bronze', xc - r, ySpring - 0.06, frame - 0.06, xc + r, ySpring + 0.06, frame + 0.06, { collide: false });
 }
 
 function ionicColumn(kit, x, z, y0, height, diameter) {

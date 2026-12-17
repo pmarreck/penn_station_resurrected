@@ -7,7 +7,7 @@ const { WalkWorld } = await siteModule('js/core/walk.js');
 const { Kit } = await siteModule('js/world/kit.js');
 const { buildArcade } = await siteModule('js/world/arcade.js');
 const { viewpoint } = await siteModule('js/world/station.js');
-const { m } = await siteModule('js/world/plan.js');
+const { m, LEVEL, ARCADE } = await siteModule('js/world/plan.js');
 
 function stairHall(quality) {
   const kit = new Kit(new WalkWorld(4), new Proxy({}, {
@@ -60,6 +60,34 @@ function stairHall(quality) {
   }
   return { scene, words, first, inFrame };
 }
+
+test('the arcade vault closes above the open passage to the vestibule', () => {
+  const {scene} = stairHall('medium');
+  const spring = LEVEL.arcade + m(ARCADE.springing);
+  const x = m(ARCADE.x0), radius = m(ARCADE.halfWidth);
+  // Sight line from the shared walk view, then a fan across the whole seam.
+  const eye = new THREE.Vector3(24.99452,2.11,-0.1552);
+  const aim = new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(0.87927,-4.74489,0,'YXZ'));
+  const hit = new THREE.Raycaster(eye,aim,0,15).intersectObject(scene)[0];
+  assert.equal(hit?.object.name,'travertine');
+  for (let i=-9; i<=9; i++) {
+    const z = i*radius/10;
+    const ray = new THREE.Raycaster(new THREE.Vector3(x+1,spring,z),new THREE.Vector3(-1,0,0),0,2);
+    for (const fraction of [0.02,0.5,0.91]) {
+      ray.ray.origin.y = spring + fraction*Math.sqrt(radius**2-z**2);
+      assert.ok(ray.intersectObject(scene).length,'open at '+[z,fraction]);
+    }
+    ray.ray.origin.y = LEVEL.arcade+1.6;
+    assert.equal(ray.intersectObject(scene).length,0,'passage blocked at '+z);
+  }
+  for (const side of [-1,1]) {
+    const center = x + m(ARCADE.bay/2);
+    const ray = new THREE.Raycaster(new THREE.Vector3(center+0.7,spring+1,0),new THREE.Vector3(0,0,side));
+    const pane = ray.intersectObject(scene)[0];
+    assert.equal(pane.object.name,'windowGlass');
+    assert.ok(Math.abs(pane.distance-radius)<1e-5,'glass must meet the vault edge');
+  }
+});
 
 for (const quality of ['medium','low']) {
   test(quality + ' stair view shows the bronze from plinth to head and the whole dedication', () => {
