@@ -14,7 +14,7 @@ import { wallWithOpenings } from './shapes.js';
 import { makeFrame } from './frame.js';
 import { doricColumn, balustrade } from './front.js';
 import { eagle } from './sculpture.js';
-import { rowOfFronts, outside, SIDE_ROADWAYS } from './city.js';
+import { avenueDistance, rowOfFronts, outside, SIDE_ROADWAYS } from './city.js';
 
 const X = BUILDING.x1;                 // the front's face, ft
 const H = 60;                          // cornice, ft (as the side streets' four-story fronts)
@@ -113,5 +113,6 @@ function buildAvenue(kit) {
   for (const [a, b] of outside(-Z, Z, SIDE_ROADWAYS)) kit.slab('sidewalk', m(X), m(a), m(curb), m(b), y0, 0.3, { name: 'Eighth Avenue sidewalk' });
   kit.box('asphalt', m(curb), road - 0.3, m(-Z), m(farCurb), road, m(Z), { collide: false });
   kit.box('sidewalk', m(farCurb), y0 - 0.3, m(-Z), m(farHouse), y0, m(Z), { collide: false });
+  avenueDistance(kit,curb,farCurb,Z);
   rowOfFronts(kit, { along: 'z', line: farHouse, face: -1, u0: -Z, u1: Z, seed: 3 });
 }

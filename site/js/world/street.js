@@ -4,6 +4,7 @@
 // entrance in front.js and the side-street fronts in sides.js.
 import * as THREE from 'three';
 import { m, FRONT, BUILDING, LEVEL } from './plan.js';
+import { neighborhood } from './neighborhood.js';
 import { curbside } from './sixties.js';
 import { streetLantern } from './fixtures.js';
 import { buildFront, doricColumn, MAIN_ENTRANCE } from './front.js';
@@ -48,6 +49,7 @@ export function buildStreet(kit) {
   buildCity(kit);
   buildSideStreets(kit, streetLantern);
   buildEighthAvenue(kit);
+  neighborhood(kit);
   buildSides(kit);
 }
 

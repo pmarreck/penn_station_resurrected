@@ -48,6 +48,9 @@ export async function launchChromium({ width = 1280, height = 800, gpu = process
     ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
     : ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=' + gpu];
   const args = [
+    // An ephemeral profile has no reason to unlock the desktop keyring.
+    // A locked Secret Service can stall the very first loopback request.
+    '--password-store=basic',
     '--headless=new',
     `--user-data-dir=${userDataDir}`,
     '--remote-debugging-port=0',

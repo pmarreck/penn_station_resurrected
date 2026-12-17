@@ -1,6 +1,6 @@
 // The city around the station: the fronts across Seventh Avenue and the
-// cross streets that meet the avenue opposite it. The fronts are plain
-// massing: the block across the avenue in 1910 (before the Hotel
+// cross streets that meet the avenue opposite it. The neighboring buildings and shops are illustrative.
+// The block across the avenue in 1910 (before the Hotel
 // Pennsylvania of 1919) is not yet researched (E19). The cross streets follow
 // the Manhattan grid of the Commissioners' Plan of 1811, side streets 60 ft
 // wide between blocks 200 ft 10 in deep; with 32nd Street on the station's
@@ -48,6 +48,7 @@ export function buildCity(kit) {
     kit.slab('sidewalk', m(FAR_HOUSE_LINE), m(za), m(FAR_CURB), m(zb), y0, 0.3, { name: 'east sidewalk' });
     kit.box('granite', m(FAR_CURB), road - 0.2, m(za), m(FAR_CURB) + 0.15, y0, m(zb), { collide: false });
   }
+  avenueDistance(kit,CURB,FAR_CURB,STREET_Z);
   // Fronts along the avenue between the cross streets.
   let seed = 0;
   for (const [za, zb] of outside(-STREET_Z, STREET_Z, CROSS_STREETS.map((c) => [c.z0, c.z1]))) {
@@ -72,27 +73,60 @@ export function buildCity(kit) {
   }
 }
 
-// A row of plain four- to six-story fronts along one street line, massing
-// only. `u` runs along the line (axis `along`) from u0 to u1, in feet; the
-// fronts stand at `line` on the other axis and face its `face` direction.
-// Returns the next seed, so the rows vary as they continue.
+// Store the street elevations separately from their shadow-casting cores.
+// The last lot absorbs the remainder, so even a narrow block ends with
+// a full shop. Corner lots turn the same cornice onto the side street.
 export function rowOfFronts(kit, { along, line, face, u0, u1, seed }) {
-  const box = (key, ua, ub, n0, n1, y0, y1) => (along === 'z'
-    ? kit.box(key, Math.min(n0, n1), y0, ua, Math.max(n0, n1), y1, ub, { collide: false })
-    : kit.box(key, ua, y0, Math.min(n0, n1), ub, y1, Math.max(n0, n1), { collide: false }));
-  const f = m(line);
-  let u = u0, i = seed;
-  while (u1 - u > 1) {
-    const w = Math.min(25 + ((i * 37) % 3) * 12.5, u1 - u);
-    const stories = 4 + ((i * 7) % 3);
-    const h = stories * 13 + 6;
-    // The windows are in the material, a story and two bays to a tile.
-    box(i % 2 ? 'cityBrick' : 'cityStone', m(u), m(u + w), f - face * m(ROW), f, 0, m(h));
-    box('granite', m(u), m(u + w), f, f + face * 0.5, m(h - 2), m(h));   // cornice
-    u += w;
+  const fronts = kit.fronts ??= [];
+  let a=u0, i=seed;
+  while (a<u1) {
+    const w=[27,42,31,49,34,28,53][i%7];
+    const b=u1-a<w+22 ? u1 : a+w;
+    const stories=[5,7,4,6,5,8,6,4,7][i%9];
+    const h=16+stories*11;
+    const back=line-face*ROW;
+    const front=line-face*1.1;
+    const box=(key,l,r,f,g,y,t)=>along==='z'
+      ? kit.box(key,m(f),m(y),m(l),m(g),m(t),m(r),{collide:false})
+      : kit.box(key,m(l),m(y),m(f),m(r),m(t),m(g),{collide:false});
+    const key=i%3?'cityBrick':'cityStone';
+    box(key,a+(along==='z' && a===u0?1.1:0),b-(along==='z' && b===u1?1.1:0),back,front,0,h);
+    fronts.push({along,line,face,a,b,i,stories});
+    if (along==='z') {
+      for (const end of [-1,1]) {
+        if (end<0 ? a!==u0 : b!==u1) continue;
+        fronts.push({along:'x',line:end<0?a:b,face:end,
+          a:Math.min(line,back),b:Math.max(line,back),i,stories,corner:true});
+      }
+    }
+    if(i%3!==0) {
+      box(key,a+4,b-7,line-face*15,line-face*41,h,h+7);
+      box('iron',a+6,a+9,line-face*22,line-face*25,h+7,h+12);
+    }
     i++;
+    a=b;
   }
   return i;
+}
+
+// Scenery beyond the surveyed walk. Leave narrow gaps between the blocks
+// and step their silhouettes down toward the vanishing point.
+export function avenueDistance(kit,curb,farCurb,end) {
+  const lo=Math.min(curb,farCurb), hi=Math.max(curb,farCurb);
+  const box=(key,x,y,z,r,t,s)=>kit.box(key,m(x),y,m(z),m(r),t,m(s),{collide:false});
+  for(const dir of [-1,1]) {
+    const edge=dir*end;
+    box('asphalt',lo,-0.6,edge,hi,LEVEL.roadway,edge+dir*1160);
+    for(const side of [-1,1]) {
+      const x=side<0?lo:hi;
+      box('sidewalk',x,-0.5,edge,x+side*24,LEVEL.sidewalk,edge+dir*1160);
+      for(let j=0;j<19;j++) {
+        const z=edge+dir*60*j;
+        const h=62+((j*71+37*side+23*dir+170)%117);
+        box(j%2?'cityStone':'cityBrick',x+side*20,0,z,x+side*113,m(h),z+dir*(j%4===3?19:60));
+      }
+    }
+  }
 }
 
 // The roadways of 31st and 33rd Streets beside the station, in feet of z.
@@ -101,7 +135,7 @@ const SIDE_END = 830;     // ft, to the Eighth Avenue curb
 
 // 31st and 33rd Streets along the station from Seventh Avenue to Eighth: the
 // station's sidewalk (its setback inside the street line and the street's
-// own sidewalk), the roadway, the far sidewalk with plain fronts across the
+// own sidewalk), the roadway, the far sidewalk with shops across the
 // street, and the corner blocks on the avenue beyond them (E39). Lanterns
 // stand along the station's curb every 45 ft, as all around the building
 // (Gibbs p. 269).
@@ -127,7 +161,7 @@ export function buildSideStreets(kit, lantern) {
     // A private street faces the 33rd Street bridge (Gibbs p. 262).
     const left = M.axis - M.streetHalf, right = M.axis + M.streetHalf;
     for (const [u0, u1] of outside(HOUSE_LINE, SIDE_END, s > 0 ? [[left, right]] : [])) {
-      seed = rowOfFronts(kit, { along: 'x', line: far, face: -s, u0, u1, seed });
+      seed = rowOfFronts(kit, { along: 'x', line: far, face: -s, u0: Math.max(HOUSE_LINE+ROW,u0), u1, seed });
       kit.walk.addWall(m(u0), m(far), m(u1), m(far), -5, 30, `buildings across ${c.name}`);
     }
     if (s > 0) {

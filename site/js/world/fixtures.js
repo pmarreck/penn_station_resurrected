@@ -1,3 +1,4 @@
+import { lathe } from './shapes.js';
 import { crossedRail } from './stair-rails.js';
 // Light fixtures as Gibbs describes them (ASCE Trans. 69, p. 269): small
 // Nernst lamps rather than arc lamps, "because of the effective diffusion
@@ -58,22 +59,28 @@ export function ringChandelier(kit, x, z, y, hangTo, { radius = 1.4, count = 14 
 }
 
 // A street lantern: a cast-iron post 16 ft high to the lantern's top, with
-// a glazed four-sided lantern under a cap.
+// a glazed octagonal lantern under a domed cap.
 export function streetLantern(kit, x, z, y) {
   const top = y + m(16);
-  kit.cylinder('iron', x, z, y, y + 0.6, 0.24, 0.2, { segments: 12, name: 'lamp post' });
-  kit.cylinder('iron', x, z, y + 0.6, top - 1.0, 0.09, 0.065, { segments: 10, collide: false });
-  kit.box('iron', x - 0.16, top - 1.02, z - 0.16, x + 0.16, top - 0.95, z + 0.16, { collide: false });
-  kit.box('lampGlobe', x - 0.17, top - 0.95, z - 0.17, x + 0.17, top - 0.35, z + 0.17, { collide: false, shadow: false });
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    kit.box('iron', x + sx * 0.17 - 0.015, top - 0.95, z + sz * 0.17 - 0.015, x + sx * 0.17 + 0.015, top - 0.35, z + sz * 0.17 + 0.015, { collide: false });
+  // Cast base, foot rings and tapered standard. The cantilevered
+  // brackets below the light leave an open gap as in HABS NY-5471-2.
+  const low=kit.quality==='low';
+  const profile=low ? [[.24,0],[.24,.09],[.13,.43],[.08,.52],[.055,3.55],[.10,3.64]]:
+    [[.24,0],[.24,.09],[.19,.13],[.15,.25],[.14,.4],[.17,.42],[.17,.47],
+      [.094,.53],[.078,.65],[.056,3.44],[.09,3.49],[.064,3.55],[.1,3.64]];
+  lathe(kit,'iron',x,z,profile.map(([r,h])=>[r,y+h]),low?6:8);
+  kit.walk.addCircle(x,z,.24,y,y+.6,'lamp post');
+  const canopy=[[.1,-1.27],[.055,-1.19],[.055,-1],[.225,-1],[.245,-.94]];
+  const cap=[[.255,-.36],[.27,-.31],[.235,-.31],[.197,-.19],[.058,-.08],[.012,.03],[0,.03]];
+  for(const section of [canopy,cap]) {
+    lathe(kit,'iron',x,z,section.map(([r,h])=>[r,top+h]),8,{shadow:false});
   }
-  kit.cylinder('iron',x,z,top-1.28,top-1.01,0.067,0.22,{segments:8,collide:false});
-  kit.cylinder('iron',x,z,top-0.1,top+0.11,0.057,0.018,{segments:7,collide:false});
-  const cap = new THREE.ConeGeometry(0.3, 0.3, 4);
-  cap.rotateY(Math.PI / 4);
-  cap.translate(x, top - 0.2, z);
-  kit.add('iron', cap);
+  kit.add('lampGlobe',new THREE.CylinderGeometry(.216,.19,.58,8).translate(x,top-.65,z),{shadow:false});
+  for(let j=0;j<8;j++) {
+    const a=j*Math.PI/4, at=(r,h)=>({x:x+Math.sin(a)*r,y:top+h,z:z+Math.cos(a)*r});
+    kit.bar('iron',at(.192,-.95),at(.22,-.35),.023,.026,{shadow:false});
+    if(j%2===0)kit.bar('iron',at(.068,-1.24),at(.198,-.98),.028,.035,{shadow:false});
+  }
   (kit.lamps ||= []).push({ x, y: top - 0.65, z, street: true });
 }
 

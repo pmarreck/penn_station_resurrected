@@ -126,8 +126,8 @@ export class Atmosphere {
     cam.left = -this.shadowHalf; cam.right = this.shadowHalf;
     cam.top = this.shadowHalf; cam.bottom = -this.shadowHalf;
     cam.near = 1; cam.far = 600;
-    this.sun.shadow.bias = -0.0004;
-    this.sun.shadow.normalBias = 0.04;
+    this.sun.shadow.bias = -0.00009;
+    this.sun.shadow.normalBias = 0.028;
     scene.add(this.sun);
     scene.add(this.sun.target);
 
@@ -282,7 +282,7 @@ export class Atmosphere {
     const fogColor = new THREE.Color().setRGB(0.55 + 0.25 * day, 0.53 + 0.24 * day, 0.5 + 0.22 * day);
     fogColor.lerp(new THREE.Color(0.025, 0.05, 0.105), night);
     this.fog.color.copy(fogColor);
-    this.fog.density = 0.0017 + 0.009 * this.zoneBlend.sky * (this.zoneBlend.fill - 1) * day + overcast * 0.0025 + (this.weather === 'snow' || this.weather === 'rain' ? 0.003 : 0);
+    this.fog.density = 0.0017 + 0.0027*w*w*w*day + 0.009 * this.zoneBlend.sky * (this.zoneBlend.fill - 1) * day + overcast * 0.0025 + (this.weather === 'snow' || this.weather === 'rain' ? 0.003 : 0);
 
     // Re-render the environment map when the sky changes appreciably.
     const key = `${Math.round(sp.elevation)}|${Math.round(sp.azimuth / 5)}|${this.weather}`;

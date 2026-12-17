@@ -80,7 +80,7 @@ function normalFromHeight(height, size, strength) {
 
 // Stone laid in courses: ashlar joints in a running bond, with per-block
 // color variation. Works for travertine walls, granite and paving.
-function ashlar({ size, courses, blocksPerCourse, joint, base, vary, grain, pits, seed, veins = 0, vertical = true }) {
+function ashlar({ size, courses, blocksPerCourse, joint, base, vary, grain, pits, seed, veins = 0, vertical = true, stagger = true }) {
   const n1 = fbm(5, 4, seed);
   const n2 = fbm(3, 32, seed + 7);
   const blockR = rng(seed + 3);
@@ -91,7 +91,7 @@ function ashlar({ size, courses, blocksPerCourse, joint, base, vary, grain, pits
       const v = y / size;
       const course = Math.floor(v * courses);
       const cv = v * courses - course;
-      const shift = (course % 2) * 0.5;
+      const shift = stagger ? (course % 2) * 0.5 : 0;
       for (let x = 0; x < size; x++) {
         const u = x / size;
         const bu = (u * blocksPerCourse + shift) % blocksPerCourse;
@@ -108,7 +108,7 @@ function ashlar({ size, courses, blocksPerCourse, joint, base, vary, grain, pits
         const vein = veins > 0 ? Math.max(0, 1 - Math.abs(n1(u * 2, v * 2) - 0.5) * 40) * veins : 0;
         let k = 1 + tone * vary + g * 0.12 + fine * 0.06 - pit * 0.18 - vein * 0.12;
         let hh = 0.6 + fine * 0.2 - pit * 0.5;
-        if (inJoint) { k *= 0.72; hh = 0.1; }
+        if (inJoint) { k *= 0.62; hh = 0.27; }
         height[y * size + x] = hh;
         const i = (y * size + x) * 4;
         d[i] = Math.min(255, base[0] * k);
@@ -149,23 +149,24 @@ export function stoneFloor(size = 512) {
 
 export function sidewalk(size = 512) {
   // Bluestone flags.
-  return ashlar({ size, courses: 2, blocksPerCourse: 2, joint: 0.006, base: [118, 116, 112], vary: 0.12, grain: 1, pits: 0, seed: 41 });
+  return ashlar({ size, courses: 2, blocksPerCourse: 2, joint: 0.006, base: [118, 116, 112], vary: 0.18, grain: 2, pits: 0.08, seed: 41, stagger: false });
 }
 
 export function asphalt(size = 512) {
-  const n = fbm(6, 8, 51);
+  const n = fbm(5, 8, 51), grit=rng(516);
   const height = new Float32Array(size * size);
   const map = canvasTexture(size, (d) => {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const v = n(x / size, y / size);
-      height[y * size + x] = v;
+      const pebble=grit()-.5;
+      height[y * size + x] = v*.32+pebble*.07;
       // Sheet asphalt weathered light and dusty, as 2016812426 shows it.
-      const k = 118 + v * 30;
+      const k = 86 + v * 23 + pebble*35 + (grit()>.975?38:0);
       const i = (y * size + x) * 4;
       d[i] = k; d[i + 1] = k * 0.96; d[i + 2] = k * 0.9; d[i + 3] = 255;
     }
   });
-  return { map, normalMap: normalFromHeight(height, size, 4) };
+  return { map, normalMap: normalFromHeight(height, size, .76) };
 }
 
 // The concourse floor seen in F2 and F3: square panels of vault lights (glass

@@ -1,6 +1,7 @@
 // Wire glass and the soft pool of daylight below it (E43). These meshes
 // are batched in world coordinates. Use the same solar direction as the sky
 // and a short local clock for the water, independent of the visitor's view.
+import { streetLight } from './street-light.js';
 import { hallLight } from './hall-light.js';
 import { CONCOURSE as C, EXIT_CONCOURSE as E, m, LEVEL } from './plan.js';
 
@@ -9,7 +10,7 @@ function finish(material, key, uniforms, body, helpers = '') {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = 'varying vec3 vStation;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n vStation = position;');
+      '#include <begin_vertex>', '#include <begin_vertex>\n vStation = position;\n#ifdef USE_INSTANCING\n vStation = (instanceMatrix * vec4(position,1.)).xyz;\n#endif\n');
     const declarations = Object.keys(uniforms).map(name =>
       'uniform ' + (uniforms[name].value?.isVector3 ? 'vec3' : 'float') + ' ' + name + ';');
     shader.fragmentShader = ['varying vec3 vStation;', ...declarations, helpers, shader.fragmentShader].join('\n')
@@ -39,6 +40,7 @@ export function concourseLight(mats, sun) {
     #endif
   `;
   hallLight(mats,sky,finish,glints);
+  streetLight(mats,{...weather,daylight},finish);
   for(const facade of [mats.cityBrick,mats.cityStone]) {
     finish(facade,'office-windows',{daylight},`
       vec2 bay=floor(vMapUv*vec2(2.,1.));
@@ -72,7 +74,10 @@ export function concourseLight(mats, sun) {
   finish(mats.iron,'iron-bounce',sky,transmitted+`
     float height = smoothstep(${LEVEL.exitConcourse-0.9},${LEVEL.exitConcourse},vStation.y)
       *(1.-smoothstep(${LEVEL.concourse-0.8},${LEVEL.concourse},vStation.y));
-    outgoingLight += spill*0.10*height;
+    float grazing=1.-abs(dot(normal,normalize(vViewPosition)));
+    vec3 n=inverseTransformDirection(normal,viewMatrix);
+    outgoingLight *= .62+.38*smoothstep(-.6,.8,n.y);
+    outgoingLight += spill*0.10*height+daylight*vec3(.053,.071,.092)*pow(grazing,3.)*max(0.,n.y+.25);
   `);
 
   finish(mats.roofGlass, 'wired-panes', { ...sky, ...weather }, /* glsl */`
@@ -170,7 +175,7 @@ export function concourseLight(mats, sun) {
     vec2 bars = abs(fract((roof-center)/vec2(2.98,2.91)+0.5)-0.5);
     float wire = 0.62+0.38*smoothstep(0.,0.18,min(bars.x,bars.y));
     float pool = direct*smoothstep(-2.5,2.,glazed)*wire*(0.22+0.78*smoothstep(0.1,1.55,truss));
-    outgoingLight += vec3(1.22,0.92,0.54)*diffuseColor.rgb*pool;
+    outgoingLight += vec3(1.76,1.39,0.88)*diffuseColor.rgb*pool;
     // A low, cool reflection of the high end lights in the polished lenses.
     vec3 eyeRay = normalize(vStation-cameraPosition);
     vec3 reflected = reflect(eyeRay,normalize(mix(vec3(0.,1.,0.),inverseTransformDirection(normal,viewMatrix),0.12)));

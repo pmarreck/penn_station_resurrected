@@ -239,7 +239,7 @@ function step(dt, render = true) {
   camera.rotation.set(controls.pitch, controls.yaw, 0);
 
   const zone = zoneForFloor(player.floorName) ?? 'street';
-  const showTracks = visibleLevels(station,camera.position);
+  const showTracks = visibleLevels(station,camera);
   const stationTime = stationClock(now);
   people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks, camera);
   const passing = traffic.update(stationTime.secondsOfDay, player, prefs.people && !reducedMotion);

@@ -49,7 +49,7 @@ export function hallLight(mats,sky,finish,glints) {
       float falloff = 0.35+0.35*center+0.38*high+0.46*fromWindow;
       float key = max(0.,dot(worldNormal,lightDirection));
       outgoingLight *= mix(vec3(0.72),vec3(0.91,0.94,1.06)*falloff,daylight);
-      outgoingLight += diffuseColor.rgb*vec3(1.65,1.24,0.77)*key*beam;
+      outgoingLight += diffuseColor.rgb*vec3(2.32,1.82,1.16)*key*beam;
       // Soft shafts through the upper air. The window coordinates vary
       // linearly along the sight line on a given side of the room.
       if (direct>0. && lightDirection.y<0.99) {
@@ -62,7 +62,7 @@ export function hallLight(mats,sky,finish,glints) {
           vec2 edge = hallSize-abs(q.xz);
           mist += opening(windowPoint(q,lightDirection),1.5+0.05*d)*smoothstep(-0.5,2.,min(edge.x,edge.y));
         }
-        outgoingLight += vec3(1.,0.83,0.55)*mist*min(d,70.)*0.00084*direct;
+        outgoingLight += vec3(1.,0.83,0.55)*mist*min(d,70.)*0.00146*direct;
       }
     }
   `;
