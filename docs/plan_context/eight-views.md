@@ -38,7 +38,7 @@ Use the second west column row beyond the crossing in [plan.js](../../site/js/wo
 
 **Camera.** Farther west at platform height, looking northeast along the tracks toward Seventh Avenue. The [oblique view](https://www.loc.gov/item/2016811188/) shows a pair of indicators that appear to read 7 and 8. They identify a gate more securely than the photographer’s platform.
 
-**Work.** Separate the low crossed handrail from the taller spear-point barrier behind it. Give the deck a molded edge, brackets, close-spaced pale beams and recessed runs of glass lights. Detail the shorter arrivals stairs, fenced bridge, elevator grille, column collars and small side lamps. Add platform-face recesses, track fasteners and covered conductor rails where visible.
+**Work.** Keep three distinct levels. Long stairs connect the main departure floor directly to platforms. Short stairs climb from platforms to the narrower [exit concourse](https://commons.wikimedia.org/wiki/File:Pennsylvania_Station_New_York_concourse_level_floor_plan.png) for arrivals. Separate the low crossed handrail from the taller spear-point barrier behind it. Give the upper deck a molded edge, brackets, pale beams and recessed glass lights. Carry diffuse daylight onto the middle floor, fence, elevator grilles and exposed platform edges. Add column collars, side lamps, platform-face recesses and track hardware.
 
 **Check.** From below, see both stair routes and the light panels between beams. Keep the tracks clear of supports, the elevator landing accessible and the lit tunnel sightline open. Repeat from the neighboring platform to reveal overlaps.
 
@@ -62,7 +62,7 @@ Use the second west column row beyond the crossing in [plan.js](../../site/js/wo
 
 **Camera.** On the main concourse centerline just south of the opening, facing north toward 33rd Street. The [axial photograph](https://www.loc.gov/item/2016796407/) shares the end stair and ticket wall of view 1. High confidence.
 
-**Work.** Retain the existing EXIT sign and open rails. Fit the curved coping returns and end panel, the three-part stair and doorway composition at the far end, and the smaller arches and diagonal braces just below the great glazed end. Restore long runs of gated fencing with repeated pairs of indicators along the margins. Keep the central walk clear.
+**Work.** Retain the existing south EXIT stair down to the middle floor. Fit the corresponding north connection against both plans, distinct from the flights rising to street level. Cut both faces of the glass floor, move fixtures clear and verify the lower landing. Fit the coping returns, end panel, distant doors and the smaller arches and braces below the end glazing. Restore long runs of gated fencing with paired indicators along the margins. Keep the central walk clear.
 
 **Check.** Align the opening, distant doors and center of the end window. Check from stair height for a clear descent. The loose cable and absence of later fixtures in this working view do not establish permanent furnishings or a date for removing clocks.
 
@@ -70,9 +70,9 @@ Use the second west column row beyond the crossing in [plan.js](../../site/js/wo
 
 **Camera.** At the head of the 31st Street stairs looking north to the 33rd Street gallery. The stair toward the Seventh Avenue arcade rises at right. Compare this print with the [related waiting-room view](https://www.loc.gov/item/2016811184/) and the [street plan](https://commons.wikimedia.org/wiki/File:Pennsylvania_Station_New_York_street_level_floor_plan.png). The exact print date is unknown.
 
-**Work.** Replace the blank graticule with the Atlantic-centered geography visible in this print. Fit the north clock below the map, between the inner Ionic columns above the fanlight. Its current 68-foot center intrudes on the panel. Check the opposite end separately. Deepen the stepped octagonal coffers, diamond recesses, arch panels and Corinthian foliage. Refine the branching globe standards, stone plinths and information counter.
+**Work.** Leave the west arch at left clear. Remove the large dial and its mounting drum from this location. Move the smaller north dial off the painted surface, below the frame and beam, between the inner Ionic columns just above the fanlight. Fit its fine supports to the print. Check the south end independently. Replace the blank grid with Jules Guérin’s Atlantic composition. Deepen the stepped coffers, diamond recesses, arch panels and Corinthian foliage. Refine the branching globe standards, plinths and information counter.
 
-**Check.** From the landing the map is uninterrupted, the clock clears the door and all three read vertically in sequence. Check the far gallery, both rows of lamps and the side stair in one frame. Record uncertainty in the mural colors and fine lettering.
+**Check.** From the landing the entire mural is uninterrupted, the dial clears the door and the left arch has no dial, mount or shadow from the removed assembly. Check the far gallery, both rows of lamps and the side stair in one frame. Record uncertainty in the mural colors and fine lettering.
 
 ## 8. Seventh Avenue from near 33rd Street
 
@@ -83,6 +83,28 @@ Use the second west column row beyond the crossing in [plan.js](../../site/js/wo
 **Check.** Match the clock pavilion against the receding colonnade and southern corner building. Check street-level clearances and changing sunlight. Keep the 1962 businesses and vehicles out of the opening years.
 
 ## Repeating the comparisons
+
+### How the three floors connect in views 2–4 and 6
+
+The [railroad’s 1910 account, p. 16](https://archive.org/details/newyorkimproveme00penn) explains that the two concourses kept arriving and departing crowds apart. Compare [Gibbs Fig. 2](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n460/mode/1up) with [Fig. 3](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n461/mode/1up). The central stairs at the ends line up with the narrower transverse bridge. The stair pairs along the platforms belong to different routes. A person descending a long west flight passes the elevation of the bridge without stepping onto it. Its two intermediate landings in view 2 are local rests.
+
+| Level | Height above platform in r101 | Present and proposed |
+| --- | ---: | --- |
+| [Main concourse](https://pmarreck.github.io/penn_station_resurrected/?view=incoming&era=1910) | 24′4½″ | Departures, square pavement lights and a south connection to the bridge. Fit the missing north connection separately from street access. |
+| [Exit concourse](https://pmarreck.github.io/penn_station_resurrected/?view=walk&t=2026-06-21T17:00:00Z&era=1910&weather=clear&point=191.1096,-9.59815,-23.1648,-2.9,0.055,74) | 13′10½″ | The 60-foot-wide walkable bridge has low guardrails, stationary elevators and a route to the moving stair. Fit tall open fencing around the stair gaps and retain clear paths to the exits. |
+| [Train platforms](https://pmarreck.github.io/penn_station_resurrected/?view=platform&era=1910) | 0 | Three islands have walkable short stairs. Check both sides of each bridge entrance. The tracks are another 3′10″ down. |
+
+The 10′6″ difference between the two concourses follows [Plate LXI at 33rd Street](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n340/mode/1up). The modeled platform heights are approximate. See [E06](../evidence.md), [Gibbs pp. 261–262](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n484/mode/1up) and the railroad booklet. Elevator travel and the booklet’s 18-foot figure differ from the modeled walking surfaces. Keep the distinction when fitting the stair profiles.
+
+[Gibbs p. 256](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n479/mode/1up) describes square interior prisms lighting both lower levels. In r101 the underside glows, and the bridge shares the platform lighting. Compare a fixed bridge view under clear midday sun, snow and at night. Check for a broad wash of light below the lenses, darker bands under beams and a further drop in brightness beneath the solid bridge. Keep the white lamps separate from this daylight.
+
+### Reading the north wall in view 7
+
+The [Detroit Publishing negative](https://www.loc.gov/item/2016811184/) shows the same mural from off axis. In the [full scan](https://tile.loc.gov/storage-services/master/pnp/det/4a10000/4a19000/4a19900/4a19905a.tif), inspect the region around x 3720–5310 and y 4240–4970 in the 10,169 × 8,156 image. Compare Florida, the Gulf of Mexico, Central America and the Caribbean on the left with Iberia, the Mediterranean, Italy and the broad North African coastline on the right. Leave the Atlantic open. Fit the visible shoreline to the frame before considering projection, labels or route lines. Neither a full globe nor a specific projection is established by the photographs.
+
+[Gibbs p. 250](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n467/mode/1up) credits six panels to Guérin. [His clock inventory on p. 267](https://archive.org/details/sim_american-society-of-civil-engineers-transactions_1910_69/page/n492/mode/1up) establishes a 15-foot dial in the waiting room but gives no wall location. The present west mounting was inferred. Leave its true position open until a dated view identifies it. The smaller dial in view 7 and the two clocks in the glass concourse are separate questions.
+
+### Camera settings
 
 Starting values for the walk’s matched camera, in feet and degrees. X increases west from Seventh Avenue and Z north from 32nd Street. Eye elevation is absolute relative to the sidewalk. Heading 0° faces west and 90° north. Horizon is the fraction of image height down from the top for a level, shifted lens. The night and day models share a pitched rooftop camera. These are inspection views, including positions outside the walkable area.
 
