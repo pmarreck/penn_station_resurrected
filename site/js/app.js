@@ -9,7 +9,7 @@ import { TrainCalls } from './ui/train-calls.js';
 import { buildStation, viewpoint, visibleLevels, ride, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
 import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
-import { People } from './world/people.js';
+import { People, loadTraveler } from './world/people.js';
 import { Traffic } from './world/traffic.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
@@ -90,6 +90,7 @@ const player = { x: 0, y: 0, z: 0, eyeY: 0, vx: 0, vz: 0, bob: 0, floorName: '' 
 function placeAt(name) {
   placardPanel?.leaveClock?.();
   jumped = true;
+  if (name === 'traveler') people.traveler.reset();
   const v = viewpoint(name, camera.aspect);
   camera.fov = v.fov;
   camera.updateProjectionMatrix();
@@ -329,7 +330,7 @@ async function start() {
   const conversation = document.getElementById('conversation-toggle');
   conversation.checked = prefs.conversation;
   conversation.addEventListener('change', () => setConversation(conversation.checked));
-  people = new People(station.walk, LEVEL, { count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
+  people = new People(station.walk, LEVEL, { traveler: await loadTraveler(), count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
   people.setEnabled(prefs.people);
   scene.add(people.group);
   traffic = new Traffic(late);

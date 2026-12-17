@@ -3,6 +3,7 @@
 // colors, drawn as a few instanced meshes. They walk the journeys in
 // people-paths.js with the visitor's own collision model, loiter in the
 // halls, or stand waiting; their number follows the hour (E32).
+export { loadTraveler } from './traveler.js';
 import { Grinder } from './grinder.js';
 import { ORGAN } from '../audio/organ.js';
 import { portrait } from './portraits.js';
@@ -90,13 +91,15 @@ function mergeAll(list) {
 }
 
 export class People {
-  constructor(walk, levels, { count = 120, seed = 4 } = {}) {
+  constructor(walk, levels, { count = 120, seed = 4, traveler } = {}) {
     this.walk = walk;
     this.levels = levels;
     this.r = rng(seed);
     this.enabled = true;
     this.group = new THREE.Group();
     this.group.name = 'people';
+    this.traveler=traveler;
+    if(traveler) this.group.add(traveler.mesh);
     this.grinder=new Grinder(walk);
     this.group.add(this.grinder.body);
     const g = geometries();
@@ -224,7 +227,7 @@ export class People {
     }
     // The same instanced footprint supplies a soft contact under the coat
     // even in diffuse light, where there is no directional shadow map.
-    const footprint = inst(new THREE.PlaneGeometry(1.32,1.86).rotateX(-Math.PI/2),count+2,
+    const footprint = inst(new THREE.PlaneGeometry(1.32,1.86).rotateX(-Math.PI/2),count+3,
       new THREE.ShaderMaterial({
         transparent: true, depthWrite: false,
         vertexShader: `
@@ -301,6 +304,7 @@ export class People {
   update(dt, visitor, hour, showTracks, camera, angle=0) {
     this.grinder.update(hour,this.enabled,angle);
     if (!this.enabled) return;
+    this.traveler?.update(dt,visitor,this.walk);
     const density = crowdDensity(hour);
     const active = Math.round(this.agents.length * (0.15 + 0.85 * density));
     const children = hour < 7 || hour >= 20 ? 0 : density > 0.75 ? 2 : JACKETS.length;
@@ -347,6 +351,11 @@ export class People {
     for (const mesh of Object.values(this.mesh)) mesh.count = 0;
     // No street-level sightline to the avenue from the sunken halls.
     const indoors=this.eye && this.eye.x>100 && this.eye.y<0 && Math.abs(this.eye.z)<49;
+    if(this.traveler?.mesh.visible) {
+      const {x,y,z}=this.traveler.mesh.position;
+      const shadow=this.mesh.footprint;
+      shadow.setMatrixAt(shadow.count++,m.makeTranslation(x,y+0.012,z));
+    }
     if(indoors) this.grinder.body.visible=false;
     if(this.eye && this.grinder.body.visible && this.eye.x<16) {
       const shadow=this.mesh.footprint;

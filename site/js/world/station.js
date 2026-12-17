@@ -23,6 +23,7 @@ export const VIEWPOINTS = {
   street: { label: 'Seventh Avenue', x: -108, z: -250, eye: 5.3, heading: 49, pitch: 5, level: 'sidewalk' },
   organ: { label: 'Organ grinder · 9 AM to 9 PM', x:-32.5,z:94,eye:5.1,heading:23,pitch:-13,fov:49,level:'sidewalk' },
   entrance: { label: 'Main entrance', x: 6, z: 0, eye: 5.3, heading: 0, pitch: 4, level: 'arcade' },
+  traveler: { label: 'Arcade traveler', x: 148, z: -11, eye: 5.3, heading: -26.565, pitch: -13.6, fov: 43, level: 'arcade' },
   arcade: { label: 'Arcade', x: 75, z: 0, eye: 5.3, heading: 0, pitch: 6, level: 'arcade' },
   shoeshine: { label: "Shoe shine", x: 87, z: -8, eye: 5.3, heading: 270, pitch: -8, level: "arcade" },
   clockHall: { label:'Under the concourse clocks', fov:80, x:605.16, z:-158.6, eye:5.3, heading:90, pitch:15, level:'arcade' },
@@ -55,7 +56,7 @@ export const VIEWPOINTS = {
   locomotive: { label: "Electric locomotive", fov:50, x: 823, z: 8, eye: 5.3, heading: 155, pitch: 4, level: "platform" },
 };
 
-export const DESTINATIONS = ['street', 'organ', 'arcade', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'clockHall', 'incoming', 'counter', 'crossRail', 'gate', 'platform', 'locomotive', 'movingStair', 'capitals', 'descent', 'stairRide'];
+export const DESTINATIONS = ['street', 'organ', 'arcade', 'traveler', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'clockHall', 'incoming', 'counter', 'crossRail', 'gate', 'platform', 'locomotive', 'movingStair', 'capitals', 'descent', 'stairRide'];
 
 // Zone (lighting) for a floor name.
 export function zoneForFloor(name = '') {
