@@ -104,6 +104,10 @@ async function main() {
         assert.deepEqual(off, [], 'resources loaded from outside the site');
       }
       assert.deepEqual(outside, [], 'requests outside the project subpath');
+      const scripts = await page.eval(`performance.getEntriesByType("resource")
+        .map(e => new URL(e.name).pathname).filter(p => p.endsWith(".js"))`);
+      assert.deepEqual(scripts.map(p => p.split('/').pop()), ['penn.js'],
+        'the browser should fetch just the bundled station and renderer at startup');
       const stats = await page.eval('window.__penn.stats');
       assert.equal(stats.eagles,22,"the four fronts carry all 22 stone eagles");
       console.log(`       build ${Math.round(await page.eval('window.__penn.buildMs'))} ms, ${stats.triangles} triangles, ${stats.calls} draw calls, ${stats.steelBars} steel members`);

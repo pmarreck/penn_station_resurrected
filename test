@@ -11,6 +11,8 @@ started=$(date +%s)
 ./build || { echo "test: build failed" >&2; exit 1; }
 site="$(readlink -f result)"
 export SITE_DIR="$site"
+THREE_DIR="$(nix build .#three --no-link --print-out-paths)" || exit 1
+export THREE_DIR
 status=0
 
 echo "== unit tests"

@@ -81,6 +81,11 @@ Seventh Avenue to a platform with the keyboard, and drive mouse and touch
 input. Set `PENN_GPU=gl` to render with the GPU instead of SwiftShader, and
 `PENN_ONLY=shots` to render the viewpoints only.
 
+Nix bundles the station and the parts of Three.js it imports into one
+ES module with esbuild. Unused exports are removed during the build.
+The unit tests load individual modules with the same pinned Three.js
+package. The browser checks exercise the bundle.
+
 The browser check reports encoded and decoded resource bodies for the
 scripted walk, including the audio checks. It excludes response headers and
 the initial HTML. Both counts must stay within the project's 3.5 MB

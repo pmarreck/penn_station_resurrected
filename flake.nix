@@ -17,9 +17,6 @@
         else "dirty-${builtins.substring 0 6 (self.dirtyRev or "unknown")}";
       fullRev = self.rev or (self.dirtyRev or "unknown");
 
-      # Only these addon directories ship with the site. The browser test
-      # loads every module the page imports, so a missing one fails there.
-      threeAddonDirs = [ "objects" "csm" "utils" "postprocessing" "shaders" "math" "environments" ];
     in
     {
       packages = forAll (pkgs:
@@ -41,12 +38,14 @@
               runHook preInstall
               mkdir -p $out
               cp -r site/. $out/
-              mkdir -p $out/vendor/three/build $out/vendor/three/examples/jsm
-              cp ${three}/build/three.module.js ${three}/build/three.core.js $out/vendor/three/build/
+              # Bundle from the application entry point, so unused Three.js
+              # exports and add-ons drop out automatically. Keep the same
+              # depth as world/ and audio/ for import.meta.url asset paths.
+              mkdir -p node_modules $out/vendor/three
+              ln -s ${three} node_modules/three
+              ${pkgs.esbuild}/bin/esbuild site/js/app.js --bundle --format=esm \
+                --minify --legal-comments=inline --outfile=$out/js/world/penn.js
               cp ${three}/LICENSE $out/vendor/three/LICENSE
-              for d in ${pkgs.lib.concatStringsSep " " threeAddonDirs}; do
-                cp -r ${three}/examples/jsm/$d $out/vendor/three/examples/jsm/
-              done
               chmod -R u+w $out
               cat > $out/build-info.json <<EOF
               {"revision": "${revision}", "commit": "${fullRev}", "three": "0.187.0"}
@@ -84,7 +83,7 @@
         {
           inherit site;
           unit = pkgs.runCommand "penn-station-unit-tests" { nativeBuildInputs = [ pkgs.nodejs_24 ]; } ''
-            export SITE_DIR=${site}
+            export SITE_DIR=${site} THREE_DIR=${self.packages.${pkgs.stdenv.hostPlatform.system}.three}
             cd ${tests}
             node --import ./tests/support/three-resolve.mjs --test --test-reporter=dot 'tests/unit/**/*.test.mjs'
             touch $out
