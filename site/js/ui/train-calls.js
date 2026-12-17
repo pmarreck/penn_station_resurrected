@@ -34,14 +34,14 @@ export class TrainCalls {
       return;
     }
     // Fractional simulation seconds can round either way at a departure.
-    const key = run.platform + '-' + Math.round(run.departure);
+    const key = run.platform + '-' + Math.round(run.departure) + run.call;
     if (key === this.spoken) return;
     this.stop();
     if (this.clips) {
       const active = {};
       this.spoken = key;
       this.active = active;
-      return recording(audio.ctx,run.platform).then(buffer => {
+      return recording(audio.ctx,run.platform,run.call.startsWith('Last call')).then(buffer => {
         if (this.active === active) active.cancel = playCall(audio,buffer,zone);
       }).catch(error => {
         // Keep the caption if offline. Never fall through to system speech.

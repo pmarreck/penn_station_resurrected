@@ -5,15 +5,16 @@ export function useClips(agent) {
 }
 
 const recordings = new Map();
-export function recording(ctx, platform) {
-  if (!recordings.has(platform)) {
-    const url = new URL('../../data/platform-' + platform + '.mp3', import.meta.url);
-    recordings.set(platform, fetch(url).then(response => {
+export function recording(ctx, platform, last=false) {
+  const key = (last?'last-':'platform-')+platform;
+  if (!recordings.has(key)) {
+    const url = new URL('../../data/' + key + '.mp3', import.meta.url);
+    recordings.set(key, fetch(url).then(response => {
       if (!response.ok) throw Error('Missing platform call ' + platform);
       return response.arrayBuffer();
     }).then(bytes => ctx.decodeAudioData(bytes)));
   }
-  return recordings.get(platform);
+  return recordings.get(key);
 }
 
 export function playCall({ctx, dry, wet}, buffer, zone) {

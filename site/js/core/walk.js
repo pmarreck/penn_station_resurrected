@@ -17,8 +17,8 @@ export const WALKER = Object.freeze({
   bodyHeight: 1.75,
   stepUp: 0.42,       // highest single rise the walker takes without a slope
   stepDown: 0.42,     // largest drop taken as a step rather than a fall
-  walkSpeed: 1.35,    // unhurried adult walking pace, m/s
-  briskSpeed: 2.6,
+  walkSpeed: 1.58,    // unhurried adult walking pace, m/s
+  briskSpeed: 5.6,
 });
 
 const EPS = 1e-9;

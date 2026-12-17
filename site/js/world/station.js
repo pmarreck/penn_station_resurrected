@@ -50,13 +50,14 @@ export const VIEWPOINTS = {
   gate: { label: 'Gate to the trains', x: 561, z: 0, eye: 5.3, heading: 180, pitch: -29, level: 'concourse' },
   jamaica: { label: 'Jamaica gate', x: 570, z: 56, eye: 5.3, heading: 180, pitch: -18, level: 'concourse' },
   westBay: { label: 'Above the tracks', x: 649, z: 77, eye: 5.3, heading: 0, pitch: -38, level: 'concourse' },
-  platform: { label: 'Platform', x: 470, z: 2, eye: 5.3, heading: 0, pitch: 2, level: 'platform' },
+  platform: { label: 'Platform 6 · East tunnel', x: 342, z: 12.25, eye: 5.3, heading: 164, pitch: -2, fov:54, level: 'platform' },
+  elevator: { label:'Elevator to platform 6', x:604.75, z:-15, eye:5.3, heading:90, pitch:-6, level:'exitConcourse' },
   movingStair: { label: 'Moving stair to the private street', x: 407.3, z: 278, eye: 5.3, heading: 90, pitch: 6, level: 'exitConcourse' },
   streetStairs: { label: 'Stairs to 33rd Street', x: 605, z: 166, eye: 5.3, heading: 90, pitch: 16, level: 'sidewalk' },
   locomotive: { label: "Electric locomotive", fov:50, x: 823, z: 8, eye: 5.3, heading: 155, pitch: 4, level: "platform" },
 };
 
-export const DESTINATIONS = ['street', 'organ', 'arcade', 'traveler', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'clockHall', 'incoming', 'counter', 'crossRail', 'gate', 'platform', 'locomotive', 'movingStair', 'capitals', 'descent', 'stairRide'];
+export const DESTINATIONS = ['street', 'organ', 'arcade', 'traveler', 'shoeshine', 'loggia', 'cassatt', 'waitingRoom', 'concourse', 'clockHall', 'incoming', 'counter', 'crossRail', 'gate', 'platform', 'locomotive', 'elevator', 'movingStair', 'capitals', 'descent', 'stairRide'];
 
 // Zone (lighting) for a floor name.
 export function zoneForFloor(name = '') {
@@ -124,7 +125,7 @@ export function buildStation({ assets = {}, late = false, quality = 'medium', on
   const approach = group.children.filter(o => ["graniteColumn","arcade goods","1962 curb"].includes(o.name));
   const highSteel = group.children.filter(o => ["concourse steel","roof grid"].includes(o.name));
   group.traverse((o) => { if (o.userData.level === 'tracks') trackLevel.push(o); });
-  return { showFronts:kit.showFronts, ranges, readers: kit.readers, group, walk, materials, trackLevel, approach, highSteel, escalators:kit.escalators, updateBulbs: kit.updateBulbs, movingStair: kit.movingStair, trains: kit.trains, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
+  return { lifts:kit.lifts, staff:kit.staff, showFronts:kit.showFronts, ranges, readers: kit.readers, group, walk, materials, trackLevel, approach, highSteel, escalators:kit.escalators, updateBulbs: kit.updateBulbs, movingStair: kit.movingStair, trains: kit.trains, shine: kit.shine, clocks: kit.clocks, indicators: kit.indicators, lamps: kit.lamps || [], stats: { ...kit.stats, clocks: kit.clocks.dials.length } };
 }
 
 // Convert a viewpoint to model meters and camera angles.
@@ -186,6 +187,13 @@ export function visibleLevels(station,camera) {
   station.showFronts(camera,below);
   for (const o of station.highSteel) o.visible = eye.x > m(340) || eye.y > m(55);
   return tracks;
+}
+
+export function updateAttendants(station,player,seconds,people,still) {
+  station.staff(player,seconds,people);
+  station.shine.occupants.visible=people;
+  if(station.readers) station.readers.visible=people;
+  station.shine.brush.rotation.y=still?0:.24*Math.sin(seconds*21);
 }
 
 export function ride(station,player,dt) {

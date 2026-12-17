@@ -24,7 +24,7 @@ test('every cut has two meshes sharing one uniform pose table and a valid skin',
         const x=skinWeight.getX(i),y=skinWeight.getY(i);
         assert.ok(x>=0 && y>=0 && Math.abs(x+y-1)<1e-6);
         if(uv.getY(i)>0.51) {
-          assert.ok(uv.getX(i)*1536<=418 && uv.getX(i)>=0);
+          assert.ok(uv.getX(i)*3072<=800 && uv.getX(i)>=0);
           assert.ok((1-uv.getY(i))*2560<=418 && uv.getY(i)<=1);
         }
       }

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 // Gibbs pp. 252-262 and Fig. 2; photographs F4, F5 (E15, E16, E23).
 import { m, LEVEL, MOVING_STAIR as M, TRACKS, PLATFORM_STAIR as PS, departureZ, concourseDeck, platformCentersZ, stairPlatforms, CONCOURSE as C, EXIT_CONCOURSE as EC } from './plan.js';
 import { BarSet } from './ironwork.js';
+import { tunnels } from './tunnels.js';
 import { Trains } from './trains.js';
 import { buildExitConcourse } from './exitconcourse.js';
 
@@ -53,10 +54,7 @@ export function buildTracks(kit, quality) {
   kit.box('ballast', m(x0), yR-m(1.6), zA, m(x1), yR-m(0.75), zB, { collide:false, shadow:false });
   buildExitConcourse(kit, centers, WALKABLE_PLATFORMS.map((k) => centers[k + (centers.length - 1) / 2]), yP);
 
-  // Ends of the modeled track level fade into dark tunnel mouths.
-  for (const xe of [x0, x1]) {
-    kit.box('tunnelDark', m(xe) - (xe === x0 ? 0.5 : 0), yR - m(3), m(centers[0] - 40), m(xe) + (xe === x0 ? 0 : 0.5), ceiling, m(centers[centers.length - 1] + 40), { name: 'tunnel mouth' });
-  }
+  kit.bores=tunnels(kit,centers,x0,x1,ceiling);
   for (const s of [-1, 1]) {
     const zw = s * (Math.abs(centers[0]) + 40);
     const retaining = (xa, xb, top) => kit.box('concrete', m(xa), yR - m(3), m(zw) - (s < 0 ? 0.6 : 0), m(xb), top, m(zw) + (s > 0 ? 0.6 : 0), { name: 'retaining wall' });
@@ -111,6 +109,7 @@ export function buildTracks(kit, quality) {
     // Nernst units about 20 ft apart, as high as the ceiling allows (Gibbs
     // p. 269).
     for (let x = 340; x < x1; x += 20) {
+      if (x>=EC.elevator.x0-2 && x<=EC.elevator.x1+2) continue;
       if (underPassage(x) || !overhead(x,zc-0.5) || !overhead(x,zc+0.5)) continue;
       kit.box('iron', m(x)-0.045, ceiling-0.44, m(zc)-0.045, m(x)+0.045, ceiling, m(zc)+0.045, {collide:false, shadow:false});
       kit.lamps = kit.lamps || [];

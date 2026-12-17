@@ -2,6 +2,7 @@
 // 2016815387. Tenancies, goods, lettering and fittings are imagined (E45).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { shopTrim } from './shop-trim.js';
 import { Painted } from './painted.js';
 import { ARCADE, LEVEL, m } from './plan.js';
 
@@ -78,12 +79,14 @@ export function furnishShops(kit, centers) {
   atlas.width = 1024;
   atlas.height = 2048;
   const g = atlas.getContext('2d');
+  const trim=kit.costumes?shopTrim(kit):null;
   const fine = kit.quality !== 'low';
   SHOPS.forEach(([name, type], i) => {
     const x = m(centers[i%centers.length]);
     const s = i < centers.length ? -1 : 1;
     const z = s*(m(ARCADE.halfWidth)+0.15);
     p.origin.makeRotationY(s < 0 ? 0 : Math.PI).setPosition(x,LEVEL.arcade,z);
+    trim?.furnish(p.origin,type,i);
     for (const side of [-1,1]) {
       stock(p,type,side*2.11,i+(side+1)*2,fine);
       p.box(walnut,[side*0.96,1.43,0.08],[0.14,2.86,0.19]);
@@ -126,6 +129,7 @@ export function furnishShops(kit, centers) {
     sign.translate(0,m(14),0.135).applyMatrix4(p.origin);
     signs.push(sign);
   });
+  trim?.finish();
   const map=new THREE.CanvasTexture(atlas);
   map.colorSpace=THREE.SRGBColorSpace;
   map.anisotropy=8;

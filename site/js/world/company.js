@@ -4,19 +4,21 @@ import * as THREE from 'three';
 import { cuts, outfit, tailored } from './costume.js';
 import { Traveler, loadTraveler } from './traveler.js';
 
-export async function loadCompany() {
+import { portraits, press } from './tailoring.js';
+
+export async function loadCompany(late=false) {
   const loader=new THREE.TextureLoader();
-  const [traveler,faces,wardrobe,bay,carving]=await Promise.all([loadTraveler(),
-    ...['faces','wardrobe','bay','carving'].map(key=>loader.loadAsync(
+  const [traveler,faces,wardrobe,bay,carving,profiles,times]=await Promise.all([loadTraveler(),
+    ...['faces','wardrobe','bay','carving','profiles',...(late?[]:['times'])].map(key=>loader.loadAsync(
       new URL('../../data/'+key+'.webp',import.meta.url).href))]);
   const canvas=document.createElement('canvas');
-  canvas.width=1536;
+  canvas.width=3072;
   canvas.height=2560;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='#fff';
   ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.drawImage(faces.image,0,0,1254,1254);
-  ctx.drawImage(wardrobe.image,0,1254,1254,1254);
+  portraits(ctx,faces.image,profiles.image,wardrobe.image);
+  press(ctx,times?.image,late);
   const map=new THREE.CanvasTexture(canvas);
   map.colorSpace=bay.colorSpace=carving.colorSpace=THREE.SRGBColorSpace;
   return {traveler,map,bay,carving};
@@ -44,7 +46,7 @@ function dressMaterial(map,poses) {
         objectNormal=mat3(frame)*objectNormal;
         bool face=uv.y>0.51;
         if(face) vMapUv+=passenger.xy;
-        else if(position.y>0.12 && (uv.x<0.82 || position.y>1.65)) vColor.rgb*=dyes;
+        else if(position.y>0.12 && (uv.x<0.41 || uv.x>0.425 || position.y>1.65)) vColor.rgb*=dyes;
         vColor.rgb*=face?1.34:1.22;
       `)
       .replace('#include <begin_vertex>',`
@@ -139,7 +141,7 @@ export class Company {
     rig.mesh.skeleton.update();
     const data=rig.mesh.skeleton.boneMatrices;
     this.poses.image.data.set(data,this.count*data.length);
-    passenger.setXYZW(i,(face%3)*418/1536,-Math.floor(face/3)*418/2560,this.count++,
+    passenger.setXYZW(i,(face%3)*800/3072,-Math.floor(face/3)*418/2560,this.count++,
       standing?0:Math.cos(2*Math.PI*a.cycle));
     dyes.setXYZ(i,...dye);
     if(a.carrying || a.reading) {

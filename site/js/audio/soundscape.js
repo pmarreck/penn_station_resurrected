@@ -30,6 +30,23 @@ const buffer = (ctx, channels) => {
 };
 
 export class Soundscape {
+  // A short damped pawl strike. Reuse both buffers and let the room
+  // buses apply the visitor's sound preference, reverb and limiter.
+  ratchet(stop) {
+    this.strikes??=[330,217].map(hz=>{
+      const sr=this.ctx.sampleRate, samples=new Float32Array(Math.ceil(.065*sr));
+      for(let i=0;i<samples.length;i++) {
+        const t=i/sr,w=2*Math.PI*hz*t;
+        samples[i]=.029*(Math.sin(w)+.42*Math.sin(3.18*w)+.23*Math.sin(6.51*w))*Math.exp(-128*t);
+      }
+      return buffer(this.ctx,[samples]);
+    });
+    const strike=new AudioBufferSourceNode(this.ctx,{buffer:this.strikes[Number(stop)]});
+    strike.connect(this.dry);
+    strike.connect(this.wet);
+    strike.start();
+  }
+
   constructor(ctx, { voices = 6, panningModel = 'HRTF' } = {}) {
     this.ctx = ctx;
     this.r = rng(5);

@@ -1,3 +1,6 @@
+import * as THREE from 'three';
+import { installLifts } from './lifts.js';
+import { notice } from './notices.js';
 import { palisade } from './gate-detail.js';
 import { stairRails } from './stair-rails.js';
 // The exit concourse (EXIT_CONCOURSE; E36): a bridge across the tracks under
@@ -18,9 +21,42 @@ export function buildExitConcourse(kit, centers, open, yP) {
   const ex0 = E.x0, ex1 = E.x1;
   const zEnd = Math.abs(centers[0]) + 40;
   // The bridge: a concrete deck on two girders.
-  kit.box('concrete', m(ex0), yE - m(1.6), m(-zEnd), m(ex1), yE, m(zEnd), { collide: false });
+  const {x0,x1,halfWidth}=E.elevator;
+  const slab=(a,b,c,d)=>{
+    kit.box('concrete',m(a),yE-m(1.6),m(b),m(c),yE,m(d),{collide:false});
+    kit.walk.addRectFloor(m(a),m(b),m(c),m(d),yE,'exit concourse');
+  };
+  slab(ex0,-zEnd,x0,zEnd);
+  slab(x1,-zEnd,ex1,zEnd);
+  let begin=-zEnd;
+  for(const z of open) {
+    slab(x0,begin,x1,z-halfWidth);
+    begin=z+halfWidth;
+  }
+  slab(x0,begin,x1,zEnd);
+  kit.lifts=installLifts(kit,open);
+  // The arrival photograph shows black square piers, pale transverse
+  // girders and shallow conical shades down the aisle toward 33rd Street.
+  for(let z=-87;z<100;z+=17) {
+    const top=LEVEL.concourse-m(3),b=m(z);
+    kit.box('concrete',m(ex0),top-.15,b-.13,m(ex1),top,b+.13,{collide:false});
+    for(const a of [594,615]) {
+      kit.box('iron',m(a)-.19,yE,b-.19,m(a)+.19,top-.14,b+.19,{collide:false});
+      kit.box('iron',m(a)-.23,yE,b-.23,m(a)+.23,yE+.32,b+.23,{collide:false});
+      kit.walk.addBox(m(a)-.23,b-.23,m(a)+.23,b+.23,yE,top,'arrival hall column');
+    }
+    kit.add('bronze',new THREE.CylinderGeometry(.048,.164,.108,10).translate(m(623),top-.204,b),{shadow:false});
+    kit.add('lampGlobe',new THREE.SphereGeometry(.061,8,5).translate(m(623),top-.26,b),{shadow:false});
+  }
+  for(const z of [-30,23,76]) {
+    notice(kit,'33rd  STREET  ↑',619,yE+1.99,z,9,1.26,Math.PI,'black');
+    for(const side of [-1,1]) {
+      const a=m(619+side*3.9);
+      kit.box('iron',a-.014,yE+2.15,m(z)-.015,a+.014,yE+2.42,m(z)+.015,{collide:false});
+    }
+  }
   for (const [a, b] of [[ex0, ex0 + 1.5], [ex1 - 1.5, ex1]]) kit.box('iron', m(a), yE - m(2.6), m(-zEnd), m(b), yE - m(1.6), m(zEnd), { collide: false });
-  kit.walk.addRectFloor(m(ex0), m(-zEnd), m(ex1), m(zEnd), yE, 'exit concourse');
+
 
   // Railings along both edges, open at the head of each stair.
   const H = E.stairHalfWidth;
@@ -48,7 +84,7 @@ export function buildExitConcourse(kit, centers, open, yP) {
     }
   }
   kit.movingStair = buildMovingStair(kit, zEnd);
-  for (const zc of centers) elevator(kit, zc, yP, yE);
+  for (const zc of centers) if(!open.includes(zc)) elevator(kit, zc, yP, yE);
 
   for (const s of [-1, 1]) {
     // Glazed doors at each end, toward the street stairs.

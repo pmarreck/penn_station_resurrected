@@ -52,7 +52,7 @@ publication": [2016796407](https://www.loc.gov/item/2016796407/) main concourse;
 ## Modeled people, animals and ornament
 
 The figures are fictional. Original AI-generated studies supply the faces
-and clothing (`faces.webp`, `wardrobe.webp`, `traveler-head.webp` and
+and clothing (`faces.webp`, `profiles.webp`, `wardrobe.webp`, `traveler-head.webp` and
 `traveler-suit.webp`), a side view of a bay horse (`bay.webp`) and carving
 detail (`carving.webp`). These are color and surface references for the
 procedural meshes. See E32, E38 and E46 in the [evidence register](evidence.md)
@@ -116,12 +116,25 @@ describes Long Island's early electric service into the station. These
 references inform the choice of train types. E47 describes the imagined
 timetable and the calls. No historic voice recording is used.
 
-The short “All aboard” calls for platforms 5, 6 and 7 were synthesized for
+The short “Last call” and “All aboard” calls for platforms 5, 6 and 7 were synthesized for
 this walk with Piper 1.8 and the [Joe voice](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD)
 (CC0 training data). The clips are filtered to 130–4,600 Hz, faded at both
 ends and served locally, with no speech service or synthesis model needed
 at playback. Firefox on macOS uses them to avoid the [reported noise at
 the end of system speech](https://bugzilla.mozilla.org/show_bug.cgi?id=2073831).
+
+## Newspapers
+
+In the opening years, readers hold the upper part of the [April 16, 1912
+New York Times front page](https://commons.wikimedia.org/wiki/File:Titanic-NYT.jpg).
+The public-domain scan was reduced to 850 pixels across and cropped to the
+top 610 pixels for `times.webp`. The same issue appears throughout this
+period, irrespective of the visitor's calendar date.
+
+In April 1962 the model shows an invented souvenir edition about
+[John Glenn's three orbits aboard Friendship 7](https://www.nasa.gov/mission/mercury-atlas-6-friendship-7/).
+NASA dates the flight to February 20, 1962. The masthead, headline and
+orbital diagram are original illustrations.
 
 ## Surviving platform railings
 

@@ -144,6 +144,8 @@ export async function services(page, out, original) {
     const arrival = await at('19:52:26');
     assert.equal(arrival.train.state,'arriving');
     assert.equal(arrival.board,'3 00');
+    const last=await at('19:59:30');
+    assert.match(last.caption,/Platform 6 .*Last call for Atlantic City/);
     const call=await at('19:59:43');
     assert.ok(call.train.x>arrival.train.x);
     assert.equal(call.train.state,'boarding');

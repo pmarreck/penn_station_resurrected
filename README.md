@@ -27,7 +27,8 @@ Use your browser’s install command or Add to Home Screen to launch **Old Penn 
   barrel, the double-latticed columns branching into cantilever arch trusses,
   the groin trusses, the east screen, lower roofs and glazed end walls, the platform stairs
   with their gates and indicators.
-- The track level: platforms, tracks, the exit-concourse bridge and three scheduled trains.
+- Three scheduled trains with furnished coaches. Watch a [train emerge from the tunnel](https://pmarreck.github.io/penn_station_resurrected/?view=platform&t=2026-06-21T19:52:11Z) or [passengers board](https://pmarreck.github.io/penn_station_resurrected/?view=walk&point=226.1616,-13.82776,2.1336,-3.14159,-0.06981,56&t=2026-06-21T19:59:25.600Z).
+- [Ride the platform 6 elevator](https://pmarreck.github.io/penn_station_resurrected/?view=elevator). With time running, approach the grille and step inside. Step out and back in for a return trip. The lifts at platforms 5 and 7 work the same way.
 - Walk from the glass hall to either side street. From the exit concourse, follow the sign toward 34th Street or start at the [moving stair](https://pmarreck.github.io/penn_station_resurrected/?view=movingStair). Step on to ride up. With time paused or reduced motion enabled, walk up.
 - Adjustable New York time, dusk lamps, clouds, rain and snow.
 
@@ -35,14 +36,12 @@ Dimensions and levels come from primary sources: the Pennsylvania Railroad's
 1910 description of the station and the papers and plates in *Transactions
 of the American Society of Civil Engineers*, volume 69 (1910). Every estimate
 is recorded with its basis in the [evidence register](docs/evidence.md); the
-[source guide](docs/sources.md) lists the documents. Archival photographs
-are used only for comparison: everything in the scene is modeled geometry
-with procedural materials.
+[source guide](docs/sources.md) lists the documents. The walk uses modeled geometry, procedural materials, original texture studies and a scan of the April 16, 1912 Times.
 
 ## Controls
 
 - Keyboard and mouse: click to look around, `W` `A` `S` `D` or the arrow
-  keys to walk, `Shift` to hurry, `Esc` for the menu, `T` for time and weather,
+  keys to walk, `Shift` to run, `Esc` for the menu, `T` for time and weather,
   `M` for the plan, `P` to turn museum
   placards off or on, `H` to hide everything.
 - On touch the left thumb walks and the right thumb looks. Tap the time to change it or the weather.

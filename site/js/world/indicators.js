@@ -31,6 +31,35 @@ export function shownTime(minutes) {
 
 const ROW = 128, W = 512;
 
+// The time setting uses hand-cranked numeral tapes (Gibbs, p. 266).
+// Motion is reconstructed from station time so pausing or rewinding
+// also stops or rewinds each numeral at the same fraction of a turn.
+export function tapeAt(gate, seconds) {
+  const target=nextBoardTime(gate,seconds,departureOffset(gate,0));
+  const interval=SERVICES.some(s=>s.platform===gate+1)?15:60;
+  const age=((seconds-(target-interval)*60)%86400+86400)%86400;
+  const text=shownTime(target);
+  return {text,previous:shownTime(target-interval),step:Math.min(60,Math.floor(age*24))};
+}
+
+function roll(g,y,{text,previous,step}) {
+  const digits=s=>s.padStart(5,' ').replace(/^(..) /,'$1');
+  const old=digits(previous);
+  [...digits(text)].forEach((digit,i)=>{
+    const x=48+i*39+(i>1?10:0), cy=y+78;
+    g.fillStyle='#64543e';g.fillRect(x-19,cy-29,38,58);
+    g.fillStyle='#08080a';g.fillRect(x-17,cy-27,34,54);
+    g.save();
+    g.beginPath();g.rect(x-17,cy-26,34,52);g.clip();
+    const f=old[i]===digit?1:Math.min(1,Math.max(0,(step-i*6)/42));
+    const offset=54*f*f*(3-2*f);
+    g.fillStyle='#fff2cb';
+    if(f<1) g.fillText(old[i],x,cy-offset+2);
+    if(f>0) g.fillText(digit,x,cy+56-offset);
+    g.restore();
+  });
+}
+
 export class Indicators {
   constructor(gates) {
     this.gates = gates;
@@ -44,6 +73,7 @@ export class Indicators {
     this.material = new THREE.MeshStandardMaterial({
       map: this.texture, emissiveMap: this.texture, emissive: 0xffffff, emissiveIntensity: 0.15, roughness: 0.6,
     });
+    this.steps=[];
     this.shown = new Array(gates).fill(null);
   }
 
@@ -83,12 +113,20 @@ export class Indicators {
 
   // Redraw any gate whose shown departure changed; `secondsOfDay` is
   // station time.
-  update(secondsOfDay, lit) {
+  update(secondsOfDay, lit, player, audio) {
     let dirty = false;
     const g = this.canvas.getContext('2d');
     for (let gate = 0; gate < this.gates; gate++) {
-      const text = shownTime(nextBoardTime(gate, secondsOfDay, departureOffset(gate, 0)));
-      if (text === this.shown[gate]) continue;
+      const tape=tapeAt(gate,secondsOfDay);
+      const {text,step}=tape;
+      if(text===this.shown[gate] && step===this.steps[gate]) continue;
+      const last=this.steps[gate];
+      if(audio && last!==undefined && last<step && step-last<8 && Math.floor(last/6)<Math.floor(step/6)) {
+        const nearby=this.posts.some(p=>p.gate===gate && Math.abs(p.y-player.y)<1 &&
+          (p.x-player.x)**2+(p.z-player.z)**2<30);
+        if(nearby) audio.ratchet(step===60);
+      }
+      this.steps[gate]=step;
       this.shown[gate] = text;
       dirty = true;
       const y = gate * ROW;
@@ -96,12 +134,13 @@ export class Indicators {
       g.fillRect(0, y, W, ROW);
       // Numerals on enameled tapes: white on dark, in windows.
       g.fillStyle = '#f3efe4';
-      g.font = `bold ${Math.round(ROW * 0.41)}px Georgia, "Times New Roman", serif`;
+      g.font = `bold ${Math.round(ROW * 0.36)}px Georgia, "Times New Roman", serif`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText(text, W * 0.22, y + ROW * 0.67);
+      roll(g,y,tape);
+      g.fillStyle='#f3efe4';
       g.font = 'bold 25px Georgia, serif';
-      g.fillText('DEPARTS', W * 0.22, y + ROW * 0.29);
+      g.fillText('DEPARTS', W * 0.22, y + ROW * 0.265);
       // The destination card: dark lettering on a light card.
       g.fillStyle = '#e9e1cc';
       g.fillRect(W * 0.47, y + ROW * 0.14, W * 0.5, ROW * 0.72);

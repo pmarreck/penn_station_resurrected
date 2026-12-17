@@ -6,7 +6,7 @@ import { Painted } from './painted.js';
 import { poseFigure } from './posed.js';
 
 const wood=0x773622, gold=0xd5a14d, green=0x173839, black=0x211a18;
-const wool=0x504237, skin=0xb17e59, cuff=0xe3d2ab;
+const glove=0x643423, cuff=0xe3d2ab;
 
 function cart(p) {
   p.box(wood,[0,0.87,0],[0.92,0.98,0.5]);
@@ -66,6 +66,25 @@ export function crankPose(angle) {
   return {y,z,ey:1.348+dy/2-dz*bend,ez:-0.31+dz/2+dy*bend};
 }
 
+function sleeve(p,map,fore) {
+  const rows=fore?[[.252,.047],[.246,.051],[.227,.05],[.156,.048],[.117,.051],[.09,.055],
+    [.062,.052],[.042,.061],[0,.055],[-.034,.03],[-.045,.001]]:
+    [[.367,.001],[.354,.034],[.323,.056],[.29,.057],[.261,.052],[.242,.057],[.226,.055],
+      [.11,.055],[.028,.062],[-.025,.061],[-.052,.044],[-.064,.001]];
+  const g=new THREE.LatheGeometry(rows.map(([y,r])=>new THREE.Vector2(r,-y)),20);
+  const {position,uv}=g.attributes;
+  for(let i=0;i<position.count;i++) {
+    const y=position.getY(i),a=uv.getX(i)*Math.PI*2;
+    position.setY(i,y+.007*Math.cos(a*2+y*22));
+  }
+  g.computeVertexNormals();
+  p.put(0xcdb99f,g,[0,0,0],[1,1,1.06]);
+  p.costumeMap=map;
+  p.tex=[];
+  for(const i of g.index.array)
+    p.tex.push((2248+288*uv.getX(i))/3072,1-(1306+614*(1-uv.getY(i)))/2560);
+}
+
 export class Grinder {
   constructor(walk,map) {
     const p=new Painted();
@@ -83,13 +102,18 @@ export class Grinder {
     this.crank=handle.mesh('crank');
     this.crank.position.y=1.055;
     const arm=new Painted(), fore=new Painted();
-    arm.limb(wool,[0,0,0],[0,-0.314,0],0.072);
-    arm.oval(wool,[0,-0.314,0],[0.07,0.07,0.07]);
-    fore.limb(wool,[0,0,0],[0,-0.257,0],0.063);
+    sleeve(arm,map,false);
+    sleeve(fore,map,true);
+    for(let j=0;j<3;j++) fore.oval(black,[-.049,-.23+j*.019,0],[.004,.007,.007]);
     fore.round(cuff,[0,-0.256,0],0.054,0.027);
-    fore.oval(skin,[0,-0.306,0],[0.049,0.059,0.045]);
-    for(let i=-1.5;i<=1.5;i++) fore.oval(skin,[i*0.021,-0.339,0.022],[0.012,0.024,0.026]);
-    fore.oval(skin,[-0.038,-0.316,0.028],[0.021,0.037,0.023]);
+    fore.oval(glove,[0,-.302,-.013],[.047,.056,.039]);
+    for(let j=0;j<4;j++) {
+      const x=(j-1.5)*.021;
+      const y=-.338+.004*Math.abs(j-1);
+      fore.oval(0x743e27,[x,y,.004],[.012,.022,.03]);
+      fore.oval(glove,[x,y+.016,.025],[.011,.026,.013]);
+    }
+    fore.oval(0x794329,[-.033,-.294,.023],[.019,.034,.019]);
     this.arm=arm.mesh('upper sleeve');
     this.fore=fore.mesh('crank hand');
     this.arm.position.set(-0.63,1.348,-0.31);

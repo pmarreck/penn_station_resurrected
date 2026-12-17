@@ -14,14 +14,14 @@ export function travelerGeometry(costume) {
     const [a,b=a,w=0]=typeof bone==='number'?[bone]:bone;
     joints.push(a,b,0,0);
     weights.push(1-w,w,0,0);
-    uv.push(tex[0]/1536,1-tex[1]/2560);
+    uv.push(tex[0]/(costume?3072:1536),1-tex[1]/2560);
     profile.push(side[0]/1536,1-side[1]/2560,mix);
     color.setHex(tint).multiplyScalar(light);
     rgb.push(color.r,color.g,color.b);
   }
   // Profiles run bottom to top. Traverse the front from -X to +X,
   // then the back. Duplicate the seam for independent cloth coordinates.
-  function surface(rows,n,draw,reverse=false,keepRows=false) {
+  function surface(rows,n,draw,reverse=false,keepRows=false,panel=0) {
     if(costume) {
       n=Math.max(5,Math.round(n*costume.detail/2)*2);
       if(!keepRows && costume.detail<0.4 && rows.length>=5)
@@ -31,7 +31,7 @@ export function travelerGeometry(costume) {
     rows.forEach((row,i)=>{
       for(let j=0;j<=n;j++) {
         const k=first+i*(n+1)+j;
-        const a=PI*(2*j/n-1);
+        const a=PI*(panel?j/n-panel*.5:2*j/n-1);
         draw(row,sin(a),cos(a),a,j/n);
         if(i&&j) {
           const l=k-n-1;

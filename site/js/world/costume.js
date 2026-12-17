@@ -23,27 +23,32 @@ export function tailored(cut,detail) {
   const plate={girl:1,boy:3,clerk:2,porter:2,lace:1,velvet:0,tweed:3,frock:2}[cut];
   const center=[158,472,786,1103][plate];
   const cloth=(x,y)=>atlas(center+x,y);
+  const wool=(j,t)=>[1318+plate*310+288*j,1306+clamp(t,0,1)*614];
 
   function head({skull,surface,vertex,rings}) {
     const k=child?0.30:0.26;
     const height=y=>1630+(445-y)*k;
-    surface(skull,72,([y,r,nose,cheek,temple,rear],u,v)=>{
+    surface(skull,72,([y,r,nose,cheek,temple],u,v,a)=>{
+      const rear=y<218?1180+470*clamp((y-18)/200,0,1):
+        1664-0.00086*(y-330)**2-1.5*Math.max(y-674,0);
       const w=abs(u);
       const bridge=exp(-((w/0.185)**2));
       const orbit=38*exp(-(((w-0.48)/0.23)**2+((y-440)/34)**2));
       const p=v<0?temple-(rear-temple)*v:
         cheek+(temple-cheek)*(1-sqrt(1-w**2.6))+(nose-cheek)*bridge+orbit;
-      const hair=v<0 && p>1210+180*clamp((y-475)/195,0,1);
-      const tx=hair?202+u*97:209+u*(y>730?0.49:0.515)*r;
-      const ty=hair?13+abs(v)*7:clamp(184+(y-445)*0.481,14,399);
-      vertex(k*r*u,height(y),k*(1230-p),[tx,ty],2,hair?0.57:1.33-0.31*w);
+      const side=clamp((abs(a)-.73)/.55,0,1);
+      const tx=400+Math.sign(u)*((1-side)*w*r*.515+side*(210+(abs(a)-PI/2)*117));
+      const ty=clamp(184+(y-445)*.481,14,399);
+      const fullness=clamp((401-y)/139,0,1)*clamp((y-18)/120,0,1);
+      vertex(k*r*u*(1+.16*fullness),height(y),k*(1230-p),[tx,ty],2,1.3-.25*side);
     });
     surface([[1485,59],[1520,56],[1572,47]],16,([y,r],u,v)=>
-      vertex(u*r,y,r*v,[210+112*u,348],1,0.68));
+      vertex(u*r,y,r*v-9,[400+Math.sign(u)*(211+34*u),360+(1520-y)*.36],1,0.68));
     for(const s of [-1,1]) {
       surface([[631,6],[604,16],[523,23],[451,16],[431,3]],14,([y,r],u,v)=>
-        vertex(s*(k*257+5)+u*r*0.57,height(y),r*v-21,[209+s*(125+7*u),y*0.43],2));
+        vertex(s*(k*257+5)+u*r*0.57,height(y),r*v-21,[400+s*(253-19*v),175+(y-431)*.48],2));
     }
+    rings([[1674,72,91],[1688,96,119],[1693,94,116]],26,2,ink);
     if(skirt) {
       // Swept up hair, shallow crown, rolled brim and satin band.
       rings([[1544,12,18,0,-86],[1573,60,49,0,-96],[1633,79,60,0,-92],
@@ -79,14 +84,14 @@ export function tailored(cut,detail) {
       [1310,168,141,156,87],[1375,179,97,111,91],[1407,176,80,102,93],
       [1418,154,78,97,81],[1443,99,68,84,67],[1465,62,60,73,36],
       [1518,58,57,43,29],[1520,54,53,40,26]]:chest;
-    surface(wrap,44,([y,r,d,t,w],u,v)=>{
+    for(const panel of [1,-1]) surface(wrap,22,([y,r,d,t,w],u,v,a,j)=>{
       const iy=skirt?t:43+t*0.69;
       const ix=skirt?w:Math.min(102,w*0.58);
       const front=cloth(ix*u,iy);
-      const back=plate===2?cloth(u*53,537+(y-914)*0.36):cloth((skirt?27:57)+u*14,iy);
+      const back=wool(j,(1518-y)/610);
       const z=v>0?d*sqrt(1-abs(u)**2.8)+7*exp(-(((abs(u)-0.4)/0.14)**2)):d*v;
-      vertex(r*u,y,z,v>=0?front:back,[0,1,clamp((y-950)/280,0,1)],1.29-0.23*abs(u));
-    });
+      vertex(r*u,y,z,panel===1?front:back,[0,1,clamp((y-950)/280,0,1)],1.29-0.23*abs(u));
+    },false,false,panel);
     if(skirt) {
       const hem=girl?454:102;
       const rows=[[hem,290,girl?514:394,1151,137],[hem+23,290,girl?497:389,1128,137],
@@ -101,9 +106,7 @@ export function tailored(cut,detail) {
       surface([[end,203,170,0.51],[end+24,201,170,0.49],[890,189,143,0.35],
         [953,169,122,0.27],[1022,156,110,0.22]],36,([y,r,d,gap],u,v,a,j)=>{
           const b=gap+(2*PI-2*gap)*j, x=sin(b);
-          const front=cos(b)>0;
-          const iy=plate===2 ? 468+(960-y)*1.17 : 405+(918-y)*0.64;
-          vertex(r*x,y,d*cos(b),front?cloth(103*x,iy):cloth(x*57,plate===2?626:867),
+          vertex(r*x,y,d*cos(b),wool(j,(1518-y)/905),
             [0,x<0?3:6,clamp((966-y)/300,0,1)*abs(x)],1.12);
         });
     }
@@ -127,10 +130,10 @@ export function tailored(cut,detail) {
     const sleeve=[[880,37,255,489,130],[912,41,252,471,130],[1030,44,233,389,131],
       [1106,47,219,325,128],[1145,48,215,300,124],[1246,52,204,221,119],
       [1348,skirt?68:55,189,147,115],[1398,51,183,114,111],[1414,17,170,109,107]];
-    surface(sleeve,20,([y,r,x,t,offset],u,v)=>{
+    surface(sleeve,20,([y,r,x],u,v,a,j)=>{
       const reach=skirt?x-8:x;
-      const ix=plate===2?offset+3:plate===3?offset-4:plate===1?(t<280?117:t<395?112:123):offset;
-      vertex(s*reach+r*u,y,r*v*1.16,cloth(s*ix+9*u,t),
+      const wrinkle=1+.043*cos(3*a+y*.065);
+      vertex(s*reach+r*u*wrinkle,y,r*v*1.16*wrinkle,wool(j,(1414-y)/540),
         y>1290?[arm,1,0.52*clamp((y-1340)/75,0,1)]:[arm,arm+1,clamp((1180-y)/130,0,1)],
         1.2-0.34*Math.max(0,-s*u));
     });

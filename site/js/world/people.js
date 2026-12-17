@@ -1,6 +1,7 @@
 // Nearby passengers share an articulated rig. At street-length
 // distances simpler instanced parts take over. All walkers use
 // the same paths, clock and collision model at either resolution (E32).
+import { broadsheet } from './broadsheet.js';
 import { Company, fitting } from './company.js';
 export { loadCompany } from './company.js';
 import { Grinder } from './grinder.js';
@@ -197,9 +198,7 @@ export class People {
     bag.box(0x35271d,[0,-0.01,0],[0.029,0.027,0.154]);
     accessory('valises',bag);
     const paper=new Painted();
-    paper.box(0xeee2c3,[0,0,0.433],[0.455,0.32,0.013]);
-    paper.box(0x4c4136,[0,0.12,0.443],[0.39,0.025,0.004]);
-    for (let i=0;i<7;i++) paper.box(0x988c74,[0,0.08-i*0.031,0.443],[0.39,0.009,0.004]);
+    broadsheet(paper,map,.455,[0,0,.433]);
     accessory('newspapers',paper,nStand);
     this.mesh.sleeve = inst(g.sleeve, count*4, mat());
     this.mesh.sleeve.castShadow=false;

@@ -1,6 +1,7 @@
 // A westbound electric and four coaches, or an eastbound suburban set.
 // All dimensions of the rolling stock and its finish are estimates (E47).
 import * as THREE from 'three';
+import { CoachTraffic } from './coach.js';
 import { Painted } from './painted.js';
 import { m, LEVEL, TRACKS, platformCentersZ } from './plan.js';
 import { SERVICES, serviceAt } from '../core/services.js';
@@ -9,13 +10,24 @@ const iron=0x292524, roof=0x50433b, brass=0xd0a060, red=0x7c2821;
 const axle = new THREE.CylinderGeometry(0.43,0.43,0.14,12).rotateX(Math.PI/2);
 const lengths = [m(64),m(80),m(80),m(80),m(80)];
 
-// A recessed, backlit sash with wooden dividers and the railroad name.
-// Draw the panels together so that each train needs just two draw calls.
-function drawSide(c, suburban, people) {
+// One masked side panel per coach face, open through the sash.
+function drawSide(c, suburban) {
   c.width=2048; c.height=256;
   const g=c.getContext('2d');
   g.fillStyle=suburban ? '#392722' : '#49171a';
   g.fillRect(0,0,c.width,c.height);
+  const lacquer=g.createLinearGradient(0,0,0,256);
+  for(const [t,color] of [[0,'#080204c0'],[.22,'#e6ac7823'],[.6,'#32212400'],[.77,'#e4c09926'],[1,'#140905ab']])
+    lacquer.addColorStop(t,color);
+  g.fillStyle=lacquer;g.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<20;i++) {
+    const x=74+i*100;
+    g.fillStyle='#1e0e13';g.fillRect(x,52,2,141);
+    for(let y=54;y<243;y+=12) {
+      g.fillStyle='#100607';g.fillRect(x-1,y,4,4);
+      g.fillStyle='#daa27885';g.fillRect(x,y,2,2);
+    }
+  }
   g.fillStyle='#d9a764';
   for(const y of [7,44,195,238]) g.fillRect(0,y,2048,3);
   g.textAlign='center';
@@ -26,34 +38,26 @@ function drawSide(c, suburban, people) {
     const x=84+100*i;
     g.fillStyle='#371916'; g.fillRect(x-5,55,90,130);
     g.fillStyle='#9b562d'; g.fillRect(x,60,80,120);
-    const light=g.createLinearGradient(0,65,0,174);
-    light.addColorStop(0,'#ffe7ac');
-    light.addColorStop(0.55,'#dfaa65');
-    light.addColorStop(1,'#573627');
-    g.fillStyle=light; g.fillRect(x+5,64,70,111);
+    g.clearRect(x+5,64,70,111);
     g.fillStyle='#513124';
     g.fillRect(x+5,90,70,5);
     g.fillRect(x+5,162,40,13);
-    if(people && (i%5===2 || i%7===1)) {
-      g.fillStyle='#392923';
-      g.beginPath(); g.arc(x+40,132,12,0,2*Math.PI); g.fill();
-      g.fillRect(x+22,126,36,4); g.fillRect(x+30,116,21,11);
-      g.beginPath(); g.ellipse(x+40,170,22,29,0,Math.PI,2*Math.PI); g.fill();
-    }
     if(i%6===0) {g.fillStyle='#bc925e';g.fillRect(x+5,64,70,44);}
   }
 }
 
 function coachSide(suburban) {
   const c=document.createElement('canvas');
-  drawSide(c,suburban,true);
+  drawSide(c,suburban);
   const map=new THREE.CanvasTexture(c);
   map.colorSpace=THREE.SRGBColorSpace;
   map.anisotropy=8;
-  return new THREE.MeshStandardMaterial({map, emissiveMap:map, emissive:0xffdfab, emissiveIntensity:0.37});
+  return new THREE.MeshStandardMaterial({map, side:THREE.DoubleSide, alphaTest:.45, emissiveMap:map, emissive:0xffdfab, emissiveIntensity:0.37});
 }
 
-function consist(suburban) {
+function consist(suburban,traffic) {
+  const group=new THREE.Group(), moving=new Painted(), coaches=[];
+  const platform=suburban?1:-1;
   const body=new Painted(), panels=[];
   let front=0;
   for (const [i,len] of lengths.entries()) {
@@ -61,7 +65,19 @@ function consist(suburban) {
     const paint = loco ? 0x702820 : suburban ? 0x574032 : red;
     const x=front-len/2, half=len/2, w=1.5;
     body.box(iron,[x,0.86,0],[len-0.48,0.52,2.6]);
-    body.box(paint,[x,2.14,0],[len-0.21,2.2,2*w]);
+    if(loco) body.box(paint,[x,2.14,0],[len-0.21,2.2,2*w]);
+    else {
+      coaches.push({x,door:front-.84,pair:traffic.fit(group,x,i===0)});
+      body.box(0x876046,[x,1.131,0],[len-.21,.074,3]);
+      for(const end of [-1,1]) {
+        body.box(paint,[x+end*(half-.19),2.18,0],[.17,2.1,3]);
+        for(const s of [-1,1]) body.box(paint,[x+end*(half-1.5),2.18,1.45*s],[.22,2.1,.1]);
+      }
+      if(i===0) for(const s of [-1,1]) {
+        body.box(blackGlass,[front-.093,2.6,s*.81],[.06,.86,.84]);
+        body.box(brass,[front-.055,2.14,s*.81],[.079,.04,.87]);
+      }
+    }
     body.box(roof,[x,3.32,0],[len-0.12,0.19,3.09]);
     body.box(iron,[front-len,1,0],[0.45,0.23,0.42]);
     for(const s of [-1,1]) {
@@ -70,10 +86,11 @@ function consist(suburban) {
       for(const d of [-1,1]) {
         for(const end of [-1,1]) body.put(iron,axle,[truck+d*1.04,0.43,end*0.719],[1,1,1]);
         const door = x+d*(half-0.84);
-        body.box(iron,[door,2.15,s*1.504],[1.12,2.15,0.046]);
-        body.box(paint,[door,2.15,s*1.532],[1.01,2.08,0.025]);
-        body.box(0xddaa6d,[door,2.66,s*1.555],[0.69,0.69,0.025]);
-        body.box(brass,[door+0.36,1.99,s*1.577],[0.037,0.31,0.041]);
+        const panel=!loco && d===1 && s===platform ? moving : body;
+        panel.box(iron,[door,2.15,s*1.504],[1.12,2.15,0.046]);
+        panel.box(paint,[door,2.15,s*1.532],[1.01,2.08,0.025]);
+        panel.box(0xddaa6d,[door,2.66,s*1.555],[0.69,0.69,0.025]);
+        panel.box(brass,[door+0.36,1.99,s*1.577],[0.037,0.31,0.041]);
       }
       if (loco) {
         // The paired round-ended cab windows, safety rail and end platform
@@ -118,7 +135,11 @@ function consist(suburban) {
     }
     front-=len+0.24;
   }
-  const group=new THREE.Group();
+  const doors=moving.mesh('coach doors',.26);
+  group.add(doors);
+  const lens=new THREE.Mesh(new THREE.SphereGeometry(.212,16,10),new THREE.MeshBasicMaterial({color:0xfff4c9}));
+  lens.position.set(.1,suburban?3.32:3.65,0);
+  group.add(lens);
   const sides = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),coachSide(suburban),panels.length);
   const matrix=new THREE.Matrix4();
   panels.forEach(({x,z,len},i) => {
@@ -126,35 +147,53 @@ function consist(suburban) {
     sides.setMatrixAt(i,matrix);
   });
   group.add(body.mesh('rolling stock',0.13),sides);
-  return { group, sides };
+  return { group, coaches, doors, lens };
 }
 const blackGlass=0x181918;
+
+// Keep rolling at portal speed out of sight down the bore. The public
+// timetable and platform announcements cover just the station movement.
+function runningPosition(run,underground) {
+  if(run.state!=='away') return run.shift;
+  if(underground) {
+    const before=run.until-470,after=850-run.until;
+    if(before>=0 && before<17) return -160-6.4*before;
+    if(after>=0 && after<17) return 160+6.4*after;
+  }
+  return null;
+}
 
 export class Trains {
   constructor(kit) {
     const centers=platformCentersZ();
+    this.traffic=new CoachTraffic(kit);
+    this.bores=kit.bores;
     this.runs=SERVICES.map(service => {
-      const {group:train,sides}=consist(service.direction<0);
+      const {group:train,...parts}=consist(service.direction<0,this.traffic);
       train.rotation.y=service.direction<0 ? Math.PI : 0;
       train.position.y=LEVEL.rail;
       train.position.z=m(centers[service.platform-1]+TRACKS.platformWidth/2+TRACKS.edgeToTrack);
       kit.object(train);
-      return { train, service, sides, occupied:true };
+      return { train, service, ...parts };
     });
   }
 
-  update(seconds, visible, people) {
-    return this.runs.map(entry => {
-      const { train, service, sides } = entry;
-      if (entry.occupied !== people) {
-        drawSide(sides.material.map.image,service.direction<0,people);
-        sides.material.map.needsUpdate=true;
-        entry.occupied=people;
-      }
+  update(seconds, visible, people,camera) {
+    this.traffic.begin(camera,seconds);
+    const underground=visible && camera?.position.y<LEVEL.exitConcourse+1.9;
+    this.bores.mesh.visible=underground;
+    const runs=this.runs.map((entry,i) => {
+      const {train,service}=entry;
       const run=serviceAt(service,seconds);
-      train.visible=visible && run.state!=='away';
-      train.position.x=m(service.direction>0 ? 809 : 381)+run.shift*service.direction;
+      const offset=runningPosition(run,underground);
+      train.visible=visible && offset!==null;
+      train.position.x=m(service.direction>0 ? 809 : 381)+(offset??0)*service.direction;
+      entry.lens.visible=underground;
+      this.bores.lamps[i].set(train.visible?train.position.x:-1000*service.direction,service.direction);
+      this.traffic.update(entry,run,people);
       return { ...run, x:train.position.x, z:train.position.z };
     });
+    this.traffic.company?.finish();
+    return runs;
   }
 }

@@ -2,7 +2,7 @@ import { streetMusic } from './organ.mjs';
 import { calls, entranceSound } from "./calls.mjs";
 import { placardLinks, navigation, walkingLink, mapBookmark, card } from "./links.mjs";
 import { incoming, photographed } from './period.mjs';
-import { serviceBays, streetStairs, movingStair, departures } from './routes.mjs';
+import { serviceBays, streetStairs, elevator, movingStair, departures } from './routes.mjs';
 // Browser checks against the built site, served at the GitHub Pages project
 // subpath: the page loads without errors or missing files, renders every
 // viewpoint, and a visitor can walk the whole first route with the keyboard,
@@ -155,7 +155,7 @@ async function main() {
 
     await check("the organ carries a lower register and recedes down the avenue",()=>streetMusic(page));
     await check("sound fades up from silence after the first room is ready", () => entranceSound(page));
-    await check('Mac Firefox plays all three local calls with bounded peaks and silent endings', () => calls(page));
+    await check('Mac Firefox plays both local calls on all three platforms with bounded peaks and silent endings', () => calls(page));
     await check('every viewpoint renders a non-blank image', async () => {
       const names = await page.eval('window.__penn.viewpoints()');
       const prepared = await page.eval('__penn.frameStats().programs');
@@ -258,6 +258,7 @@ async function main() {
 
     await check('route: descend and return at all six open gates, starting at Gate to the trains', () => departures(page, walkRoute));
     await check('route: climb to both side streets and walk back down', () => streetStairs(page, walkRoute));
+    await check('route: ride the elevator down and back', () => elevator(page,walkRoute));
     await check('route: ride from the exit concourse to the private street and reach 33rd Street', () => movingStair(page, walkRoute));
 
     await check('route: from platform 6 up its stair to the exit concourse', async () => {

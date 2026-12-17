@@ -7,13 +7,14 @@ export async function calls(page) {
     const { TrainCalls } = await import('./js/ui/train-calls.js');
     const { SERVICES, serviceAt } = await import('./js/core/services.js');
     const levels = [];
-    for (const service of SERVICES) {
+    for (const service of SERVICES) for(const lead of [30,18]) {
       const {platform} = service;
       const ctx = new OfflineAudioContext(1, 4*24000, 24000);
       const wet = ctx.createGain();
       const player = new TrainCalls('Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:155.0) Gecko/20100101 Firefox/155.0');
       if (!player.clips || player.speech) throw Error('Native speech enabled on Firefox for Mac');
-      const run = {...serviceAt(service,service.minute*60-18),z:0};
+      const run = {...serviceAt(service,service.minute*60-lead),z:0};
+      if(!run.call.startsWith(lead===30?'Last call':'All aboard')) throw Error(run.call);
       await player.update([run], {z:0}, 'platform', {}, {sound:true,people:true}, {ctx,dry:ctx.destination,wet});
       const out = (await ctx.startRendering()).getChannelData(0);
       let peak=0, squares=0, tail=0;

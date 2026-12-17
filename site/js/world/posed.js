@@ -1,5 +1,6 @@
 // Bake the same tailoring and joint hierarchy into static batches for
 // seated passengers, drivers and the fixed parts of working figures.
+import { broadsheet } from './broadsheet.js';
 import * as THREE from 'three';
 import { Traveler } from './traveler.js';
 import { tailored } from './costume.js';
@@ -28,18 +29,14 @@ export function poseFigure(p,map,{cut='tweed',face=0,hip,heading=0,scale=1,detai
     const page=(x,y,z)=>new THREE.Vector3(x,hand.y+y,hand.z+z)
       .multiplyScalar(scale).applyAxisAngle(new THREE.Vector3(0,1,0),heading)
       .add(new THREE.Vector3(...hip)).toArray();
-    const width=2*hand.x;
-    p.box(0xd8cbb3,page(0,0.071,0),[width,0.292,0.009]);
-    p.box(0x4a423d,page(0,0.174,0.005),[width*0.8,0.022,0.002]);
-    for(const s of [-1,1]) for(let i=0;i<10;i++)
-      p.box(0x897e71,page(width*s/4,0.136-i*0.019,0.005),[width*0.41,0.006,0.002]);
+    broadsheet(p,map,2*Math.abs(hand.x)*scale,page(0,.071,0),heading);
   }
   const {position,uv,color,skinIndex}=g.attributes;
   const vertex=new THREE.Vector3();
   for(let i=0;i<position.count;i++) {
     rig.mesh.getVertexPosition(i,vertex);
     position.setXYZ(i,vertex.x,vertex.y,vertex.z);
-    if(uv.getY(i)>0.51) uv.setXY(i,uv.getX(i)+face%3*418/1536,uv.getY(i)-Math.floor(face/3)*418/2560);
+    if(uv.getY(i)>0.51) uv.setXY(i,uv.getX(i)+face%3*800/3072,uv.getY(i)-Math.floor(face/3)*418/2560);
     else color.setXYZ(i,color.getX(i)*dye[0],color.getY(i)*dye[1],color.getZ(i)*dye[2]);
   }
   if(omit) {

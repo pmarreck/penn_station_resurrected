@@ -27,8 +27,9 @@ export function serviceAt(service, seconds) {
     shift = -160 * ((until-dwell)/transit)**2;
     speed = 320 * (until-dwell) / transit**2;
   }
+  const prefix=until<=32 && until>22?'Last call for ':until<=20 && until>12?'All aboard for ':null;
   return { ...service, state, shift, speed, until, departure: (seconds+until)%86400,
-    call: until <= 20 && until > 12 ? 'All aboard for ' + service.destination.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase()) + '!' : null };
+    call: prefix ? prefix + service.destination.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase()) + '!' : null };
 }
 
 export function nextBoardTime(gate, seconds, firstMinute) {

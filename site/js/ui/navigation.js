@@ -1,4 +1,5 @@
 // Only deliberate trips add entries. Replace the current one as we walk.
+import { LEVEL } from '../world/plan.js';
 import { VIEWPOINTS } from '../world/station.js';
 import { PLAN_BOUNDS, levelOf, EXIT_LEVEL_BELOW, TRACK_LEVEL_BELOW } from './map.js';
 
@@ -26,7 +27,12 @@ export function decodeWalk(walk, value) {
   if (fields.length !== 6 || fields.some(f => !f.trim() || !Number.isFinite(Number(f)))) return;
   const [x,y,z,yaw,pitch,fov] = fields.map(Number);
   if (Math.abs(yaw) > 6.284 || Math.abs(pitch) > Math.PI/2 || fov < 10 || fov > 100) return;
-  const floor = walk.floorAt(x,z,y,0.005,0.005);
+  const lift=walk.lifts?.find(l=> {
+    const b=l.floor.bbox;
+    return x>b.x0 && x<b.x1 && z>b.z0 && z<b.z1 &&
+      y>=LEVEL.platform-.005 && y<=LEVEL.exitConcourse+.005;
+  });
+  const floor = lift?{floor:lift.floor,y:Math.min(LEVEL.exitConcourse,Math.max(y,LEVEL.platform))}:walk.floorAt(x,z,y,0.005,0.005);
   if (floor) return { x,z,yaw,pitch,fov,floor };
 }
 

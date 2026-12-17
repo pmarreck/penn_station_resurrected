@@ -32,6 +32,27 @@ export async function streetStairs(page, walkRoute) {
   }
 }
 
+export async function elevator(page,walkRoute) {
+  const start=await page.eval("__penn.view('elevator')");
+  const tick=seconds=>page.eval('__penn.advance('+seconds+',100,false)');
+  const toggle=()=>page.eval("document.getElementById('time-pause').click()");
+  const enter=()=>walkRoute(page,[ft(604.75,.6)]);
+  const exit=()=>walkRoute(page,[ft(604.75,-12)]);
+  await enter();
+  assert.equal((await tick(2)).y,start.y);
+  await toggle();
+  try {
+    const middle=await tick(2.5);
+    assert.ok(middle.y<start.y-1 && middle.y>start.y-3.2,JSON.stringify(middle));
+    const bottom=await tick(3);
+    assert.ok(bottom.y<-13.8);
+    assert.equal((await exit()).s.floor,'platform 6');
+    await enter();
+    assert.equal((await tick(6)).y,start.y);
+    assert.equal((await exit()).s.floor,'exit concourse');
+  } finally { await toggle(); }
+}
+
 export async function movingStair(page, walkRoute) {
   await page.eval("window.__penn.visit(588, 30, 'exitConcourse')");
   const trip = await walkRoute(page,[ft(588,263),ft(407.3,263),ft(407.3,305)]);

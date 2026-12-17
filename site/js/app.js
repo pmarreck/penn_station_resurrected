@@ -6,7 +6,7 @@ import { SimClock, stationClock } from './core/nytime.js';
 import { Controls, intentToWorld } from './ui/controls.js';
 import { Hud } from './ui/hud.js';
 import { TrainCalls } from './ui/train-calls.js';
-import { buildStation, viewpoint, visibleLevels, ride, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
+import { buildStation, viewpoint, visibleLevels, ride, updateAttendants, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
 import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
 import { People, loadCompany } from './world/people.js';
@@ -115,6 +115,7 @@ function setWeather(kind) {
 
 function standAt(x, z, f) {
   jumped = true;
+  f.floor.restore?.(f.y);
   Object.assign(player, { x, z, y: f.y, eyeY: f.y, vx: 0, vz: 0, floorName: f.floor.name });
 }
 
@@ -231,6 +232,7 @@ function step(dt, render = true) {
   if (!hud.paused && !reducedMotion && !api.reducedMotion && entered && !hud.menuOpen && !planMap.open && dt > 0) {
     ride(station,player,dt);
   }
+  station.lifts(player,entered && !hud.menuOpen && !planMap.open && !hud.paused ? dt : 0);
   const f = station.walk.floorAt(player.x, player.z, player.y, 0.05, 0.05);
   if (f) player.floorName = f.floor.name;
   // The eye follows stairs smoothly rather than step by step.
@@ -245,20 +247,16 @@ function step(dt, render = true) {
   people.update(dt, player, stationTime.secondsOfDay / 3600, showTracks, camera,
     reducedMotion || !prefs.music ? 0 : audio?.organ.angle() ?? 0);
   const passing = traffic.update(stationTime.secondsOfDay, player, prefs.people && !reducedMotion, camera);
-  station.shine.occupants.visible = prefs.people;
-  if (station.readers) station.readers.visible = prefs.people;
-  station.shine.brush.rotation.y = reducedMotion ? 0 : 0.24 * Math.sin(now.getTime() * 0.021);
+  updateAttendants(station,player,stationTime.secondsOfDay,prefs.people,reducedMotion);
   const sky = atmosphere.update(now, camera.position, zone, dt, station.materials, jumped);
   jumped = false;
   station.clocks.update(stationTime);
   api.bulbs = station.updateBulbs?.(stationTime.secondsOfDay);
-  station.indicators.update(stationTime.secondsOfDay, sky.lampsOn);
-  api.trains = station.trains.update(stationTime.secondsOfDay, showTracks, prefs.people);
+  station.indicators.update(stationTime.secondsOfDay, sky.lampsOn, player, !hud.paused && prefs.sound && audio);
+  api.trains = station.trains.update(stationTime.secondsOfDay, showTracks, prefs.people,camera);
   calls.update(api.trains,player,zone,hud,prefs,entered && audio);
   api.boards = station.indicators.shown;
-  if (audio) {
-    audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationTime.secondsOfDay / 3600, passing: hud.paused ? [] : passing, trains: api.trains, paused: hud.paused });
-  }
+  if (audio) audio.update({ zone, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: controls.yaw, pitch: controls.pitch, hour: stationTime.secondsOfDay / 3600, passing: hud.paused ? [] : passing, trains: api.trains, paused: hud.paused });
   weather.update(now.getTime() / 1000 % 3600, camera.position);
   station.clocks.setLit(sky.lampsOn ? 0.6 : 0);
   hud.setWhere(player.floorName ? player.floorName.charAt(0).toUpperCase() + player.floorName.slice(1) : '');
@@ -295,7 +293,7 @@ async function start() {
   const placardData = await fetch('./data/placards.json').then((r) => (r.ok ? r.json() : { placards: [] })).catch(() => ({ placards: [] }));
   loading.textContent = 'Building the station…';
   await new Promise((r) => setTimeout(r, 30));
-  const t0 = performance.now(), assets = await loadCompany();
+  const t0 = performance.now(), assets = await loadCompany(late);
   station = buildStation({ assets, late, quality: QUALITY, onProgress: (l) => { loading.textContent = `Building: ${l}…`; } });
   scene.add(station.group);
   atmosphere = new Atmosphere(scene, renderer, { quality: QUALITY });
