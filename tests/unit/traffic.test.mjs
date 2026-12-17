@@ -7,6 +7,15 @@ const { LEVEL } = await siteModule('js/world/plan.js');
 const observer = { x:0, z:0 };
 const morning = 8.5*3600;
 
+test('1962 traffic uses motor taxis on one-way Seventh Avenue',()=>{
+  const late=new Traffic(true);
+  const passing=late.update(morning,observer,true);
+  assert.ok(passing.length>0 && passing.every(t=>!t.horse && t.dir===-1));
+  assert.equal(late.motors.count,passing.length);
+  assert.equal(late.motors.name,'1962 taxicabs');
+  assert.ok(streetAt(morning,observer).some(t=>t.horse));
+});
+
 test('street traffic follows the clock across rush hour, midnight and time changes', () => {
   const busy = streetAt(morning,observer);
   assert.ok(busy.length > 2*streetAt(2*3600,observer).length);

@@ -331,7 +331,7 @@ async function start() {
   people = new People(station.walk, LEVEL, { count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
   people.setEnabled(prefs.people);
   scene.add(people.group);
-  traffic = new Traffic();
+  traffic = new Traffic(late);
   scene.add(traffic.group);
   atmosphere.prepareMaterials();
   document.getElementById('open-map').addEventListener('click', () => {

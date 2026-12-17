@@ -112,6 +112,9 @@ function entablature(kit, F, d0, d1, ua, ub, top, ent, triglyphs) {
   for (const u of triglyphs) {
     F.box(kit, 'granite', d0 - 0.05, top + ent * 0.4, u - 0.9, d0 + 0.2, top + ent * 0.76, u + 0.9, { collide: false });
   }
+  F.box(kit,'graniteShade',d0-0.2,top+ent*0.69,ua,d0+0.23,top+ent*0.74,ub,{collide:false});
+  for(let u=ua+0.74;u<ub-0.3;u+=1.5)
+    F.box(kit,'granite',d0-0.76,top+ent*0.72,u-0.38,d0+0.14,top+ent*0.78,u+0.38,{collide:false});
   // Coffered ceiling under the entablature's depth.
   F.box(kit, 'graniteShade', d0, top - 0.05, ua, d1, top + 0.2, ub, { collide: false });
 }
@@ -272,6 +275,8 @@ export function balustrade(kit, F, d0, d1, u0, u1, y, pedestals) {
   }
   for (const u of pedestals) {
     if (u < u0 - 0.01 || u > u1 + 0.01) continue;
+    F.boxm(kit,'graniteShade',d0-0.068,y+0.25,u-0.226,d0-0.046,y+h-0.21,u+0.226,{collide:false});
+    F.boxm(kit,'granite',d0-0.077,y+0.29,u-0.18,d0-0.066,y+h-0.25,u+0.18,{collide:false});
     F.boxm(kit, 'granite', d0 - 0.05, y, u - 0.3, d1 + 0.05, y + h, u + 0.3, { collide: false });
   }
 }

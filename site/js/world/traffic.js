@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { crowdDensity } from '../audio/acoustics.js';
 import { LEVEL, m } from './plan.js';
 import { STREET_Z, CURB, FAR_CURB } from './city.js';
+import { taxi } from './sixties.js';
 import { Painted } from './painted.js';
 
 const brass = 0xd2a349, enamel = 0x682520, black = 0x221c19, wood = 0x814624;
@@ -14,7 +15,7 @@ const end = m(STREET_Z);
 const ranks = [0.01,0.72,0.32,0.86,0.14,0.58,0.38,0.91];
 const mod = (x,n) => ((x%n)+n)%n;
 
-export function streetAt(seconds, visitor) {
+export function streetAt(seconds, visitor, late=false) {
   const traffic = [];
   for (const dir of [-1,1]) {
     const phase = dir > 0 ? 4 : 0;
@@ -23,16 +24,17 @@ export function streetAt(seconds, visitor) {
       const t = k*8+phase;
       if (crowdDensity(t/3600) < ranks[mod(k,8)]) continue;
       const distance = (seconds-t)*end/32;
-      const z = dir*(distance-end);
-      const horse = mod(k+(dir>0 ? 2 : 0), 5) < 3;
+      const heading=late ? -1 : dir;
+      const z = heading*(distance-end);
+      const horse = !late && mod(k+(dir>0 ? 2 : 0), 5) < 3;
       // Give someone crossing on foot room to pass. The streets are open
       // to the walker, including the roadway and the tram tracks.
-      const lane = m(dir>0 ? FAR_CURB+10 : CURB-10);
+      const lane = m(late ? CURB-(dir>0?29:16) : dir>0 ? FAR_CURB+10 : CURB-10);
       const dx = lane-visitor.x;
       const clearance = Math.max(0,1.84-Math.abs(dx));
       const approach = THREE.MathUtils.smoothstep(Math.abs(z-visitor.z),4,14);
       const x = lane + (Math.sign(dx)||dir)*clearance*(1-approach);
-      traffic.push({ id: dir+'-'+k, x,z,dir,horse,distance });
+      traffic.push({ id: dir+'-'+k, x,z,dir:heading,horse,distance });
     }
   }
   return traffic;
@@ -136,7 +138,8 @@ function contact() {
 }
 
 export class Traffic {
-  constructor() {
+  constructor(late=false) {
+    this.late=late;
     this.group = new THREE.Group();
     this.group.name = 'Seventh Avenue traffic';
     const batch = (part,n) => {
@@ -148,18 +151,19 @@ export class Traffic {
       this.group.add(mesh);
       return mesh;
     };
-    this.cabs = batch(cab(),16);
-    this.motors = batch(motorcar(),16);
-    this.wheels = batch(wheel(),64);
+    this.motors = batch(late?taxi():motorcar(),16);
     this.shadows = batch(contact(),32);
+    this.frame = new THREE.Matrix4();
+    this.part = new THREE.Matrix4();
+    if(late) return;
+    this.cabs = batch(cab(),16);
+    this.wheels = batch(wheel(),64);
     const leg = new Painted();
     leg.limb(bay,[0,0,0],[0,-0.64,0],0.093);
     leg.limb(saddle,[0,-0.64,0],[0,-1.06,0],0.056);
     leg.box(black,[0,-1.092,0.036],[0.139,0.107,0.207]);
     this.legs = batch(leg.mesh('trot'),64);
     this.scale = new THREE.Vector3();
-    this.frame = new THREE.Matrix4();
-    this.part = new THREE.Matrix4();
   }
 
   update(seconds, visitor, enabled) {
@@ -167,13 +171,14 @@ export class Traffic {
     if (!this.group.visible) return [];
     for(const mesh of this.group.children) mesh.count=0;
     const frame=this.frame, local=this.part;
-    const passing = streetAt(seconds,visitor);
+    const passing = streetAt(seconds,visitor,this.late);
     for(const v of passing) {
       frame.makeRotationY(v.dir>0 ? 0 : Math.PI).setPosition(v.x,LEVEL.roadway,v.z);
       const body=v.horse ? this.cabs : this.motors;
       body.setMatrixAt(body.count++,frame);
       local.makeScale(1.34,1,2.35).setPosition(0,0.017,0);
       this.shadows.setMatrixAt(this.shadows.count++,local.premultiply(frame));
+      if(this.late) continue;
       if (v.horse) {
         local.makeScale(0.72,1,1.62).setPosition(0,0.017,2.74);
         this.shadows.setMatrixAt(this.shadows.count++,local.premultiply(frame));

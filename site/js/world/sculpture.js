@@ -30,10 +30,11 @@ export function eagle(kit, F, d, y, u, size) {
   ].map(([r, yy]) => [r, y0 + yy]), 10);
   // Head and hooked beak, turned to face the street.
   const head = new THREE.SphereGeometry(0.11 * s, 10, 8);
-  const hc = F.pm(d - 0.03 * s, y0 + 0.83 * s, u);
+  const hc = F.pm(d - 0.12 * s, y0 + 0.79 * s, u);
   head.translate(hc.x, hc.y, hc.z);
   kit.add(KEY, head);
-  kit.bar(KEY, F.pm(d - 0.1 * s, y0 + 0.84 * s, u), F.pm(d - 0.22 * s, y0 + 0.78 * s, u), 0.06 * s, 0.07 * s);
+  kit.bar(KEY, F.pm(d - 0.1 * s, y0 + 0.84 * s, u), F.pm(d - 0.29 * s, y0 + 0.77 * s, u), 0.06 * s, 0.07 * s);
+  kit.bar(KEY,F.pm(d-0.28*s,y0+0.79*s,u),F.pm(d-0.30*s,y0+0.715*s,u),0.047*s,0.042*s);
   // Broad, half-folded wings with separate drooping primaries, based
   // on the surviving bird photographed at Seventh Avenue (E57).
   for (const k of [-1,1]) {
@@ -43,8 +44,8 @@ export function eagle(kit, F, d, y, u, size) {
     kit.bar(KEY,shoulder,wrist,0.19*s,0.24*s);
     for (let i=0;i<6;i++) {
       const f=i/5;
-      const base=point(0.03,0.52+0.34*Math.sin(f*2.25),0.22+0.34*f);
-      const tip=point(0.12,0.025+0.33*f*f,0.25+0.51*f);
+      const base=point(0.03,0.55+0.415*Math.sin(f*2.25),0.22+0.34*f);
+      const tip=point(0.12,0.025+0.33*f*f,0.25+0.38*f);
       const shaft=new THREE.Vector3(tip.x-base.x,tip.y-base.y,tip.z-base.z);
       const feather=new THREE.SphereGeometry(1,6,4);
       feather.scale(0.088*s,shaft.length()*0.57,0.087*s);
@@ -70,6 +71,11 @@ export function figure(kit, F, d, y, u, h, side) {
   ].map(([r, yy]) => [r, y + yy]), 12);
   // The arm toward the clock, reaching up to the dial's rim.
   kit.bar(KEY, F.pm(d, y + 0.8 * h, u - side * 0.1 * h), F.pm(d - 0.05 * h, y + 0.95 * h, u - side * 0.32 * h), 0.05 * h, 0.05 * h);
+  for(let i=-2;i<=2;i++) {
+    const w=0.058*i;
+    kit.bar(KEY,F.pm(d-0.11*h,y+0.69*h,u+w*h*0.62),F.pm(d-0.185*h,y+0.04*h,u+w*h),0.031*h,0.05*h);
+    kit.bar(KEY,F.pm(d+0.08*h,y+0.51*h,u+side*0.1*h),F.pm(d+0.10*h,y+(1.11-w)*h,u+side*(0.26+w)*h),0.056*h,0.066*h);
+  }
   // The wing, broad and swept up past the head.
   kit.bar(KEY, F.pm(d + 0.08 * h, y + 0.45 * h, u + side * 0.12 * h), F.pm(d + 0.1 * h, y + 1.12 * h, u + side * 0.3 * h), 0.05 * h, 0.22 * h);
 }

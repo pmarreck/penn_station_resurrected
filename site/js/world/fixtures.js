@@ -68,6 +68,8 @@ export function streetLantern(kit, x, z, y) {
   for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     kit.box('iron', x + sx * 0.17 - 0.015, top - 0.95, z + sz * 0.17 - 0.015, x + sx * 0.17 + 0.015, top - 0.35, z + sz * 0.17 + 0.015, { collide: false });
   }
+  kit.cylinder('iron',x,z,top-1.28,top-1.01,0.067,0.22,{segments:8,collide:false});
+  kit.cylinder('iron',x,z,top-0.1,top+0.11,0.057,0.018,{segments:7,collide:false});
   const cap = new THREE.ConeGeometry(0.3, 0.3, 4);
   cap.rotateY(Math.PI / 4);
   cap.translate(x, top - 0.2, z);

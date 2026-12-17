@@ -4,6 +4,7 @@
 // entrance in front.js and the side-street fronts in sides.js.
 import * as THREE from 'three';
 import { m, FRONT, BUILDING, LEVEL } from './plan.js';
+import { curbside } from './sixties.js';
 import { streetLantern } from './fixtures.js';
 import { buildFront, doricColumn, MAIN_ENTRANCE } from './front.js';
 import { SEVENTH_AVENUE } from './frame.js';
@@ -27,7 +28,8 @@ export function buildStreet(kit) {
   // with two rails and the conduit slot between them that New York's
   // underground-conduit lines used. Track centers 5 ft either side of the
   // crown; gauge 4 ft 8.5 in.
-  for (const tc of [-5, 5]) {
+  if(kit.late) curbside(kit);
+  else for (const tc of [-5, 5]) {
     const xc = (CURB + FAR_CURB) / 2 + tc;
     for (const dx of [-2.35, 0, 2.35]) {
       const w = dx === 0 ? 0.03 : 0.07;
@@ -38,13 +40,15 @@ export function buildStreet(kit) {
   kit.walk.addWall(m(FAR_HOUSE_LINE), m(-STREET_Z), m(0), m(-STREET_Z), -5, 20, 'street end');
   kit.walk.addWall(m(FAR_HOUSE_LINE), m(STREET_Z), m(0), m(STREET_Z), -5, 20, 'street end');
 
+  buildFront(kit, SEVENTH_AVENUE, MAIN_ENTRANCE);
+  buildPavilions(kit);
+  buildStreetLamps(kit);
+  // Only the Seventh Avenue details are hidden behind the waiting room.
+  kit.section=null;
   buildCity(kit);
   buildSideStreets(kit, streetLantern);
   buildEighthAvenue(kit);
-  buildFront(kit, SEVENTH_AVENUE, MAIN_ENTRANCE);
-  buildPavilions(kit);
   buildSides(kit);
-  buildStreetLamps(kit);
 }
 
 function buildPavilions(kit) {
