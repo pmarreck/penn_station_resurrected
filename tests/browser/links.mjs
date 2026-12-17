@@ -99,6 +99,11 @@ export async function card(page) {
   assert.equal(app.manifest.name,app.title);
   assert.equal(app.manifest.display,'standalone');
   assert.deepEqual(app.roots,[app.root,app.root,app.root]);
+  for(const {url} of app.manifest.shortcuts) {
+    const dest=new URL(url,app.root);
+    assert.equal(dest.origin+dest.pathname,app.root);
+    assert.ok((await page.eval('window.__penn.viewpoints()')).includes(dest.searchParams.get('view')));
+  }
   assert.deepEqual(app.manifest.icons.map(i=>i.purpose),['any','any','maskable']);
   assert.deepEqual(files.slice(5),[['image/png',192,192],['image/png',512,512],['image/png',512,512]]);
   const base = 'https://pmarreck.github.io/penn_station_resurrected/';

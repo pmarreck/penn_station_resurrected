@@ -16,6 +16,15 @@ export function buildOffices(kit, east, west) {
     function box(key, d0, d1, h0, h1, a, b, collide = false) {
       kit.box(key, m(x(d0)), y(h0), m(z(a)), m(x(d1)), y(h1), m(z(b)), { collide, shadow: key !== 'interiorGlass' });
     }
+    if(face<0 && sign>0) {
+      // Small information counter at the south end of the west bank.
+      box('travertine',-3.5,0,0,3.25,-25,-10,true);
+      box('darkWood',-3.92,0.2,3.25,3.52,-25.35,-9.65);
+      box('brass',-3.98,-3.85,3.34,3.48,-25.38,-9.62);
+      for(const u of [-24,-11]) box('bronze',-1.6,-1.45,3.52,8.9,u,u+0.18);
+      box('bronze',-1.66,-1.4,7.2,9,-24.4,-10.4);
+      notice(kit,'INFORMATION',x(-1.72),y(8.1),z(-17.4),13.6,1.58,-Math.PI/2,'ivory');
+    }
     const tickets = sign < 0;
     const phones = !tickets && face < 0;
     if (face > 0) {
