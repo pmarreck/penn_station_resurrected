@@ -1,3 +1,4 @@
+import { atlantic } from './atlantic.js';
 import { hallDetails, acanthus, windowBars } from './hall-detail.js';
 import { buildOffices, serviceArches } from './offices.js';
 // The general waiting room, the two sub-waiting rooms and the passage to the
@@ -132,7 +133,7 @@ export function buildWaitingRoom(kit) {
       kit.bar('bronze', { x: m(W.centerX + dx), y: yTop + m(16.3), z: m(zFace) }, { x: m(W.centerX + dx), y: yTop + m(16.6), z: m(zFace) - s * 0.45 }, 0.05, 0.05);
     }
     // One of Guerin's six map panels under the end lunette (Gibbs p. 250;
-    // F1). The frame and graticule are shown; the map is not reproduced.
+    // F1). Only the north composition is identified.
     mapPanel(kit, m(W.centerX), m(zFace) - s * 0.06, s, yTop + m(W.ionicHeight + 9), yf(spring - 3), m(88));
     const zEdge = s * edge, zWall = s * hl;
     const za = Math.min(zEdge, zWall), zb = Math.max(zEdge, zWall);
@@ -271,7 +272,9 @@ export function lampStandard(kit, x, z, y) {
     if (dx || dz) {
       const end = { x:x+dx, y:top-0.21, z:z+dz };
       kit.bar("bronze",{x,y:top-0.29,z},end,0.062,0.062);
-      kit.bar("bronze",{x,y:top-0.68,z},end,0.043,0.043);
+      const bend={x:x+dx*0.68,y:top-0.52,z:z+dz*0.68};
+      kit.bar("bronze",{x,y:top-0.68,z},bend,0.075,0.075);
+      kit.bar("bronze",bend,end,0.068,0.068);
       kit.cylinder("brass",end.x,end.z,top-0.25,top-0.16,0.09,0.14,{segments:8,collide:false});
     }
   }
@@ -337,9 +340,16 @@ function mapPanel(kit, x, z, s, y0, y1, width) {
     const py = c.height / 2 - (lat / 90) * (c.height / 2 - 40);
     g.beginPath(); g.moveTo(48, py); g.lineTo(c.width - 48, py); g.stroke();
   }
+  if(s>0) atlantic(g);
   g.strokeStyle = 'rgba(70, 54, 34, 0.8)';
   g.lineWidth = 10;
   g.strokeRect(14, 14, c.width - 28, c.height - 28);
+  for(const side of [-1,1]) {
+    const edge=x+side*width/2;
+    kit.box('travertine',edge-0.14,y0-0.21,z-0.13,edge+0.14,y1+0.21,z+0.13,{collide:false});
+    const h=side<0?y0:y1;
+    kit.box('travertine',x-width/2,h-0.13,z-0.15,x+width/2,h+0.13,z+0.15,{collide:false});
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;

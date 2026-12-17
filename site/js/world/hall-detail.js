@@ -13,7 +13,7 @@ export function acanthus(kit,x,z,base,r,h) {
   const points=[];
   for (let row=0;row<2;row++) for(let k=0;k<12;k++) {
     const angle=(k+row*0.5)*pi/6;
-    const profile = [[0,0.93,0.13],[0.19,1.04,0.22],[0.36,1.22,0.17],[0.42,1.36,0.13],[0.35,1.43,0.035]];
+    const profile = [[0,0.93,0.13],[0.16,1.04,0.23],[0.21,1.08,0.14],[0.26,1.13,0.24],[0.32,1.19,0.11],[0.36,1.22,0.19],[0.46,1.36,0.12],[0.35,1.49,0.035]];
     const ring = profile.map(([dy,rad,w])=>[-1,0,1].map(s=>{
       const a=angle+s*w, radius=(rad+0.09*row+(s===0?0.08:0))*r;
       return [x+radius*Math.sin(a),base+h*(0.12+row*0.3+dy),z+radius*Math.cos(a)];

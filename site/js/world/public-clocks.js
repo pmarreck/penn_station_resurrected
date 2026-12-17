@@ -1,7 +1,7 @@
 // Gibbs, pp. 267–268. A master clock fed the public dials. The dimensions
 // of the arch-mounted cases are estimates from HABS NY-5471-9 and -8.
 import * as THREE from 'three';
-import { m, LEVEL, WAITING_ROOM as W, CONCOURSE as C } from './plan.js';
+import { m, WAITING_ROOM as W, CONCOURSE as C } from './plan.js';
 import { arcade, MAIN_Z, XC } from './concourse-geometry.js';
 import { tube } from './stair-rails.js';
 import { notice } from './notices.js';
@@ -24,15 +24,14 @@ function caseAndDial(kit, x,y,z,r,angle,double) {
 }
 
 export function publicClocks(kit) {
-  // The fifteen-foot diameter is documented. The west arch placement is inferred.
-  // The cornice projects 1.2 m over the portal. Seat the whole case
-  // forward of it on a bronze drum, clear of the projecting keystone.
-  const wall = m(W.centerX+W.halfWidth), center = LEVEL.waitingRoom+m(63);
-  tube(kit,'bronze',{x:wall,y:center,z:0},{x:wall-1.39,y:center,z:0},m(5.5),36);
-  caseAndDial(kit,wall-1.62,center,0,m(7.5),-pi/2,false);
+  // The print from the south landing shows a small gallery clock below
+  // the north mural. Mirror the arrangement provisionally at the south.
   const {radius,spring:y} = arcade(...C.endWallX.map(m));
   for (const s of [-1,1]) {
-    caseAndDial(kit,m(W.centerX),LEVEL.waitingRoom+m(68),m(s*156.6),m(4),s<0?0:pi,false);
+    const gallery={x:m(W.centerX),y:m(26.4),z:m(s*(W.halfLength-8))};
+    caseAndDial(kit,gallery.x,gallery.y,gallery.z,m(3),s<0?0:pi,false);
+    for(const d of [-1,1]) tube(kit,'bronze',gallery,{...gallery,x:gallery.x+d*m(11.8)},0.036);
+    tube(kit,'bronze',gallery,{...gallery,y:m(31.2)},0.047);
     const x = XC, z = s<0 ? MAIN_Z[0] : MAIN_Z[3], r = m(5.2);
     caseAndDial(kit,x,y,z,r,0,true);
     // HABS 8 and 9. Three pipes terminate at the two springers and

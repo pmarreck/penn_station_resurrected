@@ -4,6 +4,13 @@ import path from 'node:path';
 const foot = (x,z) => ({x:x*0.3048,z:z*0.3048});
 export async function incoming(page,walkRoute) {
   await page.eval("__penn.view('incoming')");
+  await page.eval("__penn.visit(605,137,'concourse')");
+  const north = await walkRoute(page,[foot(605,109)]);
+  assert.ok(north.floors.has('stair to incoming trains'));
+  assert.equal(north.s.floor,'exit concourse');
+  const up = await walkRoute(page,[foot(605,137)]);
+  assert.equal(up.s.floor,'concourse');
+  await page.eval("__penn.view('incoming')");
   const down = await walkRoute(page,[foot(605,-109)]);
   assert.ok(down.floors.has('stair to incoming trains'));
   assert.equal(down.s.floor,'exit concourse');
@@ -22,7 +29,7 @@ export async function photographed(chrome,url,out,walkRoute,limits) {
   assert.equal(await read('bulbs'),'11:43');
   const times = () => p.eval('[document.getElementById("ny-time").innerText,document.getElementById("station-time").hidden,document.getElementById("station-time").innerText]');
   assert.deepEqual(await times(), ['Ⅱ 12:43 PM EDT',false,'Station 11:43 AM EST']);
-  assert.equal(await read('stats.clocks'),11);
+  assert.equal(await read('stats.clocks'),10);
   assert.equal(await p.eval('document.getElementById("era").value'),'1962');
   for(const v of ['clockHall','counter','souvenirs','stairRide','incoming','capitals','descent','stairView','crossRail']) {
     await read("view('"+v+"')");

@@ -102,7 +102,7 @@ for(const late of [false,true]) {
   });
 }
 
-test('west waiting-room bezel and all six side lunettes have a continuous surround', async () => {
+test('north gallery clock bezel and all six side lunettes have a continuous surround', async () => {
   const {buildWaitingRoom,waitingRoomGeometry}=await siteModule('js/world/waitingroom.js');
   const {WAITING_ROOM:W}=await siteModule('js/world/plan.js');
   const kit=new Kit(new WalkWorld(4),new Proxy({}, {get:()=>new THREE.MeshBasicMaterial({side:THREE.DoubleSide})}));
@@ -130,12 +130,16 @@ test('west waiting-room bezel and all six side lunettes have a continuous surrou
     assert.equal(hits[0].object.name,'granite');
     assert.ok(hits.find(h=>h.object.name==='travertine').distance-hits[0].distance>m(3.95));
   }
-  const eye=new THREE.Vector3(126.08003,-6.45566+1.6,-0.03686);
-  const dial=kit.clocks.dials.find(d=>Math.abs(d.radius-m(7.5))<0.01);
+  const eye=new THREE.Vector3(m(407),m(5.3),m(-145));
+  const faces=kit.clocks.dials.filter(d=>d.matrix.elements[12]<m(500));
+  assert.equal(faces.length,2);
+  const dial=faces.find(d=>d.matrix.elements[14]>m(140));
   const center=new THREE.Vector3().setFromMatrixPosition(dial.matrix);
+  assert.ok(center.y+dial.radius < m(31) && center.y>m(23));
+  assert.ok(Math.abs(center.x-m(407.3))<0.01);
   for(let i=0;i<24;i++) {
     const t=i*Math.PI/12, r=dial.radius*1.094;
-    const target=center.clone().add(new THREE.Vector3(0,r*Math.sin(t),r*Math.cos(t)));
+    const target=center.clone().add(new THREE.Vector3(r*Math.cos(t),r*Math.sin(t),0));
     const ray=new THREE.Raycaster(eye,target.sub(eye).normalize());
     assert.ok(['brass','bronze'].includes(ray.intersectObjects(wall)[0]?.object.name),'rim sector '+i);
   }
