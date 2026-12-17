@@ -48,6 +48,10 @@ function driver(body, y, z) {
   for (const s of [-1,1]) {
     body.limb(black,[s*0.19,y+0.12,z],[s*0.13,y+0.03,z+0.39],0.061);
     body.limb(black,[s*0.12,y-0.24,z],[s*0.12,y-0.36,z+0.36],0.09);
+    body.oval(black,[s*0.12,y-0.36,z+0.36],[0.09,0.09,0.09]);
+    body.limb(black,[s*0.12,y-0.36,z+0.36],[s*0.12,y-0.72,z+0.39],0.073);
+    body.oval(black,[s*0.12,y-0.76,z+0.43],[0.08,0.067,0.14]);
+    body.oval(0xb17954,[s*0.13,y+0.03,z+0.39],[0.054,0.061,0.077]);
   }
 }
 
@@ -88,21 +92,96 @@ function cab() {
     p.limb(wood,[s*0.41,0.6,1],[s*0.44,1.18,3.29],0.038);
   }
   driver(p,1.48,0.87);
-  // Bay horse with a collar, shafts, traces and reins.
+  p.box(black,[0,0.645,1.335],[0.74,0.07,0.27]);
+  return p.mesh('horse cabs');
+}
+
+function horse() {
+  const p = new Painted();
   p.oval(bay,[0,1.26,2.74],[0.33,0.42,0.91]);
+  for (const end of [-1,1]) p.oval(bay,[0,1.275,2.74+end*0.56],[0.314,0.381,0.356]);
+  p.oval(bay,[0,1.562,3.364],[0.235,0.45,0.247]);
   p.limb(bay,[0,1.34,3.23],[0,1.99,3.62],0.229);
   p.limb(black,[0,1.52,3.093],[0,2.12,3.555],0.089);
-  p.limb(bay,[0,2.05,3.67],[0,1.73,4.03],0.153);
+  p.oval(bay,[0,1.945,3.683],[0.177,0.199,0.192]);
+  p.put(bay,new THREE.CylinderGeometry(0.167,0.12,0.414,10),[0,1.861,3.877],[1,1,1],
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-0.86));
   p.oval(saddle,[0,1.7,4.039],[0.146,0.127,0.146]);
-  p.limb(black,[0,1.49,2.03],[0,0.59,1.692],0.084);
+  p.limb(black,[0,1.49,2.03],[0,1.153,1.789],0.076);
+  p.limb(black,[0,1.18,1.798],[0,0.604,1.724],0.089);
   for(const s of [-1,1]) {
-    p.limb(bay,[s*0.09,1.97,3.65],[s*0.109,2.25,3.619],0.045);
-    p.oval(black,[s*0.15,1.96,3.794],[0.029,0.037,0.049]);
+    p.put(bay,new THREE.ConeGeometry(0.065,0.226,7),[s*0.083,2.18,3.69],[0.7,1,1],
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),0.29));
+    p.oval(black,[s*0.142,1.991,3.797],[0.029,0.03,0.039]);
+    p.oval(cream,[s*0.169,2.001,3.805],[0.005,0.006,0.007]);
+    p.oval(black,[s*0.111,1.708,4.12],[0.021,0.028,0.024]);
     p.limb(saddle,[s*0.18,1.46,3.09],[s*0.3,1.1,3.33],0.062);
-    p.limb(black,[s*0.13,1.52,1.27],[s*0.16,1.79,3.98],0.012);
-    p.limb(black,[s*0.15,1.77,3.98],[s*0.15,2.07,3.656],0.022);
+    p.limb(black,[s*0.13,1.52,1.27],[s*0.32,1.57,2.95],0.012);
+    p.limb(black,[s*0.32,1.57,2.95],[s*0.164,1.773,3.98],0.012);
+    p.limb(black,[s*0.163,1.77,3.98],[s*0.163,2.07,3.631],0.022);
+    p.limb(black,[s*0.163,1.77,3.98],[0,1.883,4.09],0.021);
+    p.oval(brass,[s*0.164,1.773,3.98],[0.017,0.037,0.037]);
   }
-  return p.mesh('horse cabs');
+  return p.mesh('bay horses');
+}
+
+// Local +Z points toward the horse's nose. Lengths and stride in meters.
+const upper = 0.58, lower = 0.42, stride = 2.55, stance = 0.34;
+const ankleY = 0.19, ankleZ = -0.055;
+
+function horseLegs(batch) {
+  const arm = new Painted(), shin = new Painted(), foot = new Painted();
+  arm.put(bay,new THREE.CylinderGeometry(0.126,0.071,upper,8),[0,-upper/2,0],[1,1,1.18]);
+  arm.oval(bay,[0,-0.075,0],[0.139,0.237,0.165]);
+  arm.oval(saddle,[0,-upper,0],[0.076,0.085,0.081]);
+  shin.limb(saddle,[0,0,0],[0,-lower,0],0.049);
+  foot.oval(saddle,[0,ankleY,ankleZ],[0.064,0.064,0.068]);
+  foot.limb(saddle,[0,ankleY,ankleZ],[0,0.066,0],0.053);
+  foot.put(black,new THREE.CylinderGeometry(0.058,0.078,0.092,8),[0,0.046,0],[1,1,1.26]);
+  return {
+    legs: batch(arm.mesh('forearms and gaskins'),64),
+    shins: batch(shin.mesh('cannon bones'),64),
+    hooves: batch(foot.mesh('fetlocks and hooves'),64),
+  };
+}
+
+// Rotate each rigid segment from local -Y onto the line between its joints.
+function segment(mesh, frame, part, x, y, z, dy, dz, length) {
+  const c = -dy/length, s = -dz/length;
+  part.set(1,0,0,x, 0,c,-s,y, 0,s,c,z, 0,0,0,1);
+  mesh.setMatrixAt(mesh.count++,part.premultiply(frame));
+}
+
+function trot(traffic, distance, side, end) {
+  const {frame,part,legs,shins,hooves} = traffic;
+  // Diagonal pairs share one beat. Subtract the cab's entire advance
+  // during stance, then recover a full stride with zero end velocities.
+  const cycle = distance/stride + (side*end>0 ? 0.5 : 0);
+  const phase = cycle-Math.floor(cycle);
+  const u = Math.max(0,(phase-stance)/(1-stance));
+  const reach = stride*(stance/2-phase + u*u*(3-2*u));
+  const swing = 16*u*u*(1-u)*(1-u);
+  const lift = swing*(end>0 ? 0.235 : 0.19);
+  const x = side*0.163, center = 2.74+end*0.62;
+  const toe = center+reach;
+  part.makeRotationX(swing*(1-u)*0.84).setPosition(x,lift,toe);
+  const fy = lift + part.elements[5]*ankleY + part.elements[9]*ankleZ;
+  const fz = toe + part.elements[6]*ankleY + part.elements[10]*ankleZ;
+  hooves.setMatrixAt(hooves.count++,part.premultiply(frame));
+
+  // Roll the shoulder or hip inside the body as the hoof reaches out.
+  // Intersect circles around that pivot and the fetlock. The fore knee
+  // folds toward the nose and the hind hock points toward the tail.
+  const z = center+0.24*reach + (end<0 ? 0.08 : -0.04);
+  const dz = fz-z;
+  const extension = upper+lower-(end>0 ? 0.004 : 0.026);
+  const y = ankleY+Math.sqrt(extension*extension-dz*dz);
+  const dy = fy-y, d2 = dy*dy+dz*dz;
+  const along = (upper*upper-lower*lower+d2)/(2*d2);
+  const bend = end*Math.sqrt(upper*upper/d2-along*along);
+  const ky = dy*along+dz*bend, kz = dz*along-dy*bend;
+  segment(legs,frame,part,x,y,z,ky,kz,upper);
+  segment(shins,frame,part,x,y+ky,z+kz,dy-ky,dz-kz,lower);
 }
 
 function wheel() {
@@ -157,12 +236,9 @@ export class Traffic {
     this.part = new THREE.Matrix4();
     if(late) return;
     this.cabs = batch(cab(),16);
+    this.horses = batch(horse(),16);
     this.wheels = batch(wheel(),64);
-    const leg = new Painted();
-    leg.limb(bay,[0,0,0],[0,-0.64,0],0.093);
-    leg.limb(saddle,[0,-0.64,0],[0,-1.06,0],0.056);
-    leg.box(black,[0,-1.092,0.036],[0.139,0.107,0.207]);
-    this.legs = batch(leg.mesh('trot'),64);
+    Object.assign(this,horseLegs(batch));
     this.scale = new THREE.Vector3();
   }
 
@@ -180,6 +256,10 @@ export class Traffic {
       this.shadows.setMatrixAt(this.shadows.count++,local.premultiply(frame));
       if(this.late) continue;
       if (v.horse) {
+        // The horse rises between diagonal contacts, independently of the cab.
+        const rise = -0.025*Math.cos(4*Math.PI*(v.distance/stride-stance/2));
+        local.makeTranslation(0,rise,0);
+        this.horses.setMatrixAt(this.horses.count++,local.premultiply(frame));
         local.makeScale(0.72,1,1.62).setPosition(0,0.017,2.74);
         this.shadows.setMatrixAt(this.shadows.count++,local.premultiply(frame));
       }
@@ -187,13 +267,7 @@ export class Traffic {
         const r=v.horse ? (e<0 ? 0.565 : 0.432) : 0.408;
         local.makeRotationX(v.distance/r).scale(this.scale.setScalar(r)).setPosition(s*0.79,r,e*1.09);
         this.wheels.setMatrixAt(this.wheels.count++,local.premultiply(frame));
-        if (v.horse) {
-          const phase = v.distance*1.94 + (s*e>0 ? Math.PI : 0);
-          const angle = Math.sin(phase)*0.36;
-          const lift = 0.15*Math.max(0,Math.cos(phase));
-          local.makeRotationX(angle).setPosition(s*0.187,1.146*Math.cos(angle)+lift,2.74+e*0.57);
-          this.legs.setMatrixAt(this.legs.count++,local.premultiply(frame));
-        }
+        if (v.horse) trot(this,v.distance,s,e);
       }
     }
     for (const mesh of this.group.children) mesh.instanceMatrix.needsUpdate=true;
