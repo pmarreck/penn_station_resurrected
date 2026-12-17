@@ -1,3 +1,4 @@
+import { palisade } from './gate-detail.js';
 import { stairRails } from './stair-rails.js';
 // The exit concourse (EXIT_CONCOURSE; E36): a bridge across the tracks under
 // the main concourse, for arriving passengers only (R1 pp. 16-17; Gibbs
@@ -33,6 +34,8 @@ export function buildExitConcourse(kit, centers, open, yP) {
       kit.box('iron', m(x) - 0.04, yE + m(3.4), m(za), m(x) + 0.04, yE + m(3.6), m(zb), { collide: false });
       kit.box('iron', m(x) - 0.03, yE + m(0.4), m(za), m(x) + 0.03, yE + m(0.5), m(zb), { collide: false });
       for (let z = za; z <= zb; z += 6) kit.box('iron', m(x) - 0.04, yE, m(z) - 0.04, m(x) + 0.04, yE + m(3.6), m(z) + 0.04, { collide: false });
+      const fence=x+(x===ex0?0.64:-0.64);
+      palisade(kit,fence,za,fence,zb,yE);
       kit.walk.addWall(m(x), m(za), m(x), m(zb), yE - 0.5, yE + m(3.6), 'exit concourse railing');
     }
   }

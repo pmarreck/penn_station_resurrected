@@ -103,8 +103,8 @@ test('the sloped railing has a brass grip, a crossed center and daylight through
   const panels = scene.filter(o => ['iron','ironLight','brass'].includes(o.name));
   const probe = (fraction,h) => {
     // First panel of five between the west gate and the landing.
-    const x = m(655 + 23.5*fraction/5);
-    const y = LEVEL.concourse+(LEVEL.platform-LEVEL.concourse)*(23.5/41)*fraction/5;
+    const x = m(655 + 39*14/44*fraction/3);
+    const y = LEVEL.concourse+(LEVEL.platform-LEVEL.concourse)*(14/44)*fraction/3;
     const ray = new THREE.Raycaster(new THREE.Vector3(x,y+h,0),new THREE.Vector3(0,0,1),0,m(4.5));
     return ray.intersectObjects(panels,false).map(hit=>hit.object.name);
   };
@@ -143,4 +143,25 @@ test('merged architecture shares vertices while keeping every triangle and its m
     corners += g.index.count;
   }
   assert.ok(corners > 100000 && vertices < corners * 0.75, JSON.stringify({vertices,corners}));
+});
+
+test('the three west flights have two level rests, independent of the bridge',()=>{
+  const at=x=>kit.walk.highestFloorAt(m(x),m(56),LEVEL.concourse+0.1);
+  const flats=[];
+  for(let x=656;x<=701;x+=0.25) {
+    if(at(x).floor.name==='stair landing' && at(x-0.25).floor.name!=='stair landing') flats.push(x);
+  }
+  assert.equal(flats.length,2);
+  for(const x of flats) {
+    assert.equal(at(x).y,at(x+3).y);
+    assert.ok(Math.abs(at(x).y-LEVEL.exitConcourse)>0.3);
+    assert.ok(cast(m(x+2),LEVEL.platform-0.1,m(56),0.2,['iron']).includes('iron'));
+  }
+});
+test('both end stairs penetrate both faces of the deck',()=>{
+  for(const s of [-1,1])for(const z of [116,123,131]){
+    const x=m(605);
+    assert.deepEqual(cast(x,LEVEL.concourse+0.1,m(z*s),-m(5),['vaultFloor','vaultUnderside']),[]);
+    assert.equal(kit.walk.highestFloorAt(x,m(z*s),LEVEL.concourse+0.1).floor.name,'stair to incoming trains');
+  }
 });

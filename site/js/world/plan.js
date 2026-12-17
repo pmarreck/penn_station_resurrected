@@ -357,7 +357,10 @@ export function concourseDeck() {
   add(east.top,-edge,west.top,top);
   add(east.top,top,axis-radius,foot);
   add(axis+radius,top,west.top,foot);
-  add(east.top,foot,west.top,edge);
+  add(east.top,foot,west.top,-foot);
+  add(east.top,-foot,axis-radius,-top);
+  add(axis+radius,-foot,west.top,-top);
+  add(east.top,-top,west.top,edge);
   add(west.top,-edge,end,-westEdge);
   add(west.top,westEdge,end,edge);
   const causeway = 'concourse, west causeway';

@@ -39,6 +39,10 @@ export function buildTracks(kit, quality) {
     kit.box('concrete', m(xa), ceiling, zA, m(xb), ceiling + m(1.5), zB, { collide:false, shadow:false });
   }
   for (const p of deck) {
+    // Keep joists inside the very same polygons as the pavement lights.
+    for(let z=Math.ceil((p.z0+0.45)/8)*8;z<p.z1-0.45;z+=8){
+      kit.box('concrete',m(p.x0),ceiling-0.19,m(z-0.39),m(p.x1),ceiling+0.01,m(z+0.39),{collide:false,shadow:false});
+    }
     kit.box('vaultUnderside', m(p.x0), ceiling, m(p.z0), m(p.x1), yC-0.5, m(p.z1), { collide:false, shadow:false });
   }
   for (const [a,b] of [[zA,m(-C.endZ)],[m(C.endZ),zB]]) {
@@ -78,6 +82,15 @@ export function buildTracks(kit, quality) {
       for (const g of [-gauge, gauge]) rails.add(v(m(x0), yR - 0.08, m(tz) + g), v(m(x1), yR - 0.08, m(tz) + g), 0.07, 0.15);
       const tieStep = quality === 'low' ? m(4) : m(2);
       for (let x = m(x0); x < m(x1); x += tieStep) ties.add(v(x, yR - m(0.6), m(tz) - 1.3), v(x, yR - m(0.6), m(tz) + 1.3), 0.22, 0.16);
+    }
+    if(Math.abs(k)<=2) for(const s of [-1,1]) {
+      const edge=m(zc+s*half);
+      const conductor=edge+s*m(8.5);
+      rails.add(v(m(330),yR+0.13,conductor),v(m(860),yR+0.13,conductor),0.14,0.085);
+      for(let x=525;x<754;x+=9) {
+        rails.add(v(m(x),yR-0.16,conductor),v(m(x),yR+0.1,conductor),0.11,0.13);
+        if((x-525)%27===0) kit.box('iron',m(x),yR+0.02,edge,m(x+2.4),yP-0.34,edge+s*0.026,{collide:false,shadow:false});
+      }
     }
     const underPassage = x => zc > M.passageSouth && x >= M.axis-13 && x <= EC.x0;
     // Columns along the platform center line carrying the floors above.
@@ -121,20 +134,34 @@ export function buildTracks(kit, quality) {
 // Platforms are numbered 1 to 11 from the south (31st Street) side; the
 // direction is assumed, as the sources read so far give numbers but no key.
 function platformStair(kit, row, zc, k, yC, yP, number) {
-  // From the gate on one of the concourse's two gate lines down to the
-  // platform, two flights with a landing (Gibbs Fig. 2; F4). Only the
-  // central platforms' stairs are walkable; the others' gates are closed.
-  const top = row.top, bottom = row.top + row.dir * PS.run;
-  const land0 = top + row.dir * PS.run * PS.landingAt, land1 = land0 + row.dir * PS.landingLength;
-  const [l0, l1] = [Math.min(land0, land1), Math.max(land0, land1)];
-  const c0 = m(zc - PS.halfWidth), c1 = m(zc + PS.halfWidth);
-  const yMid = yC + (yP - yC) * (Math.abs(top - land0) / (PS.run - PS.landingLength));
-  const risers = 44;
-  const r1 = Math.round(risers * (Math.abs(top - land0) / (PS.run - PS.landingLength)));
-  kit.stairs('concrete', 'x', m(top), m(land0), yC, yMid, c0, c1, r1, { name: `stair to platform ${number}`, open: true, nosing: 'iron' });
-  kit.slab('concrete', m(l0), c0, m(l1), c1, yMid, 0.4, { name: 'stair landing', walk: true });
-  kit.stairs('concrete', 'x', m(land1), m(bottom), yMid, yP, c0, c1, risers - r1, { name: `stair to platform ${number}`, open: true, nosing: 'iron' });
-  stairRails(kit,'x',c0,c1,[[m(top),yC],[m(land0),yMid],[m(land1),yMid],[m(bottom),yP]]);
+  // Detroit 2016811187 shows two small rests on the exposed west
+  // stair. Neither opens onto the exit bridge. Retain the east well fit.
+  const {top,dir}=row, west=row.name==='west';
+  const flights=west ? [14,16,14] : [25,19];
+  const rest=west ? 4 : PS.landingLength;
+  const slope=PS.run-rest*(flights.length-1);
+  const c0=m(zc-PS.halfWidth), c1=m(zc+PS.halfWidth);
+  const profile=[[m(top),yC]];
+  let x=top,y=yC,done=0;
+  for(const n of flights) {
+    done+=n;
+    const end=west ? x+dir*slope*n/44 : done===44 ? top+dir*PS.run : top+dir*PS.run*PS.landingAt;
+    const next=yC+(yP-yC)*(west ? done/44 : done===44 ? 1 : PS.run*PS.landingAt/slope);
+    kit.stairs('concrete','x',m(x),m(end),y,next,c0,c1,n,
+      {name:'stair to platform '+number,open:true,nosing:'iron'});
+    profile.push([m(end),next]);
+    if(done===44) break;
+    x=end+dir*rest;
+    y=next;
+    kit.slab('concrete',m(Math.min(end,x)),c0,m(Math.max(end,x)),c1,y,0.4,{name:'stair landing',walk:true});
+    profile.push([m(x),y]);
+    if(west) {
+      const post=m((x+end)/2);
+      kit.cylinder('iron',post,m(zc),yP,y-0.34,0.095,0.095,{segments:10});
+      kit.cylinder('iron',post,m(zc),y-0.60,y-0.39,0.11,0.21,{segments:10,collide:false});
+    }
+  }
+  stairRails(kit,'x',c0,c1,profile);
   if (!WALKABLE_PLATFORMS.includes(k)) {
     // Closed gate: block the head of the stair.
     kit.walk.addWall(m(top), c0, m(top), c1, yC - 1, yC + 2, 'closed gate');

@@ -12,7 +12,11 @@ export function hangNotices(kit) {
   const rows = kit.notices;
   const c = document.createElement('canvas');
   c.width = 1024;
-  c.height = rows.length * 96;
+  // Four directions and both rows of gates reuse the same number plates.
+  const tiles=new Map();
+  const tile=({text,style,width,height})=>JSON.stringify([text,style,width,height]);
+  for(const row of rows) if(!tiles.has(tile(row))) tiles.set(tile(row),tiles.size);
+  c.height = tiles.size * 96;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#21312f';
   ctx.fillRect(0, 0, c.width, c.height);
@@ -20,8 +24,9 @@ export function hangNotices(kit) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
-  const planes = rows.map(({ text, x, y, z, width, height, angle, style }, i) => {
-    const top = 96 * i;
+  const planes = rows.map(row => {
+    const {text,x,y,z,width,height,angle,style}=row;
+    const top=96*tiles.get(tile(row));
     const ivory = style === "benrus" || style === "ivory";
     ctx.fillStyle = ivory ? "#f2e9d0" : style === "black" ? "#151919" : "#21312f";
     ctx.fillRect(0,top,1024,96);

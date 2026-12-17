@@ -41,7 +41,19 @@ export function stairRails(kit,axis,c0,c1,profile) {
     for(let i=1;i<profile.length;i++) {
       const a=point(profile[i-1]), b=point(profile[i]);
       const lowered=p=>({...p,y:p.y-0.14});
-      kit.bar('iron',lowered(a),lowered(b),0.106,0.34);
+      kit.bar('iron',lowered(a),lowered(b),0.115,0.40);
+      const flange=p=>({...p,y:p.y-0.32});
+      kit.bar('ironLight',flange(a),flange(b),0.144,0.042,{shadow:false});
+      if(i===1 || i===profile.length-1 || b.y===a.y) {
+        const p=i===1?a:b;
+        kit.add('iron',new THREE.SphereGeometry(0.082,7,5).translate(p.x,p.y+1.01,p.z),{shadow:false});
+      }
+      if(axis==='x' && a.y!==b.y) {
+        for(let j=1;j<6;j++){
+          const p={x:a.x+(b.x-a.x)*j/6,y:a.y+(b.y-a.y)*j/6-0.16};
+          tube(kit,'ironLight',{...p,z:c-0.066},{...p,z:c+0.066},0.026,5,true);
+        }
+      }
       crossedRail(kit,a,b,{height:0.96,grip:'brass',foot:i===profile.length-1,omitStart:i>1});
       kit.walk.addWall(a.x,a.z,b.x,b.z,Math.min(a.y,b.y)-1,Math.max(a.y,b.y)+1.2,'stair side');
     }
