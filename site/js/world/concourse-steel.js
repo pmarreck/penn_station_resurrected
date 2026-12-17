@@ -2,7 +2,7 @@
 // trusses, groin trusses over the three groined bays, the rafter and purlin
 // grid under the glass, and the small latticed arches of the lower roofs.
 // F&O'B pp. 197-201; Plates LXIX-LXX; photographs F2, F3 (E07).
-import { m, CONCOURSE as C, LEVEL, TRACKS, WEST_OPENING, WEST_APPROACH, platformCentersZ } from './plan.js';
+import { m, CONCOURSE as C, LEVEL, TRACKS, WEST_APPROACH } from './plan.js';
 import * as G from './concourse-geometry.js';
 import { BarSet, latticeColumn, archTruss, groinTruss, glazingGrid, latticeBetween } from './ironwork.js';
 
@@ -122,10 +122,21 @@ export function buildConcourseSteel(kit, quality) {
   // On the north and south column lines and the west column line, the
   // lower roofs rest on arches 17 ft high springing from the head line,
   // with intermediate columns (Plates LXIX-LXX).
+  // Plate LXIX gives the intermediate screen spacing. In the estimated
+  // track plan two of those lines fall over rails and two on stair treads.
+  // Set out the whole bent from its bearing, including the arch springs.
+  const westPosts = C.westWallZ.map(z => {
+    const offset = Math.abs(z);
+    if (offset < WEST_APPROACH.halfWidth) return Math.sign(z)*m(WEST_APPROACH.halfWidth+1.45);
+    const island = Math.round(offset/TRACKS.pitch)*TRACKS.pitch;
+    const limit = TRACKS.platformWidth/2;
+    if (offset>island+limit) return Math.sign(z)*m(island+limit-2.75);
+    return m(z);
+  });
   const arcadeLines = [
     { a: v(G.XWALL, 0, G.MAIN_Z[0]), b: v(G.WEST_END, 0, G.MAIN_Z[0]), posts: [G.XWALL, G.XE, ...C.endWallX.map(m), G.XW, ...C.lowerRoofX.map(m)] },
     { a: v(G.XWALL, 0, G.MAIN_Z[3]), b: v(G.WEST_END, 0, G.MAIN_Z[3]), posts: [G.XWALL, G.XE, ...C.endWallX.map(m), G.XW, ...C.lowerRoofX.map(m)] },
-    { a: v(G.WEST_END, 0, G.MAIN_Z[0]), b: v(G.WEST_END, 0, G.MAIN_Z[3]), posts: [G.MAIN_Z[0], ...C.westWallZ.map(m).slice(0, 3), G.MAIN_Z[1], G.MAIN_Z[2], ...C.westWallZ.map(m).slice(3), G.MAIN_Z[3]].sort((p, q) => p - q) },
+    { a: v(G.WEST_END, 0, G.MAIN_Z[0]), b: v(G.WEST_END, 0, G.MAIN_Z[3]), posts: [...G.MAIN_Z, ...westPosts].sort((p, q) => p - q) },
   ];
   for (const line of arcadeLines) {
     const alongX = Math.abs(line.b.x - line.a.x) > 1e-6;
@@ -135,22 +146,14 @@ export function buildConcourseSteel(kit, quality) {
       const isMain = (alongX && [G.XWALL, G.XE, G.XW].some((q) => Math.abs(q - p) < 0.01)) || (!alongX && G.MAIN_Z.some((q) => Math.abs(q - p) < 0.01));
       if (!isMain) {
         const c = at(p);
-        // The screen's intermediate uprights do not all line up with
-        // platforms. Carry the two over the track on short transfer beams
-        // and bear the center pair on the outer Eighth Avenue stair cheeks.
-        const centerPier=!alongX && Math.abs(p)<G.MAIN_Z[2];
-        const overRail=!alongX && Math.abs(p)>G.MAIN_Z[2] && Math.abs(p)<m(80);
-        const supportZ=centerPier ? Math.sign(p)*m(WEST_APPROACH.halfWidth+1.45)
-          : overRail ? Math.sign(p)*m(TRACKS.pitch+11) : c.z;
-        const base=alongX ? y : centerPier ? y+m(16) : LEVEL.platform;
-        if(supportZ!==c.z) {
-          kit.box('iron',c.x-0.41,y+m(21),Math.min(supportZ,c.z)-0.38,
-            c.x+0.41,y+m(23),Math.max(supportZ,c.z)+0.38,{collide:false});
-          if(centerPier) kit.box('granite',c.x-0.42,y,m(Math.sign(p)*23.8),c.x+0.42,base,supportZ+Math.sign(p)*0.4,{collide:false});
-          else latticeColumn(steel,c.x,supportZ,base+m(6),y+m(21),m(1.6),{spacing:1});
+        const centerPier = !alongX && Math.abs(p)<G.MAIN_Z[2];
+        const base = alongX ? y : centerPier ? y+m(16) : LEVEL.platform;
+        if (centerPier) {
+          kit.box('granite',c.x-0.42,y,m(Math.sign(p)*WEST_APPROACH.sideFlightZ[1]),
+            c.x+0.42,base,c.z+Math.sign(p)*0.4,{collide:false});
         }
-        latticeColumn(steel,c.x,c.z,supportZ===c.z?base+m(6):y+m(23),y+m(C.fTier),m(1.6),{spacing:fine?0.4:0.8});
-        kit.box('ironLight',c.x-0.4,base,supportZ-0.4,c.x+0.4,base+m(6),supportZ+0.4,{name:'column base'});
+        kit.box('ironLight',c.x-0.4,base,c.z-0.4,c.x+0.4,base+m(6),c.z+0.4,{name:'column base'});
+        latticeColumn(steel,c.x,c.z,base+m(6),y+m(C.fTier),m(1.6),{spacing:fine?0.4:0.8,angle:0.11});
       }
     }
     for (let i = 0; i + 1 < line.posts.length; i++) {
@@ -204,20 +207,14 @@ export function buildConcourseSteel(kit, quality) {
     }
   }
 
-  // The freestanding posts in 2016815392 run up from the platforms to
-  // the low roof. Keep the stair lanes clear on both sides of the axis.
-  for (const zc of platformCentersZ()) {
-    if (Math.abs(zc) <= WEST_APPROACH.halfWidth || Math.abs(zc) >= WEST_OPENING.halfWidth) continue;
-    const z = Math.sign(zc)*Math.max(G.MAIN_Z[2],m(Math.abs(zc)-8.5));
-    const beam = y + m(C.lowerRoofTop) - 1.8;
-    if(Math.abs(z)>G.MAIN_Z[2]) {
-      latticeBetween(steel,[G.XW,...C.lowerRoofX.map(m),m(C.westWall)].map(x=>v(x,beam,z)),
-        [G.XW,...C.lowerRoofX.map(m),m(C.westWall)].map(x=>v(x,beam+1,z)),v(0,0,1),0.4,{double:true,panel:1});
-    }
+  // Carry the valley posts straight through to the platform. The open
+  // space below each outer barrel has no intermediate arch to support.
+  for (const z of G.MAIN_Z.slice(1,3)) {
     for (const x of C.lowerRoofX.map(m)) {
       kit.box('ironLight',x-0.40,LEVEL.platform,z-0.40,x+0.40,LEVEL.platform+1.2,z+0.40,{collide:false});
-      latticeColumn(steel,x,z,LEVEL.platform+1.2,Math.abs(z)===G.MAIN_Z[2] ? cap : beam,m(2),{spacing:fine?1.55:2.4,angle:0.10});
-      kit.walk.addBox(x-0.40,z-0.40,x+0.40,z+0.40,LEVEL.platform,beam,'west roof support');
+      latticeColumn(steel,x,z,LEVEL.platform+1.2,cap,m(2),{spacing:fine?1.55:2.4,angle:0.10});
+      kit.box('iron',x-0.47,cap-0.11,z-0.47,x+0.47,cap+0.11,z+0.47,{collide:false});
+      kit.walk.addBox(x-0.40,z-0.40,x+0.40,z+0.40,LEVEL.platform,cap,'west roof support');
     }
   }
   kit.object(steel.build());

@@ -130,3 +130,51 @@ test('both street signs and pilasters stand in front of the side masonry', async
     assert.equal(frontAt(sign.x,m(5)), undefined, 'passage is clear at eye level');
   }
 });
+
+const { buildConcourseSteel } = await siteModule('js/world/concourse-steel.js');
+const { CONCOURSE, TRACKS, WEST_APPROACH } = await siteModule('js/world/plan.js');
+
+function westSteel(quality) {
+  const kit = new Kit(new WalkWorld(4), new Proxy({}, { get:()=>new THREE.MeshBasicMaterial() }));
+  buildConcourseSteel(kit,quality);
+  const scene = kit.build();
+  const mesh = scene.getObjectByName('concourse steel');
+  const bars = [];
+  const matrix = new THREE.Matrix4();
+  for (let i=0;i<mesh.count;i++) {
+    mesh.getMatrixAt(i,matrix);
+    const a = new THREE.Vector3(0,-0.5,0).applyMatrix4(matrix);
+    const b = new THREE.Vector3(0,0.5,0).applyMatrix4(matrix);
+    if (Math.max(a.x,b.x)>=G.XW-0.01) bars.push({a,b});
+  }
+  return {scene,bars};
+}
+
+for (const quality of ['low','medium']) {
+  const {scene,bars} = westSteel(quality);
+  test(quality+' west screen carries each arch on a straight post clear of stairs and rails',()=>{
+    // Test the built plinths and corner angles at both sides of the old offsets.
+    const bases=scene.children.filter(child=>child.name==='ironLight');
+    for (const side of [-1,1]) for (const offset of [25.45,62,113.83]) {
+      const z = side*m(offset);
+      const base = offset<30 ? G.FLOOR+m(16) : LEVEL.platform;
+      const bearing = new THREE.Raycaster(new THREE.Vector3(G.WEST_END,base+m(7),z),
+        new THREE.Vector3(0,-1,0),0,m(2)).intersectObjects(bases);
+      assert.ok(bearing.length,'missing bearing at '+z);
+      if (offset<30) assert.ok(Math.abs(z)-0.4>m(WEST_APPROACH.halfWidth));
+      else assert.ok(m(Math.abs(offset-Math.round(offset/TRACKS.pitch)*TRACKS.pitch))+0.4<m(TRACKS.platformWidth/2));
+      const posts = bars.filter(({a,b})=>Math.abs(a.x-G.WEST_END)<0.3 && Math.abs(a.z-z)<0.3 &&
+        Math.abs(a.x-b.x)+Math.abs(a.z-b.z)<1e-5 && a.y<=base+m(6)+0.001 && b.y>=G.FLOOR+m(CONCOURSE.fTier)-0.001);
+      assert.equal(posts.length,8,'four uninterrupted corner angles at '+z);
+      assert.ok(bars.some(({a,b})=>Math.abs(a.x-G.WEST_END)<0.2 && Math.abs(a.z-z)<0.001 &&
+        Math.abs(b.z-a.z)>0.001 && b.y>a.y && a.y<G.FLOOR+m(38)),'arch spring at '+z);
+    }
+  });
+
+  test(quality+' no low girder ends in midair above either open track court',()=>{
+    const floating = bars.filter(({a,b})=>Math.abs(a.x-G.XW)<0.01 && b.x>a.x+1 &&
+      a.y<G.FLOOR+m(CONCOURSE.lowerRoofTop) && Math.abs(a.z)>G.MAIN_Z[2]+1 &&
+      Math.abs(a.z)<G.MAIN_Z[3]-1);
+    assert.deepEqual(floating.map(({a})=>a.toArray()),[]);
+  });
+}
