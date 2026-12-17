@@ -57,9 +57,9 @@ export async function loadTraveler() {
 }
 
 export class Traveler {
-  constructor(material) {
+  constructor(material,geometry=travelerGeometry()) {
     this.lid={value:0};
-    const mesh=this.mesh=new THREE.SkinnedMesh(travelerGeometry(),material);
+    const mesh=this.mesh=new THREE.SkinnedMesh(geometry,material);
     mesh.name='Arcade traveler';
     mesh.receiveShadow=true;
     // Enclose both feet at maximum extension without recomputing the
@@ -122,7 +122,7 @@ export class Traveler {
     if(this.mesh.visible) this.pose(stride);
   }
 
-  pose(stride) {
+  pose(stride, run=0) {
     const t=this.time,b=this.bones;
     const blink=(t+1.7+0.48*sin(t*0.73))%4.3;
     this.lid.value=fade(blink,0,0.085)*(1-fade(blink,0.11,0.215));
@@ -130,16 +130,21 @@ export class Traveler {
     const sway=sin(2*PI*this.cycle)*stride;
     // At double support the ankles are 68 cm apart. At mid-stance
     // the pelvis passes over a nearly straight supporting leg.
-    const hip=0.075+sqrtLeg(0.34*swing)-0.002-0.006*stride;
+    // Faster runners leave the ground earlier. Keep each planted
+    // ankle within reach right through the last instant of contact.
+    const contact=0.5-0.15*run;
+    const support=Math.min(1,(this.cycle%0.5)/contact);
+    const reach=0.34*stride*Math.cos(PI*support);
+    const hip=0.075+sqrtLeg(reach)-0.002-0.006*stride;
     b[0].position.set(-0.022*sway+0.009*cos(t*1.1)*(1-stride),hip,0);
     b[1].rotation.set(0.025+stride*0.028+0.009*sin(2*t),0.105*swing,0.026*sway);
     b[2].rotation.set(-0.037+0.025*sin(1.7*t),
       0.22*cos(0.92*t)+0.09*sin(1.6*t)-0.08*swing,-0.02*sway);
     for(let i=0;i<2;i++) {
       const phase=(this.cycle+i/2)%1;
-      const lift=Math.max(0,2*phase-1);
-      const z=0.34*stride*(phase<0.5?1-4*phase:-cos(PI*lift));
-      const y=0.075+stride*0.116*sin(PI*lift)**2;
+      const lift=Math.max(0,(phase-contact)/(1-contact));
+      const z=0.34*stride*(phase<contact?1-2*phase/contact:-cos(PI*lift));
+      const y=0.075+stride*(0.116+0.125*run)*sin(PI*lift)**2;
       const drop=Math.hypot(hip-y,b[0].position.x);
       const roll=Math.atan2(-b[0].position.x,hip-y);
       const axis=Math.atan2(-z,drop);
@@ -149,8 +154,8 @@ export class Traveler {
       b[h+1].rotation.x=2*bend;
       b[h+2].rotation.set(0.40*stride*sin(PI*lift)**2-axis-bend,0,-roll,'XZY');
       const wave=i===0?swing:-swing;
-      b[a].rotation.x=0.12+0.29*wave;
-      b[a+1].rotation.x=-0.21+0.12*wave;
+      b[a].rotation.set(0.12+0.32*run+(0.29+0.22*run)*wave,0,0);
+      b[a+1].rotation.x=-0.21-0.81*run+0.12*wave;
       b[a+2].rotation.x=0.06-0.08*wave;
     }
   }

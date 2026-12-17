@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { m, FRONT, LEVEL } from './plan.js';
 import { wallWithOpenings, lathe } from './shapes.js';
-import { eagle, figure } from './sculpture.js';
+import { eagle, figure, rosette } from './sculpture.js';
 
 const STEP = 0.17;                 // riser, m
 const STYLO = 3 * STEP;            // the platform three steps up
@@ -141,6 +141,7 @@ function buildPiers(kit, F, S, top, back) {
     F.box(kit, 'granite', S.pierFace - 0.6, STYLO, la, S.pierFace, top, lb, { collide: false });
     const c = (a + b) / 2;
     const [ca, cb] = span(c - 2.5, c + 2.5);
+    rosette(kit,F,m(S.pierFace-0.4),m(29.25),m(s*c),m(4.32));
     F.box(kit, 'granite', S.pierFace - 0.35, m(27), ca, S.pierFace, m(31.5), cb, { collide: false });
   }
 }

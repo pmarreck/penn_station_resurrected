@@ -50,6 +50,15 @@ export class Painted {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.rgb, 3));
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.73 });
+    if(this.costumeMap) {
+      const uv=new Float32Array(this.pos.length/3*2);
+      for(let i=0;i<uv.length;i+=2) {
+        uv[i]=this.tex[i]??0.9;
+        uv[i+1]=this.tex[i+1]??0.3;
+      }
+      g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      material.map=this.costumeMap;
+    }
     material.customProgramCacheKey = () => 'painted-' + fill;
     material.onBeforeCompile = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',

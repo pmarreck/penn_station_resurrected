@@ -1,6 +1,7 @@
 // Waiting room, E54. Architectural details shared by the two dates.
 // The leaf profiles follow the silhouette in HABS NY-5471-6.
 import * as THREE from 'three';
+import { relief } from './sculpture.js';
 import { surface } from './profiles.js';
 import { m, LEVEL, WAITING_ROOM as W, GRAND_STAIR, PASSAGE } from './plan.js';
 
@@ -26,7 +27,10 @@ export function acanthus(kit,x,z,base,r,h) {
       const radius=(rad+0.116*row+fold)*r;
       return [x+radius*Math.sin(a),base+h*(0.046+row*0.31+dy+0.033*Math.abs(s)),z+radius*Math.cos(a)];
     }));
-    kit.add('travertineColumn',surface(rows,false));
+    relief(kit,surface(rows,false),(_,y,z,i)=>{
+      const j=Math.floor(i/ribs.length);
+      return [314+93*ribs[i%ribs.length],(row?368:545)-j*25];
+    });
   }
   // Paired volutes rise on stems, then tighten into a spiral beneath
   // the corners of the abacus.

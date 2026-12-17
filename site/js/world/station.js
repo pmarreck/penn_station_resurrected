@@ -86,10 +86,11 @@ export function zoneForFloor(name = '') {
   return n === '' ? 'street' : null;
 }
 
-export function buildStation({ late = false, quality = 'medium', onProgress = () => {} } = {}) {
+export function buildStation({ assets = {}, late = false, quality = 'medium', onProgress = () => {} } = {}) {
   const walk = new WalkWorld(4);
-  const materials = makeMaterials(quality);
+  const materials = makeMaterials(quality,assets.carving);
   const kit = new Kit(walk, materials);
+  kit.costumes = assets.map;
   kit.quality = quality;
   kit.late = late;
   kit.clocks = new Clocks();

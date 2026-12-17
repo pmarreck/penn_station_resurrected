@@ -9,7 +9,7 @@ import { TrainCalls } from './ui/train-calls.js';
 import { buildStation, viewpoint, visibleLevels, ride, zoneForFloor, VIEWPOINTS, DESTINATIONS } from './world/station.js';
 import { Atmosphere, ZONES } from './world/atmosphere.js';
 import { Weather, WEATHER_KINDS } from './world/weather.js';
-import { People, loadTraveler } from './world/people.js';
+import { People, loadCompany } from './world/people.js';
 import { Traffic } from './world/traffic.js';
 import { ABOUT_HTML } from './about.js';
 import { LEVEL } from './world/plan.js';
@@ -295,8 +295,8 @@ async function start() {
   const placardData = await fetch('./data/placards.json').then((r) => (r.ok ? r.json() : { placards: [] })).catch(() => ({ placards: [] }));
   loading.textContent = 'Building the station…';
   await new Promise((r) => setTimeout(r, 30));
-  const t0 = performance.now();
-  station = buildStation({ late, quality: QUALITY, onProgress: (l) => { loading.textContent = `Building: ${l}…`; } });
+  const t0 = performance.now(), assets = await loadCompany();
+  station = buildStation({ assets, late, quality: QUALITY, onProgress: (l) => { loading.textContent = `Building: ${l}…`; } });
   scene.add(station.group);
   atmosphere = new Atmosphere(scene, renderer, { quality: QUALITY });
   atmosphere.setLamps(station.lamps);
@@ -330,10 +330,10 @@ async function start() {
   const conversation = document.getElementById('conversation-toggle');
   conversation.checked = prefs.conversation;
   conversation.addEventListener('change', () => setConversation(conversation.checked));
-  people = new People(station.walk, LEVEL, { traveler: await loadTraveler(), count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
+  people = new People(station.walk, LEVEL, { ...assets, count: QUALITY === 'low' ? 60 : QUALITY === 'high' ? 160 : 110 });
   people.setEnabled(prefs.people);
   scene.add(people.group);
-  traffic = new Traffic(late);
+  traffic = new Traffic(late, assets);
   scene.add(traffic.group);
   atmosphere.prepareMaterials();
   document.getElementById('open-map').addEventListener('click', () => {

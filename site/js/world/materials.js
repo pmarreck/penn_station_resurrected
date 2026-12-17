@@ -11,7 +11,7 @@ function std(params, repeatMeters) {
   return m;
 }
 
-export function makeMaterials(quality = 'medium') {
+export function makeMaterials(quality = 'medium', carving=null) {
   const size = quality === 'low' ? 256 : quality === 'high' ? 1024 : 512;
   const trav = T.travertine(size);
   const gran = T.granite(size);
@@ -30,6 +30,7 @@ export function makeMaterials(quality = 'medium') {
   const sash = T.sashGlass(Math.max(128, size / 2));
 
   const mats = {
+    relief: std({ map:carving, bumpMap:carving, bumpScale:0.052, roughness:0.79 },1),
     // Roman travertine walls of the arcade and waiting room (R1 p. 13-14).
     travertine: std({ map: trav.map, normalMap: trav.normalMap, roughness: 0.82, color: 0xffffff }, 1.22),
     travertineDark: std({ map: trav.map, normalMap: trav.normalMap, roughness: 0.85, color: 0xd8cdb8 }, 1.22),

@@ -3,12 +3,10 @@
 import * as THREE from 'three';
 import { ORGAN, onAvenue } from '../audio/organ.js';
 import { Painted } from './painted.js';
-import { shell } from './profiles.js';
-import { portrait } from './portraits.js';
+import { poseFigure } from './posed.js';
 
 const wood=0x773622, gold=0xd5a14d, green=0x173839, black=0x211a18;
 const wool=0x504237, skin=0xb17e59, cuff=0xe3d2ab;
-const unit=[1,1,1];
 
 function cart(p) {
   p.box(wood,[0,0.87,0],[0.92,0.98,0.5]);
@@ -16,6 +14,19 @@ function cart(p) {
   for(const y of [0.404,0.59,1.334,1.392]) {
     p.box(wood,[0,y,0],[1.02,0.049,0.59]);
     p.box(gold,[0,y+0.026,0],[1,0.009,0.58]);
+  }
+  for(const y of [0.462,0.532]) p.box(gold,[0,y,0.252],[0.859,0.006,0.008]);
+  for(const s of [-1,1]) {
+    const x=s*0.462;
+    for(const z of [-0.182,0.182]) p.box(gold,[x,0.974,z],[0.009,0.616,0.009]);
+    for(const y of [0.667,1.282]) p.box(gold,[x,y,0],[0.009,0.009,0.372]);
+    for(const y of [0.65,1.272]) p.round(gold,[s*0.412,y,0.275],0.039,0.059);
+    for(let j=0;j<6;j++) {
+      const a=j*Math.PI/3;
+      p.oval(gold,[s*(0.233+0.069*Math.sin(a)),1.196+0.069*Math.cos(a),0.274],
+        [0.021,0.021,0.012]);
+    }
+    p.oval(gold,[s*0.233,1.196,0.274],[0.042,0.042,0.015]);
   }
   for(let i=-8;i<=8;i++) {
     const x=i*0.043, h=0.59-0.031*Math.abs(i);
@@ -28,7 +39,7 @@ function cart(p) {
     p.box(black,[s*0.33,0.22,-0.198],[0.05,0.44,0.05]);
     const rot=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
     const x=s*0.493;
-    p.put(black,new THREE.TorusGeometry(0.247,0.023,6,24),[x,0.27,0.107],unit,rot);
+    p.put(black,new THREE.TorusGeometry(0.247,0.023,6,24),[x,0.27,0.107],[1,1,1],rot);
     for(let k=0;k<6;k++) {
       const a=k*Math.PI/6,y=0.24*Math.cos(a),z=0.24*Math.sin(a);
       p.limb(wood,[x,0.27-y,0.107-z],[x,0.27+y,0.107+z],0.012);
@@ -41,31 +52,9 @@ function cart(p) {
   for(let i=0;i<5;i++) p.round(gold,[0.078*Math.cos(i*2),1.465,0.11+0.05*Math.sin(i*2)],0.016,0.006);
 }
 
-function musician(p) {
-  p.origin.makeTranslation(-0.83,0,-0.31);
-  for(const s of [-1,1]) {
-    p.oval(black,[s*0.12,0.063,0.05],[0.078,0.073,0.156]);
-    p.limb(0x353034,[s*0.12,0.083,0],[s*0.092,0.88,0],0.088);
-  }
-  p.put(wool,shell([[0.71,0.231,0.151],[1,0.174,0.128],[1.36,0.21,0.134],[1.43,0.19,0.104],[1.469,0.083,0.064]]),[0,0,0],unit);
-  p.oval(wool,[-0.19,1.35,0],[0.082,0.091,0.082]);
-  p.limb(wool,[-0.19,1.37,0],[-0.252,1.055,-0.05],0.073);
-  p.limb(wool,[-0.252,1.055,-0.05],[-0.227,0.802,0.081],0.062);
-  p.oval(skin,[-0.227,0.759,0.102],[0.043,0.084,0.051]);
-  p.oval(wool,[0.2,1.348,0],[0.081,0.092,0.085]);
-  const face=portrait(false,1).geometry;
-  const {region,color}=face.attributes;
-  const start=p.rgb.length;
-  p.put(0xffffff,face,[0,1.577,0],unit);
-  for(let i=0;i<region.count;i++) {
-    const tint=new THREE.Color(region.getX(i)===1?skin:region.getX(i)===2?0x705942:0xffffff);
-    p.rgb[start+i*3]*=color.getX(i)*tint.r;
-    p.rgb[start+i*3+1]*=color.getY(i)*tint.g;
-    p.rgb[start+i*3+2]*=color.getZ(i)*tint.b;
-  }
-  p.oval(black,[0,1.683,0.086],[0.091,0.012,0.096]);
-  p.oval(0x57463b,[0,1.714,0.013],[0.128,0.065,0.132]);
-  p.origin.identity();
+function musician(p,map) {
+  poseFigure(p,map,{cut:'tweed',face:1,hip:[-0.83,0.915,-0.31],
+    standing:true,detail:0.5,omit:1,reach:0.012,dye:[0.61,0.52,0.39]});
 }
 
 // Shoulder, crank axis and wrist lie in one vertical plane. Solve the
@@ -78,10 +67,10 @@ export function crankPose(angle) {
 }
 
 export class Grinder {
-  constructor(walk) {
+  constructor(walk,map) {
     const p=new Painted();
     cart(p);
-    musician(p);
+    musician(p,map);
     this.body=p.mesh('Seventh Avenue organ grinder',0.1);
     this.body.position.set(ORGAN.x,0,ORGAN.z);
     this.body.rotation.y=-Math.PI/2;
@@ -98,7 +87,9 @@ export class Grinder {
     arm.oval(wool,[0,-0.314,0],[0.07,0.07,0.07]);
     fore.limb(wool,[0,0,0],[0,-0.257,0],0.063);
     fore.round(cuff,[0,-0.256,0],0.054,0.027);
-    fore.oval(skin,[0,-0.313,0],[0.054,0.065,0.051]);
+    fore.oval(skin,[0,-0.306,0],[0.049,0.059,0.045]);
+    for(let i=-1.5;i<=1.5;i++) fore.oval(skin,[i*0.021,-0.339,0.022],[0.012,0.024,0.026]);
+    fore.oval(skin,[-0.038,-0.316,0.028],[0.021,0.037,0.023]);
     this.arm=arm.mesh('upper sleeve');
     this.fore=fore.mesh('crank hand');
     this.arm.position.set(-0.63,1.348,-0.31);

@@ -1,9 +1,8 @@
-// People in the station, about 1910: men in long overcoats and derbies,
-// women in long skirts, jackets and wide hats. Simple forms, muted period
-// colors, drawn as a few instanced meshes. They walk the journeys in
-// people-paths.js with the visitor's own collision model, loiter in the
-// halls, or stand waiting; their number follows the hour (E32).
-export { loadTraveler } from './traveler.js';
+// Nearby passengers share an articulated rig. At street-length
+// distances simpler instanced parts take over. All walkers use
+// the same paths, clock and collision model at either resolution (E32).
+import { Company, fitting } from './company.js';
+export { loadCompany } from './company.js';
 import { Grinder } from './grinder.js';
 import { ORGAN } from '../audio/organ.js';
 import { portrait } from './portraits.js';
@@ -91,7 +90,7 @@ function mergeAll(list) {
 }
 
 export class People {
-  constructor(walk, levels, { count = 120, seed = 4, traveler } = {}) {
+  constructor(walk, levels, { count = 120, seed = 4, traveler, map } = {}) {
     this.walk = walk;
     this.levels = levels;
     this.r = rng(seed);
@@ -99,8 +98,9 @@ export class People {
     this.group = new THREE.Group();
     this.group.name = 'people';
     this.traveler=traveler;
+    this.company=map?new Company(this.group,map,count):null;
     if(traveler) this.group.add(traveler.mesh);
-    this.grinder=new Grinder(walk);
+    this.grinder=new Grinder(walk,map);
     this.group.add(this.grinder.body);
     const g = geometries();
     const mat = (rough = 0.85) => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough });
@@ -217,6 +217,9 @@ export class People {
     for (const a of this.agents) {
       for (const key of ['coat','hat','skin']) a[key] = new THREE.Color(a[key]);
       this._place(a);
+      a.fitting=fitting(a);
+      a.reading=a.kind==='stand' && a.i%2===0 && a.spot.facing===undefined;
+      a.carrying=a.kind==='walk'&&!a.child&&(a.i%3===1||a.fitting.cut==='porter');
     }
     for (const mesh of Object.values(this.mesh)) {
       if (!mesh.material.vertexColors || mesh.geometry.attributes.cloth) {
@@ -248,7 +251,7 @@ export class People {
     this._m = new THREE.Matrix4();
     this.view = new THREE.Frustum();
     // Leave room for outstretched limbs and shadows cast into the frame.
-    this.bounds = new THREE.Sphere(new THREE.Vector3(), 12);
+    this.bounds = new THREE.Sphere(new THREE.Vector3(), this.company ? 1.55 : 12);
   }
 
   _assign(a, weights, anywhere) {
@@ -304,6 +307,7 @@ export class People {
   update(dt, visitor, hour, showTracks, camera, angle=0) {
     this.grinder.update(hour,this.enabled,angle);
     if (!this.enabled) return;
+    if(this.company) this.company.clock+=dt;
     this.traveler?.update(dt,visitor,this.walk);
     const density = crowdDensity(hour);
     const active = Math.round(this.agents.length * (0.15 + 0.85 * density));
@@ -346,6 +350,7 @@ export class People {
 
   _draw(showTracks) {
     const m = this._m;
+    this.company?.begin();
     // Pack only active passengers. A hidden instance scaled to zero would
     // still submit every triangle, even on a nearly empty night shift.
     for (const mesh of Object.values(this.mesh)) mesh.count = 0;
@@ -389,6 +394,14 @@ export class People {
         mesh.setMatrixAt(mesh.count++, m);
       };
       put('footprint',0.012,null);
+      const distance2=this.eye?this.bounds.center.distanceToSquared(this.eye):Infinity;
+      if(this.company && distance2<24*24) {
+        const hand=this.company.place(a,distance2);
+        if(a.carrying) put('valises',hand.y,null,hand.x,0,hand.z);
+        if(a.reading) put('newspapers',hand.y+0.065,null,hand.x-0.228*a.fitting.scale,
+          0,hand.z-0.433,a.fitting.scale);
+        continue;
+      }
       const head = (a.woman ? 1.47 : 1.58) + bob;
       const size = a.child ? 1.14 : 1;
       if (a.child) {
@@ -398,7 +411,7 @@ export class People {
         put(a.woman ? 'dress' : 'man',bob,a.coat);
         put(a.woman ? 'wide' : 'derby',head+0.099,a.hat);
       }
-      if (this.eye && this.bounds.center.distanceToSquared(this.eye)<9*9) {
+      if (distance2<9*9) {
         const name=a.woman?'bodices':'lapels', batch=this.mesh[name];
         const cloth=batch.geometry.attributes.cloth;
         cloth.setXYZW(batch.count,a.coat.r,a.coat.g,a.coat.b,!a.child && a.i%3===0 ? 1 : 0);
@@ -430,6 +443,7 @@ export class People {
       if (carrying) put('valises',shoulder-0.63,null,0.278);
       if (reading) put('newspapers',shoulder-0.39,null);
     }
+    this.company?.finish();
     for (const mesh of Object.values(this.mesh)) {
       if (!mesh.count) continue;
       const cloth=mesh.geometry.attributes.cloth;

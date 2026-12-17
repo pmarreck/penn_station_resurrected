@@ -46,7 +46,7 @@ export function buildArcade(kit) {
   const bays = Math.round((ARCADE.x1 - ARCADE.x0) / ARCADE.bay);
   const bayCenters = Array.from({ length: bays }, (_, i) => ARCADE.x0 + (i + 0.5) * ARCADE.bay);
   furnishShops(kit, bayCenters);
-  kit.shine = shoeStand(kit.walk);
+  kit.shine = shoeStand(kit.walk,kit.costumes);
   kit.object(kit.shine.station);
   heightVault(kit, 'coffers', {
     x0: m(ARCADE.x0), x1: m(ARCADE.x1), z0: m(-hw), z1: m(hw), step: 0.5,

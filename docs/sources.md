@@ -49,6 +49,15 @@ publication": [2016796407](https://www.loc.gov/item/2016796407/) main concourse;
 [2016815986](https://www.loc.gov/item/2016815986/) west facade;
 [2016814960](https://www.loc.gov/item/2016814960/) 32nd Street entrance.
 
+## Modeled people, animals and ornament
+
+The figures are fictional. Original AI-generated studies supply the faces
+and clothing (`faces.webp`, `wardrobe.webp`, `traveler-head.webp` and
+`traveler-suit.webp`), a side view of a bay horse (`bay.webp`) and carving
+detail (`carving.webp`). These are color and surface references for the
+procedural meshes. See E32, E38 and E46 in the [evidence register](evidence.md)
+for the distinction between observed features and interpretation.
+
 ## Cassatt at the head of the stairs
 
 The [Library of Congress print of the waiting room](https://www.loc.gov/pictures/item/2004670836/)

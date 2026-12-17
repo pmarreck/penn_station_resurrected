@@ -9,10 +9,11 @@ import { STREET_Z, CURB, FAR_CURB } from './city.js';
 import { taxi } from './sixties.js';
 import { Painted } from './painted.js';
 import { motorcar, cab } from './coachwork.js';
+import { horse } from './bay.js';
 import { shell } from './profiles.js';
 
 const brass = 0xd2a349, black = 0x221c19, wood = 0x814624;
-const bay = 0x78432b, saddle = 0x39251b, cream = 0xfad693;
+const saddle = 0x352421;
 const end = m(STREET_Z);
 const ranks = [0.01,0.72,0.32,0.86,0.14,0.58,0.38,0.91];
 const mod = (x,n) => ((x%n)+n)%n;
@@ -42,61 +43,18 @@ export function streetAt(seconds, visitor, late=false) {
   return traffic;
 }
 
-function horse() {
-  const p = new Painted();
-  // Cross sections along the back, from croup to breast.
-  p.put(bay,shell([[-0.92,0.06,0.12],[-0.85,0.236,0.317],[-0.67,0.325,0.407],[-0.49,0.32,0.396],
-    [-0.31,0.297,0.368,0.046],[0,0.328,0.399,0.072],[0.27,0.326,0.411,0.046],
-    [0.51,0.314,0.432,-0.035],[0.698,0.282,0.393,-0.061],[0.846,0.201,0.313,-0.053],[0.91,0.015,0.082]],16),
-    [0,1.281,2.74],[1,1,1],new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2));
-  p.put(bay,shell([[1.295,0.219,0.259,3.249],[1.59,0.25,0.302,3.315],
-    [1.783,0.177,0.269,3.42],[1.989,0.134,0.181,3.563],[2.108,0.068,0.115,3.643]]),[0,0,0],[1,1,1]);
-  for(let i=0;i<8;i++) {
-    const f=i/7;
-    p.limb(black,[0,1.61+0.519*f,3.031+0.528*f],[0.11,1.494+0.45*f,3.049+0.475*f],0.06);
-  }
-  p.oval(bay,[0,1.945,3.683],[0.177,0.199,0.192]);
-  p.put(bay,new THREE.CylinderGeometry(0.167,0.12,0.414,10),[0,1.861,3.877],[1,1,1],
-    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-0.86));
-  p.oval(saddle,[0,1.7,4.039],[0.146,0.127,0.146]);
-  p.limb(black,[0,1.49,2.03],[0,1.153,1.789],0.076);
-  p.limb(black,[0,1.18,1.798],[0,0.604,1.724],0.089);
-  for(const s of [-1,1]) {
-    p.put(bay,new THREE.ConeGeometry(0.065,0.226,7),[s*0.083,2.18,3.69],[0.7,1,1],
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),0.29));
-    p.oval(black,[s*0.142,1.991,3.797],[0.029,0.03,0.039]);
-    p.oval(cream,[s*0.169,2.001,3.805],[0.005,0.006,0.007]);
-    p.oval(black,[s*0.111,1.708,4.12],[0.021,0.028,0.024]);
-    p.limb(saddle,[s*0.09,1.819,3.191],[s*0.304,1.428,3.272],0.054);
-    p.limb(saddle,[s*0.304,1.428,3.272],[s*0.289,1.077,3.42],0.061);
-    p.limb(black,[s*0.288,1.101,3.42],[0,1.187,3.652],0.045);
-    p.limb(saddle,[s*0.302,1.358,3.286],[s*0.423,1.16,3.26],0.028);
-    p.limb(saddle,[s*0.32,1.173,2.67],[s*0.392,1.019,2.67],0.028);
-    p.oval(brass,[s*0.344,1.422,3.275],[0.032,0.057,0.057]);
-    p.limb(black,[s*0.13,1.52,1.27],[s*0.345,1.535,2.02],0.012);
-    p.limb(black,[s*0.345,1.535,2.02],[s*0.32,1.57,2.95],0.012);
-    p.limb(black,[s*0.32,1.57,2.95],[s*0.164,1.773,3.98],0.012);
-    p.limb(black,[s*0.163,1.77,3.98],[s*0.163,2.07,3.631],0.022);
-    p.limb(black,[s*0.163,1.77,3.98],[0,1.883,4.09],0.021);
-    p.oval(brass,[s*0.164,1.773,3.98],[0.017,0.037,0.037]);
-  }
-  for(const [z,y,r] of [[2.67,1.208,0.401],[3.98,1.779,0.148]]) {
-    const belt=new THREE.TorusGeometry(r,0.022,5,18);
-    p.put(saddle,belt,[0,y,z],[0.85,1,1.25]);
-  }
-  return p.mesh('bay horses');
-}
-
 // Local +Z points toward the horse's nose. Lengths and stride in meters.
 const upper = 0.58, lower = 0.42, stride = 2.55, stance = 0.34;
 const ankleY = 0.19, ankleZ = -0.055;
 
 function horseLegs(batch) {
   const arm = new Painted(), shin = new Painted(), foot = new Painted();
-  arm.put(bay,new THREE.CylinderGeometry(0.126,0.071,upper,8),[0,-upper/2,0],[1,1,1.18]);
-  arm.oval(bay,[0,-0.075,0],[0.139,0.237,0.165]);
+  arm.put(0x65341f,shell([[-upper,0.066,0.066],[-0.5,0.065,0.078],
+    [-0.39,0.082,0.11],[-0.29,0.119,0.142],[-0.11,0.148,0.177],[0.08,0.122,0.153],
+    [0.18,0.062,0.089]],10),[0,0,0],[1,1,1]);
   arm.oval(saddle,[0,-upper,0],[0.076,0.085,0.081]);
-  shin.limb(saddle,[0,0,0],[0,-lower,0],0.049);
+  shin.put(0x2d211f,shell([[-lower,0.054,0.057],[-0.361,0.058,0.064],
+    [-0.31,0.044,0.052],[-0.19,0.041,0.049],[-0.08,0.05,0.055],[0,0.064,0.066]],9),[0,0,0],[1,1,1]);
   foot.oval(saddle,[0,ankleY,ankleZ],[0.064,0.064,0.068]);
   foot.limb(saddle,[0,ankleY,ankleZ],[0,0.066,0],0.053);
   foot.put(black,new THREE.CylinderGeometry(0.058,0.078,0.092,8),[0,0.046,0],[1,1,1.26]);
@@ -150,6 +108,9 @@ function wheel() {
   const p = new Painted();
   p.put(black,new THREE.TorusGeometry(0.93,0.07,5,20),[0,0,0],[1,1,1.38],
     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2));
+  p.put(wood,new THREE.TorusGeometry(0.851,0.041,4,20).rotateY(Math.PI/2),
+    [0,0,0],[1.51,1,1]);
+  p.limb(black,[-0.117,0,0],[0.117,0,0],0.201);
   for(let j=0;j<6;j++) {
     const a=j*Math.PI/6, y=0.91*Math.cos(a), z=0.91*Math.sin(a);
     p.limb(wood,[0,y,z],[0,-y,-z],0.035);
@@ -179,7 +140,7 @@ function contact() {
 }
 
 export class Traffic {
-  constructor(late=false) {
+  constructor(late=false, assets={}) {
     this.late=late;
     this.group = new THREE.Group();
     this.group.name = 'Seventh Avenue traffic';
@@ -192,15 +153,15 @@ export class Traffic {
       this.group.add(mesh);
       return mesh;
     };
-    this.motors = batch(late?taxi():motorcar(),16);
+    this.motors = batch(late?taxi():motorcar(assets.map),16);
     this.shadows = batch(contact(),32);
     this.frame = new THREE.Matrix4();
     this.part = new THREE.Matrix4();
     this.view=new THREE.Frustum();
     this.bounds=new THREE.Sphere(new THREE.Vector3(),3.6);
     if(late) return;
-    this.cabs = batch(cab(),16);
-    this.horses = batch(horse(),16);
+    this.cabs = batch(cab(assets.map),16);
+    this.horses = batch(horse(assets.bay),16);
     this.wheels = batch(wheel(),64);
     Object.assign(this,horseLegs(batch));
     this.scale = new THREE.Vector3();
