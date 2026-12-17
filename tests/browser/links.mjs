@@ -69,9 +69,18 @@ export async function card(page) {
     const d = new DOMParser().parseFromString(await response.text(), 'text/html');
     const meta = name => [...d.querySelectorAll('meta')].filter(m => (m.name || m.getAttribute('property')) === name).map(m => m.content);
     const icons = [...d.querySelectorAll('link[rel*=icon]')].map(l => l.getAttribute('href'));
+    const manifestURL = new URL(d.querySelector('link[rel=manifest]').getAttribute('href'), location.href);
+    const manifestResponse = await fetch(manifestURL);
+    const manifest = await manifestResponse.json();
+    const app = {
+      title:meta('apple-mobile-web-app-title')[0],
+      type:manifestResponse.headers.get('content-type').split(';')[0], manifest,
+      roots:['id','scope','start_url'].map(k=>new URL(manifest[k],manifestURL).href),
+      root:new URL('./',location.href).href
+    };
     const images = meta('og:image');
     const files = [];
-    for (const ref of [...icons,...images]) {
+    for (const ref of [...icons,...images,...manifest.icons.map(i=>new URL(i.src,manifestURL))]) {
       const url = new URL(ref,location.href);
       const r = await fetch(url.pathname + url.search, {credentials:'omit'});
       if(!r.ok) throw Error('Missing asset '+ref);
@@ -81,10 +90,17 @@ export async function card(page) {
       await img.decode();
       files.push([mime,img.naturalWidth,img.naturalHeight]);
     }
-    return {files,images, title:d.title, description:meta('description')[0],
+    return {app,files,images, title:d.title, description:meta('description')[0],
       tags:Object.fromEntries(['og:url','og:title','og:description','og:type','og:image:alt','og:image:width','og:image:height','twitter:card','twitter:title','twitter:description','twitter:image','twitter:image:alt'].map(k=>[k,meta(k)[0]]))};
   })()`);
-  const { tags, files, images } = result;
+  const { tags, files, images, app } = result;
+  assert.equal(app.title,'Old Penn Station Live');
+  assert.equal(app.type,'application/manifest+json');
+  assert.equal(app.manifest.name,app.title);
+  assert.equal(app.manifest.display,'standalone');
+  assert.deepEqual(app.roots,[app.root,app.root,app.root]);
+  assert.deepEqual(app.manifest.icons.map(i=>i.purpose),['any','any','maskable']);
+  assert.deepEqual(files.slice(5),[['image/png',192,192],['image/png',512,512],['image/png',512,512]]);
   const base = 'https://pmarreck.github.io/penn_station_resurrected/';
   assert.equal(tags['og:url'],base);
   assert.equal(tags['og:type'],'website');

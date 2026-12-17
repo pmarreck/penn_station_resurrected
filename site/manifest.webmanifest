@@ -1,0 +1,46 @@
+{
+  "id": "./",
+  "name": "Old Penn Station Live",
+  "short_name": "Old Penn Station Live",
+  "lang": "en-US",
+  "description": "Walk through New York’s original Pennsylvania Station in 1910 and 1962.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1814",
+  "theme_color": "#1b1814",
+  "icons": [
+    {
+      "src": "./clock-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./clock-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./clock-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "General waiting room",
+      "url": "./?view=waitingRoom"
+    },
+    {
+      "name": "Glass concourse",
+      "url": "./?view=concourse"
+    },
+    {
+      "name": "Train platform",
+      "url": "./?view=platform"
+    }
+  ]
+}
