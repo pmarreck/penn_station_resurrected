@@ -45,14 +45,24 @@ function dressMaterial(map,poses) {
         mat4 frame=skinWeight.x*articulation(skinIndex.x)+skinWeight.y*articulation(skinIndex.y);
         objectNormal=mat3(frame)*objectNormal;
         bool face=uv.y>0.51;
-        if(face) vMapUv+=passenger.xy;
+        if(face) {
+          // The standing reader lowers both lids toward the print. Work
+          // in the unshifted cell so every portrait shares the same mask.
+          if(passenger.w>1.) {
+            vec2 p=vec2(abs(uv.x*3072.-400.),(1.-uv.y)*2560.);
+            float lid=(1.-smoothstep(17.,50.,abs(p.x-64.)))*
+                       smoothstep(140.,183.,p.y)*(1.-smoothstep(183.,202.,p.y));
+            vMapUv.y+=lid*16./2560.;
+          }
+          vMapUv+=passenger.xy;
+        }
         else if(position.y>0.12 && (uv.x<0.41 || uv.x>0.425 || position.y>1.65)) vColor.rgb*=dyes;
         vColor.rgb*=face?1.34:1.22;
       `)
       .replace('#include <begin_vertex>',`
         vec3 transformed=(frame*vec4(position,1.)).xyz;
         // Pleated hems move laterally and ripple over the advancing knee.
-        if(skinIndex.x==0. && position.y<0.86){
+        if(skinIndex.x==0. && position.y<0.86 && passenger.w<=1.){
           float fall=1.-smoothstep(0.12,0.86,position.y);
           transformed.x+=0.024*fall*passenger.w;
           transformed.z-=0.43*fall*passenger.w*position.x;
@@ -127,10 +137,11 @@ export class Company {
     rig.pose(standing?0:1,a.run??0);
     const b=rig.bones;
     if(a.reading) {
-      b[2].rotation.set(0.32,0,0);
+      b[2].rotation.set(.34+.024*Math.cos(rig.time),.065*Math.sin(1.3*rig.time),0);
       for(const j of [9,12]) {
         b[j].rotation.set(-0.52,0,j===9?0.058:-0.058);
-        b[j+1].rotation.x=-0.87;
+        b[j+1].rotation.x=-1.24;
+        b[j+2].rotation.set(-.19,0,j===9?.19:-.19);
       }
     }
     if(a.carrying) {
@@ -141,12 +152,16 @@ export class Company {
     rig.mesh.skeleton.update();
     const data=rig.mesh.skeleton.boneMatrices;
     this.poses.image.data.set(data,this.count*data.length);
+    // W stores the walking cycle in [-1,1]. A value of 2 marks a
+    // stationary reader so only the eyelid adjustment is applied.
     passenger.setXYZW(i,(face%3)*800/3072,-Math.floor(face/3)*418/2560,this.count++,
-      standing?0:Math.cos(2*Math.PI*a.cycle));
+      standing?(a.reading?2:0):Math.cos(2*Math.PI*a.cycle));
     dyes.setXYZ(i,...dye);
     if(a.carrying || a.reading) {
       // The wrist frame already includes torso sway and elbow motion.
       this.hand.set(0,-0.08,0).applyMatrix4(b[14].matrixWorld);
+      // Center the fold between both hands, including the pelvis sway.
+      if(a.reading) this.hand.x=b[0].position.x;
       this.hand.x*=scale;
       return this.hand;
     }

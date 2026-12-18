@@ -294,6 +294,7 @@ async function start() {
   loading.textContent = 'Building the station…';
   await new Promise((r) => setTimeout(r, 30));
   const t0 = performance.now(), assets = await loadCompany(late);
+  if (TEST) api.costumeAtlas = assets.map.image;
   station = buildStation({ assets, late, quality: QUALITY, onProgress: (l) => { loading.textContent = `Building: ${l}…`; } });
   scene.add(station.group);
   atmosphere = new Atmosphere(scene, renderer, { quality: QUALITY });

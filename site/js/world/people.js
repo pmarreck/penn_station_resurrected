@@ -9,7 +9,7 @@ import { ORGAN } from '../audio/organ.js';
 import { portrait } from './portraits.js';
 import { Painted } from './painted.js';
 import * as THREE from 'three';
-import { JOURNEYS, LOOPS, PLAY, PROMENADE, SHOPPERS, samples as peopleSamples, STANDS, CLERKS, along, pathLength } from './people-paths.js';
+import { JOURNEYS, LOOPS, PLAY, PROMENADE, SHOPPERS, samples as peopleSamples, waitingPlaces, spaceWaiter, along, pathLength } from './people-paths.js';
 import { rng, crowdDensity } from '../audio/acoustics.js';
 
 const FT = 0.3048;
@@ -116,16 +116,18 @@ export class People {
     };
     this.agents = [];
     const weights = [...Object.entries(JOURNEYS), ...Object.entries(LOOPS)];
-    const nStand = Math.round(count * 0.18);
+    const nStand = Math.min(waitingPlaces.length, Math.round(count * 0.18));
     for (let i = 0; i < count; i++) {
       const woman = this.r() < 0.42;
       const a = { i, woman, height: woman ? 0.95 + this.r() * 0.06 : 1 + this.r() * 0.08, speed: (1.15 + this.r() * 0.35), phase: this.r() * 6.28, offset: this.r() - 0.5, rank: this.r() };
       if (i < nStand) {
         a.kind = 'stand';
-        a.spot = CLERKS[i] ?? STANDS[(i - CLERKS.length) % STANDS.length];
+        a.spot = waitingPlaces[i];
         a.jx = (this.r() - 0.5) * a.spot.w * 0.8;
         a.jz = (this.r() - 0.5) * a.spot.w * 0.8;
         a.facing = this.r() * Math.PI * 2;
+        spaceWaiter(a,this.agents);
+        a.facing = a.spot.heading ?? a.facing;
         if (a.spot.facing !== undefined) { a.facing = a.spot.facing; a.rank = 0; }
       } else {
         a.kind = 'walk';
@@ -198,7 +200,7 @@ export class People {
     bag.box(0x35271d,[0,-0.01,0],[0.029,0.027,0.154]);
     accessory('valises',bag);
     const paper=new Painted();
-    broadsheet(paper,map,.455,[0,0,.433]);
+    broadsheet(paper,map,.426,[0,0,.433]);
     accessory('newspapers',paper,nStand);
     this.mesh.sleeve = inst(g.sleeve, count*4, mat());
     this.mesh.sleeve.castShadow=false;
@@ -397,8 +399,8 @@ export class People {
       if(this.company && distance2<24*24) {
         const hand=this.company.place(a,distance2);
         if(a.carrying) put('valises',hand.y,null,hand.x,0,hand.z);
-        if(a.reading) put('newspapers',hand.y+0.065,null,hand.x-0.228*a.fitting.scale,
-          0,hand.z-0.433,a.fitting.scale);
+        if(a.reading) put('newspapers',hand.y+0.052,null,hand.x,
+          0,hand.z+0.009-0.433,a.fitting.scale,1,1);
         continue;
       }
       const head = (a.woman ? 1.47 : 1.58) + bob;

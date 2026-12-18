@@ -156,7 +156,7 @@ export class Traveler {
       const wave=i===0?swing:-swing;
       b[a].rotation.set(0.12+0.32*run+(0.29+0.22*run)*wave,0,0);
       b[a+1].rotation.x=-0.21-0.81*run+0.12*wave;
-      b[a+2].rotation.x=0.06-0.08*wave;
+      b[a+2].rotation.set(0.06-0.08*wave,0,0);
     }
   }
 }

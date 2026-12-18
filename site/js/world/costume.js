@@ -1,6 +1,7 @@
 // Coordinates on the nine portrait cells and four tailoring studies.
 // The same joint indices and rest pose serve every cut and resolution.
 import { travelerGeometry } from './traveler-mesh.js';
+import { millinery } from './millinery.js';
 const {abs,sin,cos,sqrt,exp,PI}=Math;
 const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
 const atlas=(x,y)=>[x,y+1254];
@@ -30,36 +31,31 @@ export function tailored(cut,detail) {
     const height=y=>1630+(445-y)*k;
     surface(skull,72,([y,r,nose,cheek,temple],u,v,a)=>{
       const rear=y<218?1180+470*clamp((y-18)/200,0,1):
-        1664-0.00086*(y-330)**2-1.5*Math.max(y-674,0);
+        1664-0.00086*(y-330)**2-1.13*Math.max(y-670,0)-.0033*Math.max(y-760,0)**2;
       const w=abs(u);
-      const bridge=exp(-((w/0.185)**2));
+      const bridge=exp(-((w/0.215)**2));
       const orbit=38*exp(-(((w-0.48)/0.23)**2+((y-440)/34)**2));
       const p=v<0?temple-(rear-temple)*v:
         cheek+(temple-cheek)*(1-sqrt(1-w**2.6))+(nose-cheek)*bridge+orbit;
       const side=clamp((abs(a)-.73)/.55,0,1);
       const tx=400+Math.sign(u)*((1-side)*w*r*.515+side*(210+(abs(a)-PI/2)*117));
-      const ty=clamp(184+(y-445)*.481,14,399);
+      const ty=clamp(184+(y-445)*.465,14,400);
       const fullness=clamp((401-y)/139,0,1)*clamp((y-18)/120,0,1);
-      vertex(k*r*u*(1+.16*fullness),height(y),k*(1230-p),[tx,ty],2,1.3-.25*side);
+      // Give the photographed ear relief directly in the skin. A separate
+      // shell would repeat the helix and cut through the sideburn.
+      const ear=exp(-(((abs(tx-400)-254)/22)**2+((ty-222)/43)**2));
+      const shade=1-.37*clamp((550-y)/180,0,1);
+      vertex(k*r*u*(1+.16*fullness+.145*ear),height(y),k*(1230-p),[tx,ty],2,(1.3-.25*side)*shade);
     });
-    surface([[1485,59],[1520,56],[1572,47]],16,([y,r],u,v)=>
-      vertex(u*r,y,r*v-9,[400+Math.sign(u)*(211+34*u),360+(1520-y)*.36],1,0.68));
-    for(const s of [-1,1]) {
-      surface([[631,6],[604,16],[523,23],[451,16],[431,3]],14,([y,r],u,v)=>
-        vertex(s*(k*257+5)+u*r*0.57,height(y),r*v-21,[400+s*(253-19*v),175+(y-431)*.48],2));
-    }
+    // Fixed inside the shirt, following the skull above the jaw hinge.
+    // Sample a continuous strip below the ear, wrapping it round the nape.
+    const neck=[[1480,43,42,-3,0,.66],[1518,41,40,-4,0,.87],[1535,41,42,-6,.15,.95],
+      [1553,44,51,-3,.43,.8],[1577,49,59,-7,.8,.64],[1608,45,47,-9,1,.6]];
+    surface(neck,34,([y,r,d,center,bend,shade],u,v)=>
+      vertex(u*r,y,d*v+center,[659-21*v,385-(y-1480)*.57],[1,2,bend],shade));
     rings([[1674,72,91],[1688,96,119],[1693,94,116]],26,2,ink);
     if(skirt) {
-      // Swept up hair, shallow crown, rolled brim and satin band.
-      rings([[1544,12,18,0,-86],[1573,60,49,0,-96],[1633,79,60,0,-92],
-        [1706,71,53,0,-73],[1726,9,10,0,-64]],24,2,plate?0x3d291d:0x602f1d);
-      const straw=plate?0xc5a374:0x343438;
-      rings([[1682,80,103],[1683,177,195],[1689,200,214],[1697,200,214],
-        [1691,112,137],[1710,110,135],[1760,106,132],[1776,93,113],[1778,1,1]],48,2,straw);
-      rings([[1699,114,139],[1738,112,137]],48,2,plate?0x56212c:0x1f2927);
-      for(const s of [-1,1]) rings([[1691,14,20,115,s*31],[1713,29,46,122,s*34],
-        [1747,15,29,115,s*38]],14,2,plate?0x78373d:0x425552);
-      rings([[1706,3,5,135],[1719,16,16,135],[1732,4,4,135]],12,2,0xb89353);
+      millinery(surface,vertex,plate,detail);
     } else if(service||boy) {
       rings([[1676,75,48,0,89],[1687,89,74,0,83],[1693,80,56,0,82]],28,2,ink);
       rings([[1684,93,112],[1712,99,118],[1747,121,134],[1763,116,131],
@@ -70,10 +66,12 @@ export function tailored(cut,detail) {
       }
     } else {
       const pale=plate===3;
-      rings([[1681,76,106],[1682,138,156],[1690,142,159],[1694,93,120],
+      const felt=(rows,color,ribbon=false)=>surface(rows,detail>=.4?76:40,([y,r,d],u,v,a,j)=>
+        vertex(r*u,y,d*v,[2190+480*j,ribbon?2310+4*(y-1696):1960+2*(y-1680)],2,1,color));
+      felt([[1681,76,106],[1682,138,156],[1690,142,159],[1694,93,120],
         [1740,91,115],[pale?1773:1763,85,106],[pale?1775:1795,45,57],
-        [pale?1776:1800,1,1]],40,2,pale?0xb7925f:ink);
-      rings([[1696,95,122],[1723,94,120]],40,2,pale?0x492328:0x151215);
+        [pale?1776:1800,1,1]],pale?0xb7925f:ink);
+      felt([[1696,95,122],[1723,94,120]],pale?0x492328:0x151215,true);
     }
   }
 
@@ -82,17 +80,24 @@ export function tailored(cut,detail) {
       [920,170,128,462,99],[986,154,110,391,82],[1061,129,94,320,58],
       [1102,122,95,287,56],[1176,141,119,246,73],[1256,160,143,193,82],
       [1310,168,141,156,87],[1375,179,97,111,91],[1407,176,80,102,93],
-      [1418,154,78,97,81],[1443,99,68,84,67],[1465,62,60,73,36],
-      [1518,58,57,43,29],[1520,54,53,40,26]]:chest;
+      [1418,154,78,97,81],[1443,99,68,84,67],[1465,56,56,73,33]]:[...chest,[1514,35,34,6,44]];
     for(const panel of [1,-1]) surface(wrap,22,([y,r,d,t,w],u,v,a,j)=>{
       const iy=skirt?t:43+t*0.69;
       const ix=skirt?w:Math.min(102,w*0.58);
       const front=cloth(ix*u,iy);
       const back=wool(j,(1518-y)/610);
-      const z=v>0?d*sqrt(1-abs(u)**2.8)+7*exp(-(((abs(u)-0.4)/0.14)**2)):d*v;
+      const z=skirt && y===1465 ? 56*v-3 : v>0?d*sqrt(1-abs(u)**2.8)+7*exp(-(((abs(u)-0.4)/0.14)**2)):d*v;
       vertex(r*u,y,z,panel===1?front:back,[0,1,clamp((y-950)/280,0,1)],1.29-0.23*abs(u));
     },false,false,panel);
     if(skirt) {
+      // Lace stand with a raised back and a lip turned in under the neck.
+      const collar=[[1461,61,61,73,.75],[1465,65,65,71,1],[1503,53,53,51,1.04],
+        [1517,52,51,43,.91],[1522,54,53,39,1.22],[1525,52,51,37,1.1],
+        [1525,46,45,40,.89],[1518,36,35,47,.55]];
+      surface(collar,48,([y,r,d,t,shade],u,v,a,j)=>{
+        const rise=clamp((y-1467)/50,0,1)*(-6*v+1.3*cos(18*a));
+        vertex(r*u,y+rise,d*v-3,[2184+488*j,2482+(t-37)*1.58],1,shade);
+      });
       const hem=girl?454:102;
       const rows=[[hem,290,girl?514:394,1151,137],[hem+23,290,girl?497:389,1128,137],
         [hem+103,277,girl?442:374,1035,133],[627,221,girl?374:256,731,113],

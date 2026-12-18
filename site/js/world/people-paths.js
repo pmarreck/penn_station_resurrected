@@ -98,11 +98,35 @@ export const CLERKS = [
   [346.8, -90, 1], [346.8, 83.8, 1], [467.8, -104.8, -1], [346.8, -71.3, 1],
 ].map(([x, z, face]) => ({ ...P(x, z, 0, 'waitingRoom'), facing: face * Math.PI / 2 }));
 
+// Give each passenger room to hold a paper, clear of the column at
+// 470.68 ft and the lane along the track. Angles face into open space.
+const platformWait=[[473.6,-2.5,-.24],[481,-2,.42],[469.45,-3.05,-.55]]
+  .map(([x,z,heading])=>({...P(x,z,0,'platform'),heading}));
 export const STANDS = Object.freeze([
   P(400, -70, 30, 'waitingRoom'), P(410, 70, 30, 'waitingRoom'), P(440, -110, 12, 'waitingRoom'),
   P(620, -30, 26, 'concourse'), P(625, 50, 24, 'concourse'), P(585, -60, 10, 'concourse'),
-  P(470, -2, 6, 'platform'), P(-24, -60, 8, 'sidewalk'), P(150, 8, 20, 'arcade'),
+  platformWait[0], P(-24, -60, 8, 'sidewalk'), P(150, 8, 20, 'arcade'),
 ]);
+
+export const waitingPlaces=[...CLERKS,...platformWait.flatMap(place=>
+  STANDS.map(s=>s.level==='platform'?place:s))];
+
+// Preserve the seeded placement whenever possible. In crowded bays try
+// the corners before using any more of the shared random sequence.
+export function spaceWaiter(a,others) {
+  const {spot}=a;
+  if(!spot.w) return;
+  const neighbors=others.filter(b=>b.spot===spot);
+  const clear=(x,z)=>neighbors.every(b=>Math.hypot(x-b.jx,z-b.jz)>=4);
+  if(clear(a.jx,a.jz)) return;
+  for(const x of [-.4*spot.w,.4*spot.w]) for(const z of [-.4*spot.w,.4*spot.w]) {
+    if(clear(x,z)) {
+      a.jx=x;
+      a.jz=z;
+      return;
+    }
+  }
+}
 
 // Point at distance d (ft) along a polyline, with the corridor width there,
 // the level ahead and the direction of travel.
@@ -150,7 +174,7 @@ export function samples(step = 4) {
       }
     }
   }
-  for (const [i, s] of [...STANDS, ...CLERKS].entries()) {
+  for (const [i, s] of [...new Set(waitingPlaces)].entries()) {
     for (const [kx, kz] of [[0, 0], [-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]]) {
       out.push({ name: `stand ${i}`, d: 0, x: s.x + kx * s.w, z: s.z + kz * s.w, levels: [s.level, s.level] });
     }

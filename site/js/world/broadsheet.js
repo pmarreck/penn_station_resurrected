@@ -5,7 +5,7 @@ export function broadsheet(p,map,width,center,heading=0) {
   const {position,uv}=g.attributes;
   for(let i=0;i<position.count;i++) {
     const x=position.getX(i),y=position.getY(i);
-    position.setXYZ(i,x,y*.94,y*-.33+.036*(1-2*Math.abs(x)/width));
+    position.setXYZ(i,x,y*.81,y*.586+.036*(1-2*Math.abs(x)/width));
   }
   g.computeVertexNormals();
   const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),heading);

@@ -120,6 +120,23 @@ async function main() {
     await page.mouse('mouseReleased', ex, ey);
     await page.waitFor("document.getElementById('intro').hidden", { timeoutMs: 120000, intervalMs: 100 });   // backstop for a hang
 
+    await check('the front and side portraits meet without a strip of studio background', async () => {
+      // The fourth adult reader had a gray stripe from the lower cheek
+      // to the jaw. Scan both sides, including the feathered transition.
+      const seam = await page.eval(`(() => {
+        const ctx=__penn.costumeAtlas.getContext('2d');
+        const pixels=ctx.getImageData(1200-150,418+246,301,138).data;
+        for(let k=0;k<pixels.length;k+=4) {
+          const x=k/4%301-150;
+          if(Math.abs(x)<38) continue;
+          if(pixels[k]<=pixels[k+2]+5)
+            return [x,246+Math.floor(k/1204),...pixels.slice(k,k+3)];
+        }
+        return null;
+      })()`);
+      assert.equal(seam,null);
+    });
+
     await check('sound: the Enter click starts it, and it is audible, quiet when muted and alive to rain and people', async () => {
       const live = await page.eval('window.__penn.audio()');
       assert.ok(live, 'no sound after the Enter click');
